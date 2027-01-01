@@ -32,7 +32,7 @@ GitHub checks the DB-IP and Route Views list **every Tuesday at 06:17 UTC**. Aft
 
 | Last successful check (UTC) | First added to GitHub | IPv4 networks | Next scheduled check (UTC) |
 |---|---|---:|---|
-| 2027-01-01 06:36 | 2027-01-01 | 411,961 | Tue, 2027-01-05 06:17 |
+| 2027-01-01 09:53 | 2027-01-01 | 411,961 | Tue, 2027-01-05 06:17 |
 <!-- owner-status:end -->
 
 If the check date advances but the database date stays the same, you can skip that week. **Synced** in LuCI shows when your router saved a copy. [View check history](https://github.com/V-1001/AnyFlowQoS/actions/workflows/world-owners.yml) · [Other data updates](#update-data-from-luci)
