@@ -4,7 +4,7 @@
 
 AnyFlowQoS brings live connection tracking, application recognition and traffic shaping into one LuCI page. See what each device is doing, save the connections you care about and decide how they should share your upload and download bandwidth.
 
-[**Install**](#install) · [**Start here after installing**](#first-use) · [**Update**](#updating-the-core) · [**Uninstall**](#uninstall) · [Screenshots](#a-tour-of-luci) · [FAQ](#faq) · [Get help](#get-help) · [Credits](CREDITS.md)
+[**Install**](#install) · [**Start here after installing**](#first-use) · [**Update**](#updating-the-core) · [**Uninstall**](#uninstall) · [Network owner updates](#when-to-refresh-network-owners) · [Screenshots](#a-tour-of-luci) · [FAQ](#faq) · [Get help](#get-help) · [Credits](CREDITS.md)
 
 > **Pre-release · OpenWrt 25.12 · x86-64**  
 > **Already installed?** Open **LuCI → Network → AnyFlowQoS → Flow monitor**. At the top right, choose **Monitor only**. Start a game or call and scroll to **Connections**. You can watch live traffic before changing how your router handles it.
@@ -14,6 +14,20 @@ AnyFlowQoS brings live connection tracking, application recognition and traffic 
 **Four people, six devices.** One player is playing Overwatch on GamingPC and another is playing Valorant on PS5. Both use Discord for voice chat. The other two are watching Netflix on the TV and YouTube on an iPhone. An Xbox game update and a laptop backup are still running.
 
 *The monitor and library show simulated traffic and saved examples in the RC3 interface. The rates are illustrative. Select a screenshot to see it at full size.*
+
+## When to refresh network owners
+
+GitHub checks the DB-IP and Route Views list **every Tuesday at 06:17 UTC**. After the check finishes, open **Flow monitor → Server names → Update… → Update network owners**. Your router downloads the list only if it differs from your copy.
+
+<!-- owner-status:start -->
+<!-- owner-history {"sha256": "2a8db14669b357f22fd577dbaa355da92e8da41088c5812ec3d25152ec168ad0", "changed": "2027-01-01", "initial": true} -->
+
+| Last successful check (UTC) | First added to GitHub | IPv4 networks | Next scheduled check (UTC) |
+|---|---|---:|---|
+| 2027-01-01 06:36 | 2027-01-01 | 411,961 | Tue, 2027-01-05 06:17 |
+<!-- owner-status:end -->
+
+If the check date advances but the database date stays the same, you can skip that week. **Synced** in LuCI shows when your router saved a copy. [View check history](https://github.com/V-1001/AnyFlowQoS/actions/workflows/world-owners.yml) · [Other data updates](#update-data-from-luci)
 
 ## Install
 
@@ -232,7 +246,7 @@ The **application catalog** uses a separate set of hostname rules adapted from N
 
 ### Weekly owner database refresh for maintainers
 
-The **Worldwide IPv4 owners** GitHub Actions workflow runs on Tuesdays at 06:17 UTC or by manual dispatch on the default branch. It checks the latest `@ip-location-db/asn` package, verifies the package integrity, builds the IPv4 database and commits the database and manifest together if they change. Enable Actions and allow the workflow to write those files on the default branch. If branch protection blocks the commit, the existing database stays available. Check the Actions run log after setup.
+The **Worldwide IPv4 owners** GitHub Actions workflow runs on Tuesdays at 06:17 UTC or by manual dispatch on the default branch. It checks the latest `@ip-location-db/asn` package, verifies the package integrity, builds the IPv4 database and records each successful check in this README. When the list changes, the same commit updates the database and manifest. Enable Actions and allow the workflow to write those files on the default branch. If branch protection blocks the commit, the existing database stays available. Check the Actions run log after setup.
 
 Routers only check for updates when the user asks. They download the prepared data from the default branch of the AnyFlowQoS repository. The weekly job does not rebuild the installer or push changes to routers. For forks, set `anyflowqos.global.owners_repo` to the desired GitHub owner and repository in `owner/repository` form.
 

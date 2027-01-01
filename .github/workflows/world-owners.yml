@@ -17,12 +17,14 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
       - name: Build and validate the latest upstream data
         run: python3 tools/build_world_owners.py
-      - name: Publish changed data together
+      - name: Record the successful check and next refresh in the README
+        run: python3 tools/owner_status.py
+      - name: Commit the status and any changed owner data together
         run: |
-          git add -- root/usr/share/anyflowqos/worldwide/manifest.json root/usr/share/anyflowqos/worldwide/world.db
+          git add -- README.md root/usr/share/anyflowqos/worldwide/manifest.json root/usr/share/anyflowqos/worldwide/world.db
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Refresh worldwide IPv4 owner database"
+            git commit -m "Record weekly network owner check"
             git push
           fi
