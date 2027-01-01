@@ -100,10 +100,15 @@
     rsDscpRow.right.append(slot($("rsDscpStatus")),slot($("rsDscp")));
     hide($("rsDscpRow"));
     turnOn.append(rsDscpRow);
+    const rsCoreRow=row("Check for AnyFlowQoS updates daily",{sub:$("rsCoreHelp").textContent});
     const rsOwnersRow=row("Check for network owner updates daily",{sub:$("rsOwnersHelp").textContent});
+    $("rsCore").setAttribute("aria-label","Check for AnyFlowQoS updates daily");
     $("rsOwners").setAttribute("aria-label","Check for network owner updates daily");
+    rsCoreRow.right.append(slot($("rsCoreStatus")),slot($("rsCore")));
     rsOwnersRow.right.append(slot($("rsOwnersStatus")),slot($("rsOwners")));
+    hide($("rsCoreRow"));
     hide($("rsOwnersRow"));
+    turnOn.append(rsCoreRow);
     turnOn.append(rsOwnersRow);
     const art=$("autoArticle");
     if(art && auto){
@@ -578,8 +583,8 @@
   function buildDrafts(){
     const shape=$("rsShape"), tag=$("rsTag"), fp=$("rsFirstPkt"), fpl=$("rsFirstPktLimit"), hold=$("shapeHold"), whenSeg=$("whenSeg");
     const LABEL=new Map([[$("auto"),"Auto-prioritize"],[$("autoShapeOn"),"Auto-prioritize"],[$("rsRecognize"),"Recognize saved flows"],
-      [$("bulkDetect"),"Detect bulk transfers"],[$("rsDscp"),"Honor device DSCP tags"],[$("rsOwners"),"Check for network owner updates daily"],[$("rsHostname"),"Lightweight hostname recognition"],[fp,"Recognize saved flows"],[fpl,"Recognize saved flows"]].filter(([el])=>el));
-    const STATUS=new Map([[$("auto"),"autoSave"],[$("autoShapeOn"),"autoShapeSave"],[$("rsRecognize"),"rsFollowStatus"],[$("bulkDetect"),"bulkSave"],[$("rsHostname"),"rsHostnameStatus"],[$("rsDscp"),"rsDscpStatus"],[$("rsOwners"),"rsOwnersStatus"],[fp,"rsFirstPktStatus"],[fpl,"rsFirstPktLimitStatus"]]);
+      [$("bulkDetect"),"Detect bulk transfers"],[$("rsDscp"),"Honor device DSCP tags"],[$("rsCore"),"Check for AnyFlowQoS updates daily"],[$("rsOwners"),"Check for network owner updates daily"],[$("rsHostname"),"Lightweight hostname recognition"],[fp,"Recognize saved flows"],[fpl,"Recognize saved flows"]].filter(([el])=>el));
+    const STATUS=new Map([[$("auto"),"autoSave"],[$("autoShapeOn"),"autoShapeSave"],[$("rsRecognize"),"rsFollowStatus"],[$("bulkDetect"),"bulkSave"],[$("rsHostname"),"rsHostnameStatus"],[$("rsDscp"),"rsDscpStatus"],[$("rsCore"),"rsCoreStatus"],[$("rsOwners"),"rsOwnersStatus"],[fp,"rsFirstPktStatus"],[fpl,"rsFirstPktLimitStatus"]]);
     const checks=new Map();   // checkbox -> {orig,val}
     let turnon=null, when=null, holdD=null, replaying=false;
     const groups=new Map();   // group -> {queue?,cap?} (only the fields that differ from what is saved)
@@ -745,7 +750,7 @@
         when=holdD=null;
       }
       if(fpEditor?.dirty()){const result=await fpEditor.save();if(result!==true)return result;}
-      for(const el of [$("rsRecognize"),fp,fpl,$("rsHostname"),$("rsDscp"),$("rsOwners")]){
+      for(const el of [$("rsRecognize"),fp,fpl,$("rsHostname"),$("rsDscp"),$("rsCore"),$("rsOwners")]){
         const d=checks.get(el);if(!d)continue;
         el.checked=d.val;
         const r=await step(STATUS.get(el),()=>fire(el),LABEL.get(el));if(r!==true)return r;

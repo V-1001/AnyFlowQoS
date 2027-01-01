@@ -14,6 +14,8 @@
           "history",
           "health",
           "owners",
+          "core_status",
+          "core_notice",
           "joins",
           "learned",
           "hardware",
@@ -40,6 +42,7 @@
           "health_clear",
           "observe",
           "owners_update",
+          "core_check",
           "learned_remove",
           "learned_potential",
           "learned_restore"
@@ -49,6 +52,16 @@
         ],
         "anyflowqos.cpu": [
           "apply"
+        ]
+      }
+    }
+  },
+  "anyflowqos-core-admin": {
+    "description": "Install AnyFlowQoS core releases as root",
+    "write": {
+      "ubus": {
+        "anyflowqos": [
+          "core_install"
         ]
       }
     }

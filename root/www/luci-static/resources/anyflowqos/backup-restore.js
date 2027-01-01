@@ -8,7 +8,7 @@
 (() => {
   const FORMAT = "anyflowqos-backup", VERSION = 1, KEY = "anyflow-demo-v1";
   // Router settings a backup may restore (rpcd set_config accepts these; "mode" is left out on purpose).
-  const SETTINGS = ["enabled", "tag", "rate_up", "rate_down", "shape_up", "shape_down", "overhead", "mpu", "framing", "rtt", "ack_filter",
+  const SETTINGS = ["enabled", "tag", "owners_auto", "core_auto", "honor_dscp", "rate_up", "rate_down", "shape_up", "shape_down", "overhead", "mpu", "framing", "rtt", "ack_filter",
     "multi_queue", "when", "hold", "recognize", "auto", "interactive_bytes", "bulk_pps", "auto_destination", "auto_fallback", "auto_reassess", "auto_mirror", "auto_skip_web", "auto_skip_vpn",
     "auto_shape", "auto_exclude", "health", "health_interval", "health_keep", "firstpkt", "hostname_recognition","hostname_memory", "bulk_protocol","bulk_parallel","bulk_connections","bulk_min_bytes","bulk_enter","bulk_release","bulk_mbps", "bulk_detect", "auto_limit", "auto_device", "firstpkt_limit", "firstpkt_group", "firstpkt_device", "firstpkt_scope", "auto_scope", "bulk_scope", "bulk_device", "bulk_exclude", "bulk_skip_vpn", "auto_never_device", "bulk_never_device",
     "rate_mode", "ar_dl", "ar_ul", "ar_dl_min", "ar_dl_base", "ar_dl_max", "ar_ul_min", "ar_ul_base", "ar_ul_max",

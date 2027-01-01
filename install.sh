@@ -10,9 +10,8 @@ case "$DISTRIB_RELEASE/$DISTRIB_ARCH" in 25.12.*/x86_64) ;; *) fail "This build 
 [ -d /www/luci-static ] && [ -d /usr/share/rpcd/ucode ] || fail "Install LuCI and rpcd-mod-ucode first."
 sha256sum -c SHA256SUMS >/dev/null || fail "Package verification failed."
 manifest=/usr/share/anyflowqos/manifest
-# Each target release must explicitly list tested predecessors. The first
-# public candidate has none. Only compatible, identical path sets qualify.
-update_from='0.9.65-rc3'
+# Each target release explicitly lists tested predecessors and allowed file changes.
+update_from='0.9.65-rc4'
 update_core() {
     [ -f "$manifest" ] && [ ! -L "$manifest" ] || fail "Install the core first."
     target=$(cat root/usr/share/anyflowqos/version)
@@ -23,19 +22,27 @@ update_core() {
         if [ "$old" = "$version" ]; then allowed=yes; fi
     done
     [ "$allowed" = yes ] || fail "No tested update from $old to $target."
-    [ "$(uci -q get anyflowqos.global.mode)" = off ] || fail "Set traffic control to Off before updating."
+    mode=$(uci -q get anyflowqos.global.mode)
+    case "$mode" in active|monitor|off) ;; *) fail "Unknown traffic control mode.";; esac
+    [ -z "$(uci changes anyflowqos)" ] || fail "Finish saving changes first."
     mkdir -p /var/run/afq-ndpi
     exec 8>/var/run/afq-ndpi/lock
     flock -n 8 || fail "Wait for the current installation or update."
     [ "$(cat /usr/share/anyflowqos/version)" = "$old" ] || fail "Version changed. Retry."
-    for busy in /var/run/anyflow-dpi/running /var/run/anyflow-dpi/discovery/running /tmp/anyflowqos-owners-update.lock; do
-        [ ! -e "$busy" ] || fail "Stop recognition and recording and wait for data updates."
-    done
     work=$(mktemp -d /tmp/afq-update.XXXXXX)
     trap 'rm -rf "$work"' EXIT
     awk '$2 ~ /^root\// && $2 != "root/etc/config/anyflowqos" {print substr($2,5)}' SHA256SUMS > "$work/files"
-    [ -s "$work/files" ] && cmp -s "$work/files" "$manifest" || fail "Installed file list differs. Update cancelled."
+    # RC4 lacks just the two updater files. No other additions or removals.
+    cp "$work/files" "$work/expected"
+    if [ "$old" = 0.9.65-rc4 ]; then
+        grep -vxF -e /usr/lib/anyflowqos/core-update.sh -e /www/luci-static/resources/anyflowqos/core-update.js "$work/files" > "$work/expected"
+    fi
+    [ -s "$work/expected" ] && cmp -s "$work/expected" "$manifest" || fail "Installed file list differs. Update cancelled."
     while IFS= read -r f; do
+        if ! grep -Fxq "$f" "$manifest"; then
+            [ ! -e "$f" ] && [ ! -L "$f" ] && [ ! -e "$f.afq-new" ] && [ ! -L "$f.afq-new" ] || fail "Unexpected file at $f."
+            continue
+        fi
         [ -f "$f" ] && [ ! -L "$f" ] && [ ! -e "$f.afq-new" ] && [ ! -L "$f.afq-new" ] || fail "Unexpected file state at $f."
     done < "$work/files"
     needed=$(du -sk root | awk '{print $1}')
@@ -48,21 +55,91 @@ update_core() {
     while IFS= read -r f; do
         mkdir -p "$work/old/$(dirname "$f")"
         cp -p "$f" "$work/old$f"
-    done < "$work/files"
+    done < "$manifest"
+    # Stop runtime services only. Never commit a temporary mode or change the
+    # user's DPI resume preference, including if power fails during the swap.
+    dpi=/var/run/anyflow-dpi
+    guard=/tmp/afq-observation-files.lock
+    mkdir "$guard" || fail "Another observation update is in progress."
+    trap 'rmdir "$guard"; rm -rf "$work"' EXIT
+    for busy in "$dpi/discovery/running" "$dpi/change" /tmp/anyflowqos-owners-update.lock; do
+        [ ! -e "$busy" ] || fail "Another job is still running. Retry when it finishes."
+    done
+    [ "$(uci -q get anyflowqos.global.mode)" = "$mode" ] && [ -z "$(uci changes anyflowqos)" ] || fail "Settings changed. Retry."
+    follow=no
+    if [ -d "$dpi/running" ]; then
+        [ "$(jsonfilter -i "$dpi/plan" -e @.continuous)" = true ] && [ ! -e "$dpi/stop" ] || fail "A timed session is still running. Retry when it finishes."
+        follow=yes
+    fi
+    restarted=no
+    resume_runtime() {
+        rmdir "$guard" || return 1
+        restarted=yes
+        AFQ_CORE_RESTART=1 /etc/init.d/anyflowqos start 8>&- || return 1
+        [ "$(uci -q get anyflowqos.global.mode)" = "$mode" ] || return 1
+        if [ "$mode" != off ]; then
+            n=0
+            until ubus call service list '{"name":"anyflowqos"}' | jsonfilter -e '@.anyflowqos.instances.recognize.running' | grep -qx true; do
+                n=$((n+1)); [ "$n" -lt 12 ] || return 1
+                sleep 1
+            done
+        fi
+        [ "$follow" = yes ] || return 0
+        n=0
+        while [ "$n" -lt 30 ]; do
+            sleep 1
+            n=$((n+1))
+            ubus call anyflowqos.dpi status '{"full":true}' > "$work/now" || continue
+            if [ "$(jsonfilter -i "$work/now" -e @.running)" = true ]; then
+                if [ "$(jsonfilter -i "$work/now" -e @.stage)" = Observing ] &&
+                   [ "$(jsonfilter -i "$work/now" -e @.plan.continuous)" = true ]; then return 0; fi
+                continue
+            fi
+            rev=$(jsonfilter -i "$work/now" -e @.revision) || continue
+            case "$rev" in ''|*[!0-9]*) continue;; esac
+            ubus call anyflowqos.dpi control "$(printf '{"action":"follow","revision":%s}' "$rev")" > "$work/follow" || :
+        done
+        return 1
+    }
+    pause_runtime() {
+        /etc/init.d/anyflowqos stop 8>&- || return 1
+        n=0
+        while [ -d "$dpi/running" ]; do
+            n=$((n+1)); [ "$n" -lt 20 ] || return 1
+            sleep 1
+        done
+    }
     restore() {
         trap - EXIT
         trap '' HUP INT TERM
         broken=0
+        if [ "$restarted" = yes ]; then
+            mkdir "$guard" || broken=1
+            pause_runtime || broken=1
+        fi
+        rm -f "$manifest.afq-new" || broken=1
+        cp "$work/expected" "$manifest" || broken=1
         while IFS= read -r f; do
             rm -f "$f.afq-new" || broken=1
-            if ! cmp -s "$work/old$f" "$f"; then
+            if [ ! -f "$work/old$f" ]; then
+                rm -f "$f" || broken=1
+            elif ! cmp -s "$work/old$f" "$f"; then
                 cp -p "$work/old$f" "$f.afq-new" && mv -f "$f.afq-new" "$f" || broken=1
             fi
         done < "$work/files"
         /etc/init.d/rpcd restart 8>&- || broken=1
+        # Registration is asynchronous. Do not report recovery before LuCI can reconnect.
+        n=0
+        until ubus call anyflowqos get_config >/dev/null 2>&1 &&
+              ubus list | grep -Fxq anyflowqos.dpi && ubus list | grep -Fxq anyflowqos.cpu; do
+            n=$((n+1))
+            if [ "$n" -ge 15 ]; then broken=1; break; fi
+            sleep 1
+        done
         rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache
+        resume_runtime || broken=1
         if [ "$broken" = 0 ]; then
-            echo "Previous core restored. Check LuCI before enabling traffic control." >&2
+            echo "Previous core restored. Prior mode and recognition resumed." >&2
             rm -rf "$work"
         else
             echo "Recovery incomplete. Preserve $work/old before reboot and restore your backup." >&2
@@ -71,8 +148,9 @@ update_core() {
     }
     trap restore EXIT
     trap 'exit 1' HUP INT TERM
+    pause_runtime || fail "Could not pause AnyFlowQoS safely."
     while IFS= read -r f; do
-        if ! cmp -s "root$f" "$f"; then
+        if [ ! -f "$f" ] || ! cmp -s "root$f" "$f"; then
             cp -p "root$f" "$f.afq-new"
             mv -f "$f.afq-new" "$f"
         fi
@@ -92,9 +170,12 @@ update_core() {
     ubus call anyflowqos.dpi status '{"full":true}' >"$work/status" || fail "Recognition check failed."
     [ "$(jsonfilter -i "$work/status" -e '@.ok')" = true ] || fail "Recognition unavailable."
     [ "$(cat /usr/share/anyflowqos/version)" = "$target" ] || fail "Version check failed."
+    resume_runtime || fail "Could not restore previous runtime."
+    cp "$work/files" "$manifest.afq-new"
+    mv -f "$manifest.afq-new" "$manifest"
     trap - EXIT HUP INT TERM
     rm -rf "$work"
-    echo "AnyFlowQoS updated from $old to $target. Traffic control remains Off."
+    echo "AnyFlowQoS updated from $old to $target. Restored mode: $mode."
 }
 case "$#:${1-}" in
     0:) ;;

@@ -133,7 +133,7 @@ function get_config() {
 		          lane_max_voice_up: lane_max(g,'voice','up'), lane_max_voice_down: lane_max(g,'voice','down'),
 		          game_down: int(g.game_down || 10000), game_up: int(g.game_up || 10000), voice_down: int(g.voice_down || 3000), voice_up: int(g.voice_up || 3000),
 		          ar_ul_min: int(g.ar_ul_min || 0) || null, ar_ul_base: int(g.ar_ul_base || 0) || null, ar_ul_max: int(g.ar_ul_max || 0) || null,
-		          honor_dscp: g.honor_dscp != '0', owners_auto: g.owners_auto == '1',
+		          honor_dscp: g.honor_dscp != '0', owners_auto: g.owners_auto == '1', core_auto: g.core_auto == '1',
 		          hostname_recognition: g.hostname_recognition == '1', firstpkt: g.firstpkt == '1', firstpkt_available: !!stat('/usr/sbin/tcpdump') || !!stat('/usr/bin/tcpdump'),
 		          firstpkt_size: (stat('/tmp/anyflowqos-firstpkt.json') || {}).size || 0,
 		          autorate_installed: !!stat('/usr/lib/anyflowqos/autorate/cake-autorate.sh') && !!(stat('/bin/bash') || stat('/usr/bin/bash')) && !!(stat('/usr/bin/fping') || stat('/usr/sbin/fping')), health: g.health != '0', health_interval: int(g.health_interval || 2), health_keep: int(g.health_keep || 1) },
@@ -164,7 +164,7 @@ function set_config(req) {
 		for (let k in keys(g))
 			if (!(k in ['multi_queue', 'health', 'health_interval', 'health_keep', 'shape_down', 'shape_up', 'framing', 'ack_filter', 'rtt', 'mode', 'enabled', 'tag', 'rate_up', 'rate_down', 'overhead', 'mpu', 'when', 'hold', 'recognize', 'auto', 'interactive_bytes',
 			            'bulk_pps', 'auto_destination', 'auto_fallback', 'auto_reassess', 'auto_mirror', 'auto_skip_web', 'auto_skip_vpn', 'auto_shape','auto_exclude',
-			            'hostname_memory', 'bulk_protocol', 'bulk_parallel', 'bulk_connections', 'bulk_min_bytes', 'bulk_enter', 'bulk_release', 'bulk_mbps', 'honor_dscp', 'owners_auto', 'hostname_recognition', 'bulk_detect', 'bulk_scope', 'bulk_device', 'bulk_exclude', 'bulk_skip_vpn', 'auto_scope', 'auto_limit', 'auto_device', 'auto_never_device', 'bulk_never_device', 'firstpkt_limit', 'firstpkt_scope', 'firstpkt_device', 'firstpkt_group',
+			            'hostname_memory', 'bulk_protocol', 'bulk_parallel', 'bulk_connections', 'bulk_min_bytes', 'bulk_enter', 'bulk_release', 'bulk_mbps', 'honor_dscp', 'owners_auto', 'core_auto', 'hostname_recognition', 'bulk_detect', 'bulk_scope', 'bulk_device', 'bulk_exclude', 'bulk_skip_vpn', 'auto_scope', 'auto_limit', 'auto_device', 'auto_never_device', 'bulk_never_device', 'firstpkt_limit', 'firstpkt_scope', 'firstpkt_device', 'firstpkt_group',
 			            'rate_mode', 'ar_dl', 'ar_ul', 'ar_dl_min', 'ar_dl_base', 'ar_dl_max', 'ar_ul_min', 'ar_ul_base', 'ar_ul_max', 'firstpkt',
 			            'lane_advisor', 'lane_adaptive', 'lane_adaptive_game', 'lane_adaptive_voice', 'lane_padding', 'lane_hold',
 			            'lane_max_game_up', 'lane_max_game_down', 'lane_max_voice_up', 'lane_max_voice_down',
@@ -227,7 +227,7 @@ function set_config(req) {
 		if ('overhead' in g) cur.set('anyflowqos', 'global', 'overhead', '' + check_int(g.overhead, 0, 256, 'overhead'));
 		if ('mpu' in g) cur.set('anyflowqos', 'global', 'mpu', '' + check_int(g.mpu, 0, 256, 'mpu'));
 		if ('hold' in g) cur.set('anyflowqos', 'global', 'hold', '' + check_int(g.hold, 0, 3600, 'hold'));
-		for (let b in ['custom_on_game', 'custom_on_voice', 'custom_on_video', 'custom_on_buffer', 'custom_on_bulk', 'lane_advisor', 'lane_adaptive', 'lane_adaptive_game', 'lane_adaptive_voice', 'multi_queue', 'health', 'shape_down', 'shape_up', 'ack_filter', 'tag', 'recognize', 'auto', 'honor_dscp', 'owners_auto', 'hostname_recognition', 'bulk_detect', 'bulk_parallel', 'auto_reassess', 'auto_mirror', 'auto_skip_web', 'auto_skip_vpn', 'bulk_skip_vpn', 'auto_shape', 'auto_limit', 'firstpkt_limit'])
+		for (let b in ['custom_on_game', 'custom_on_voice', 'custom_on_video', 'custom_on_buffer', 'custom_on_bulk', 'lane_advisor', 'lane_adaptive', 'lane_adaptive_game', 'lane_adaptive_voice', 'multi_queue', 'health', 'shape_down', 'shape_up', 'ack_filter', 'tag', 'recognize', 'auto', 'honor_dscp', 'owners_auto', 'core_auto', 'hostname_recognition', 'bulk_detect', 'bulk_parallel', 'auto_reassess', 'auto_mirror', 'auto_skip_web', 'auto_skip_vpn', 'bulk_skip_vpn', 'auto_shape', 'auto_limit', 'firstpkt_limit'])
 			if (b in g) { if (type(g[b]) != 'bool') die(`${b} must be true or false`); cur.set('anyflowqos', 'global', b, g[b] ? '1' : '0'); }
 		for (let k in ['auto_exclude', 'bulk_exclude', 'auto_device', 'bulk_device', 'auto_never_device', 'bulk_never_device']) if (k in g) {
 			let list = g[k];
@@ -1084,6 +1084,41 @@ const methods = {
                          automatic: cursor().get('anyflowqos','global','owners_auto') == '1' };
 		}
 	},
+    core_notice: {
+        call: function() {
+            let enabled=cursor().get('anyflowqos','global','core_auto')=='1';
+            let found=enabled ? obs_read('/var/run/afq-core/daily') : null;
+            return { enabled, version:found?.newer && found?.hash ? found.version : '' };
+        }
+    },
+    core_status: {
+        call: function() {
+            let result=obs_read('/var/run/afq-core/status');
+            if (result && result.state=='running' && time()-result.time>480)
+                result={state:'error',message:'No response. Check the installed version before retrying.'};
+            let todo=[], pid=trim(readfile('/var/run/afq-ndpi/pid')||'');
+            if (stat('/var/run/anyflow-dpi/running') && !obs_read('/var/run/anyflow-dpi/plan')?.continuous) push(todo,'Waiting for timed recognition.');
+            if (stat('/var/run/anyflow-dpi/discovery/running')) push(todo,'Waiting for Discovery.');
+            if (stat('/tmp/anyflowqos-owners-update.lock')) push(todo,'Waiting for the network owner update.');
+            if (match(pid,/^[0-9]+$/) && stat('/proc/'+pid)) push(todo,'Waiting for the nDPI installation.');
+            return { installed:trim(readfile('/usr/share/anyflowqos/version')), job:result, todo:todo,
+                offer:obs_read('/var/run/afq-core/offer'), mode:cursor().get('anyflowqos','global','mode') };
+        }
+    },
+    core_check: {
+        call: function() {
+            return { ok:system('sh /usr/lib/anyflowqos/core-update.sh check')==0 };
+        }
+    },
+    core_install: {
+        args:{hash:''},
+        call: function(req) {
+            let hash=req.args.hash, offer=obs_read('/var/run/afq-core/offer');
+            if (length(hash)!=64 || !match(hash,/^[0-9a-f]+$/) || !offer || !offer.newer || hash!=offer.hash || time()-offer.checked>3600)
+                return {ok:false,error:'Check for updates again before installing.'};
+            return { ok:system('sh /usr/lib/anyflowqos/core-update.sh install '+hash)==0 };
+        }
+    },
 	owners_update: {
 		call: function() {
 			if (stat('/tmp/anyflowqos-owners-update.lock')) return { ok: false, error: 'An update is already running' };

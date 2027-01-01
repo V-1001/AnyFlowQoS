@@ -77,7 +77,7 @@
   const foot=document.createElement("div");foot.className="afq-side-foot";
   // LuCI appends asset revisions to the package version for cache invalidation.
   const build=new URL(document.currentScript?.src || document.baseURI).searchParams.get("v") || "";
-  const release=build.split("-",1)[0];
+  const release=build.replace(/-[0-9a-f]{12}$/, "");
   const ver=document.createElement("span");ver.className="afq-side-ver";
   ver.textContent=release?"AnyFlowQoS "+release:"";
   if(build!==release)ver.title=build;

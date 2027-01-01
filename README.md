@@ -1,4 +1,4 @@
-# AnyFlowQoS for OpenWrt · RC4 Pre-release
+# AnyFlowQoS for OpenWrt · RC5 Pre-release
 
 **Give the match priority while the patch downloads.**
 
@@ -15,7 +15,15 @@ AnyFlowQoS brings live connection tracking, application recognition and traffic 
 
 *The RC4 monitor and library use fictional devices and simulated traffic. The rates are illustrative. Select a screenshot to see it at full size.*
 
-## New in RC4
+## New in RC5
+
+* Choose **Check for updates** beside the version in AnyFlowQoS. Read the release notes and install compatible future versions from LuCI.
+* Optionally enable **QoS settings → General → Check for AnyFlowQoS updates daily**. It starts off. When enabled, a clickable **Update available** notice appears for newer releases, including pre-releases. Checking downloads release information only.
+* The updater verifies the package before pausing QoS. It restores your previous mode and continuous recognition after installation. Your saved settings, Flow Library and optional nDPI installation stay in place.
+
+**Already on RC4?** [Upgrade in place from RC4](https://github.com/V-1001/AnyFlowQoS/releases/tag/v0.9.65-rc5#update-on-openwrt) to get the new button.
+
+## Traffic monitoring and owner updates
 
 In **QoS settings → General**, enable **Check for network owner updates daily** to check GitHub after startup and about once per day. It starts off. Enabling it allows the check even while traffic control is Off. Look for **Update available** beside **Flow monitor → Server names**. Only selecting **Update network owners** downloads a new list.
 
@@ -41,14 +49,14 @@ If the check date advances but the database date stays the same, you can skip th
 
 Already inside **AnyFlowQoS**? [Skip to first use](#first-use).
 
-**Fresh OpenWrt 25.12 x86-64 router only.** [Check the requirements](#before-you-install), make a backup and use a wired connection. Already have RC3? [Update in place](#updating-the-core) to keep your settings and library.
+**Fresh OpenWrt 25.12 x86-64 router only.** [Check the requirements](#before-you-install), make a backup and use a wired connection. Already have RC4? [Update in place](#updating-the-core) to keep your settings and library.
 
 1. Open a terminal on your computer. Connect to the router with `ssh root@192.168.1.1`, replacing the example address with your router’s address.
-2. Copy the entire **Install on OpenWrt** block from the [RC4 release](https://github.com/V-1001/AnyFlowQoS/releases/tag/v0.9.65-rc4) or expand the identical command below. Paste it **once** at the router’s SSH prompt and press Enter.
+2. Copy the entire **Install on OpenWrt** block from the [RC5 release](https://github.com/V-1001/AnyFlowQoS/releases/tag/v0.9.65-rc5) or expand the identical command below. Paste it **once** at the router’s SSH prompt and press Enter.
 3. Wait for **AnyFlowQoS installed**, then sign back into LuCI. The command installs the service and the LuCI page together. If the download or checksum fails, stop and check the release. Keep HTTPS and checksum verification enabled.
 
 <details>
-<summary><strong>Show the RC4 install command</strong> · Fresh installs only</summary>
+<summary><strong>Show the RC5 install command</strong> · Fresh installs only</summary>
 
 ```sh
 (
@@ -61,8 +69,8 @@ Already inside **AnyFlowQoS**? [Skip to first use](#first-use).
     work=$(mktemp -d /tmp/anyflowqos.XXXXXX)
     trap 'rm -rf "$work"' EXIT
     cd "$work"
-    wget --header='Accept: application/octet-stream' -O installer.tar 'https://api.github.com/repos/V-1001/AnyFlowQoS/releases/assets/982959376'
-    echo '1c4f7638665216554b48806034234773f514c5713d4323f5482d5f899aeed7ca  installer.tar' | sha256sum -c -
+    wget --header='Accept: application/octet-stream' -O installer.tar 'https://api.github.com/repos/V-1001/AnyFlowQoS/releases/assets/983217452'
+    echo '1c6b583011eaec97e145879efa775498411d09cf64113cdd21942b09e9ce8c5b  installer.tar' | sha256sum -c -
     tar -xf installer.tar
     cd anyflowqos
     sh install.sh
@@ -71,7 +79,7 @@ Already inside **AnyFlowQoS**? [Skip to first use](#first-use).
 
 </details>
 
-The installer is a shell archive. Do not upload it through LuCI’s firmware or APK installer. If you already downloaded the tar, see the alternate Bash command in the [release notes](https://github.com/V-1001/AnyFlowQoS/releases/tag/v0.9.65-rc4). No PC compiler is required.
+The installer is a shell archive. Do not upload it through LuCI’s firmware or APK installer. If you already downloaded the tar, see the alternate Bash command in the [release notes](https://github.com/V-1001/AnyFlowQoS/releases/tag/v0.9.65-rc5). No PC compiler is required.
 
 ## First use
 
@@ -243,7 +251,7 @@ This unofficial LuCI app uses a shell installer. Keep an independent way to reac
 * Use an x86-64 router with LuCI, rpcd-mod-ucode, nftables, connection accounting, and working signed APK feeds for the running kernel. The installer uses APK to install dependencies including tc-full, ip-full, curl, packet capture tools, scheduler modules, bash, flock and fping. It restarts rpcd. You may need to sign in again.
 * This candidate expects one primary IPv4 address on the logical LAN and a distinct WAN device. Use the standard OpenWrt logical interface names `lan` and `wan`. The tested setup used a bridged LAN and an Ethernet WAN. The DPI session requires 256 MiB of available RAM. RC4 was tested with 1 GiB of guest RAM. Keep space for the archive, extracted files and additional packages.
 * Make a complete router backup and download it off the router before installing. Keep a copy of any existing application settings and flow library separately. Use a local wired connection. Avoid installing on a remote-only or critical router.
-* The fresh install command refuses to overwrite a prior installation. RC3 users should follow [Updating the core](#updating-the-core). **Do not remove a working installation to try this candidate.** RC1, RC2 and development builds have no supported direct upgrade path.
+* The fresh install command refuses to overwrite a prior installation. RC4 users should follow [Updating the core](#updating-the-core). **Do not remove a working installation to try this candidate.** RC1 through RC3 and development builds have no supported direct upgrade path.
 * Portability has not been established for ARM, MIPS, multi-WAN, separate VLANs, IPv6-only networks or PPPoE. The x86-64 archive cannot be installed on a Flint 2.
 
 ## Back up and restore the Flow Library
@@ -261,17 +269,25 @@ After restoring, refresh LuCI and check the flows, groups and saved signatures. 
 
 ## Updating the core
 
-RC4 supports updates from 0.9.65-rc3 only. It cannot upgrade a development installation or RC1/RC2. To see your installed version, run `cat /usr/share/anyflowqos/version` on the router. Only use a newer release whose **Update on OpenWrt** instructions explicitly list your installed version.
+### Starting with RC5
 
-1. Back up the router, settings and flow library off the router. Use a wired connection and a maintenance window. Stop Everyday recognition and Discovery, set traffic control to **Off**, wait for data and nDPI jobs to finish and close LuCI tabs. Do not uninstall.
-2. Paste the **Update on OpenWrt** block from that release into the router's root SSH session. It downloads a versioned archive, verifies the release SHA-256 before extraction and runs `sh install.sh --update`. There is no automatic core update. The data buttons and nDPI installer do not update AnyFlowQoS.
-3. Wait for **AnyFlowQoS updated**, sign back into LuCI and refresh the page. Verify the version, library, devices, rates and recognition mode before restarting recognition or enabling shaping. The core update leaves traffic control Off. Managed nDPI and its receipt stay in place.
+Select **Check for updates** beside the version in AnyFlowQoS. Checking and reading the notes leave traffic control running. A pre-release is labeled before you decide to install. The first upgrade from RC4 still uses the SSH instructions for the target release.
 
-Only tested versions with the same installed file layout and compatible dependencies can update this way. Failed validation triggers an attempt to restore the previous core from temporary storage. If recovery is incomplete, preserve the reported directory off the router before rebooting and restore the verified backup. Power loss or a forced reboot can interrupt recovery. The temporary copy is not a substitute for a backup.
+1. Save your changes. Choose **Download backup** and verify you have the file. Keep it private.
+2. Close other AnyFlowQoS tabs. The installer waits up to five minutes for timed recordings or data updates to finish before pausing QoS and continuous recognition.
+3. Choose **Install** and confirm. Leave the router powered on. Sign back into LuCI if prompted. Check the version, your settings and saved flows, and confirm your prior traffic control and recognition modes resumed automatically.
+
+The installer accepts only tested predecessor versions. The router checks the release asset against GitHub’s SHA-256 digest and uses the existing in-place installer. This trusts the official GitHub repository and its publishers. Your router does not automatically install software. The weekly network owner list is separate.
+
+### Upgrading from RC4
+
+Use the [RC5 release notes](https://github.com/V-1001/AnyFlowQoS/releases/tag/v0.9.65-rc5) and copy **Update on OpenWrt** into a root SSH session once. Check the installed version with `cat /usr/share/anyflowqos/version` first. Save edits, download a backup, let any recording or data update finish and use a wired connection. Do not uninstall. After the update sign back in, refresh LuCI and check your library, settings and recognition mode.
+
+If the new core fails validation, the installer attempts to restore the previous files and services. Keep the router powered on. If recovery is incomplete, preserve the reported directory before rebooting and restore your backup.
 
 ### For release maintainers
 
-For each new version, reset `update_from` in install.sh and list only previously tested source versions separated by spaces. Verify the unchanged path list, dependencies, configuration compatibility, reader ABI, interrupted update behavior and rollback on a disposable router. Provide separate version-pinned install and update commands with the final archive digest. Never offer an update block with an empty compatibility list. A change in layout or settings may need a separate migration.
+For each new version, reset `update_from` in install.sh and list only previously tested source versions separated by spaces. Verify the allowed installed file changes, dependencies, configuration compatibility, reader ABI, interrupted update behavior and rollback on a disposable router. Provide separate version-pinned install and update commands with the final archive digest. Never offer an update block with an empty compatibility list. A change in layout or settings may need a separate migration.
 
 ## Optional nDPI
 
@@ -301,7 +317,7 @@ The **application catalog** uses a separate set of hostname rules adapted from N
 
 The **Worldwide IPv4 owners** GitHub Actions workflow runs on Tuesdays at 06:17 UTC or by manual dispatch on the default branch. It checks the latest `@ip-location-db/asn` package, verifies the package integrity, builds the IPv4 database and records each successful check in this README. When the list changes, the same commit updates the database and manifest. Enable Actions and allow the workflow to write those files on the default branch. If branch protection blocks the commit, the existing database stays available. Check the Actions run log after setup.
 
-You can enable daily network owner checks under QoS settings. Only a small GitHub manifest is checked automatically, even when traffic control is Off. Choose Update to install the database. They download the prepared data from the default branch of the AnyFlowQoS repository. The weekly job does not rebuild the installer or push changes to routers. For forks, set `anyflowqos.global.owners_repo` to the desired GitHub owner and repository in `owner/repository` form.
+You can enable daily network owner checks under QoS settings. Only a small GitHub manifest is checked automatically, even when traffic control is Off. Choose Update to install the database. The router downloads the prepared data from the default branch of the AnyFlowQoS repository. The weekly job does not rebuild the installer or push changes to routers. For forks, set `anyflowqos.global.owners_repo` to the desired GitHub owner and repository in `owner/repository` form.
 
 ## Uninstall
 
@@ -366,7 +382,7 @@ It can help limit extra delay caused by a busy upload or download when your rout
 
 **Will my library survive an update?**
 
-The supported RC3-to-RC4 update preserves the Flow Library, learned records, settings and managed nDPI installation. Back up first. Firmware upgrades, factory resets and moving to a different router are separate operations. Keep the exported JSON private.
+The supported RC4-to-RC5 update preserves the Flow Library, learned records, settings and managed nDPI installation. Back up first. Firmware upgrades, factory resets and moving to a different router are separate operations. Keep the exported JSON private.
 
 **What should I include in a bug report?**
 
@@ -388,7 +404,7 @@ python build.py ../nDPI-6.0.zip third_party/libpcap/include
 
 Run from the tagged source root. GitHub’s automatic source archives may have a different wrapper directory. The expected nDPI ZIP SHA-256 is `e5728ce844084ee0cbcda56ec18659c7c3841b065157a66ecfd11fbca4323d0d`. Keep that archive outside the repository. The build reads the header inputs and does not ship the library.
 
-The output is `anyflowqos-0.9.65-rc4-x86_64.tar`. The reader build requires the nDPI headers. The optional library itself is compiled separately on OpenWrt when the user requests it. The readers request the nDPI non-revenue mode. Use this optional integration only for qualifying personal use. The upstream license texts and component notices apply.
+The output is `anyflowqos-0.9.65-rc5-x86_64.tar`. The reader build requires the nDPI headers. The optional library itself is compiled separately on OpenWrt when the user requests it. The readers request the nDPI non-revenue mode. Use this optional integration only for qualifying personal use. The upstream license texts and component notices apply.
 
 ### Replacing the optional library
 

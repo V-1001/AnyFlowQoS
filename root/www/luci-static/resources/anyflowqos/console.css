@@ -1606,3 +1606,18 @@ body:has(> #maincontent .afq-app.afq-console) > header:has(> #indicators) {
 
 .afq-app.afq-console #connectionTable .afq-interest{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .afq-app.afq-console #connectionTable .afq-interest-label{font-size:12px;font-weight:400;color:var(--muted);white-space:nowrap}
+
+.afq-app #afqCheckCore{font-size:12px;line-height:1.4;align-self:flex-start;white-space:nowrap}
+.afq-app #afqCoreUpdate{box-sizing:border-box;width:min(94vw,570px);max-height:88vh;overflow:auto;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--afq-bg,#182124);color:inherit;line-height:1.5;text-align:left}
+.afq-app #afqCoreUpdate::backdrop{background:rgba(0,0,0,.55)}
+.afq-app #afqCoreUpdate form{float:right;margin:0}
+.afq-app #afqCoreUpdate h2{font-size:18px;line-height:1.5;margin:0 0 10px}
+.afq-app #afqCoreUpdate h3{font-size:15px;line-height:1.4;margin:14px 0 6px}
+.afq-app #afqCoreUpdate .notes{max-height:26vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:10px;border:1px solid var(--line);border-radius:6px;font-size:13px;margin:6px 0}
+.afq-app #afqCoreUpdate .check{margin-top:12px}
+.afq-app #afqCoreUpdate button:disabled{opacity:.55;cursor:not-allowed}
+.afq-app #afqCoreUpdate [hidden]{display:none!important}
+
+.afq-app:not(.afq-own) #afqCoreUpdate{background:var(--afq-bg,#fff)}
+
+.afq-app #afqCheckCore.afq-update-ready{background:#76e2b2!important;color:#103023!important;border-color:#459575!important;font-weight:600}

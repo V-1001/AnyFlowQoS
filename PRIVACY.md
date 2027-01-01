@@ -32,3 +32,7 @@ Network owner checks are manual by default. If enabled in QoS settings, the rout
 ## Reporting a problem
 
 Start with the release number, OpenWrt version, architecture, selected mode, reproduction steps and the error text. Replace hostnames, device names, addresses and identifiers with fictional examples. Keep real library files, private keys, credentials, session tokens, packet captures and full logs out of public issues.
+
+## Software updates
+
+**Check for AnyFlowQoS updates daily** is off by default. If enabled, the router checks after startup and about every 24 hours, including when traffic control is Off. It never automatically installs software. This option is separate from the network owner check. Each daily check or manual click on **Check for updates** requests public release metadata from the V-1001/AnyFlowQoS GitHub repository, including pre-releases. Confirming an installation checks the release again and downloads the x86-64 core installer from GitHub. GitHub and its download service see the router’s public IP address and requested resources. This feature sends no settings, saved flows or traffic samples. The release notes and last result are kept in router RAM. Opening the full release notes uses your browser.

@@ -4,7 +4,7 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 SHA = "e5728ce844084ee0cbcda56ec18659c7c3841b065157a66ecfd11fbca4323d0d"
-VERSION = "0.9.65-rc4"
+VERSION = "0.9.65-rc5"
 DPI = "usr/lib/anyflowqos/dpi/"
 def digest(data):
     return hashlib.sha256(data).hexdigest()
