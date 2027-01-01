@@ -15,9 +15,44 @@ window.afqPick=(()=>{
     panel.style.left=Math.max(8,Math.min(w-width-8,r.right-width))+"px";
     panel.style.top=Math.max(8,Math.min(h-height-8,r.bottom+6+height<=h-8?r.bottom+6:r.top-height-6>=8?r.top-height-6:h-height-8))+"px";
   }
+  // Follow the trigger, including scrollable tables. Native popovers live in
+  // the top layer and do not move with their trigger automatically.
+  function follow(panel,trigger,close){
+    let button,stopped=false;
+    const visible=new IntersectionObserver(entries=>{
+      const last=entries[entries.length-1];
+      if(!stopped&&last.target===button&&!last.isIntersecting){
+        if(trigger()!==button)move();
+        else close();
+      }
+    });
+    const size=new ResizeObserver(move);
+    function move(){
+      if(stopped)return;
+      const next=trigger();
+      if(!next?.isConnected||!next.getClientRects().length||!panel.isConnected){close();return}
+      if(next!==button){
+        if(button){visible.unobserve(button);size.unobserve(button)}
+        button=next;
+        visible.observe(button);size.observe(button);
+      }
+      position(panel,button);
+    }
+    const scroll=e=>{if(!panel.contains(e.target))move()};
+    document.addEventListener("scroll",scroll,true);
+    window.addEventListener("resize",move);
+    size.observe(panel);
+    const stop=()=>{
+      stopped=true;
+      size.disconnect();visible.disconnect();
+      document.removeEventListener("scroll",scroll,true);
+      window.removeEventListener("resize",move);
+    };
+    return {move,stop};
+  }
   function hide(panel){
     if(active?.panel!==panel)return;
-    active.observer.disconnect();
+    active.tracking.stop();
     active.button.setAttribute("aria-expanded","false");
     active=null;
     if(panel.matches(":popover-open"))panel.hidePopover();
@@ -29,11 +64,10 @@ window.afqPick=(()=>{
     panel.popover="manual";panel.hidden=false;
     panel.showPopover();
     button.setAttribute("aria-expanded","true");
-    const move=()=>{if(!button.isConnected||!button.getClientRects().length||!panel.isConnected){hide(panel);return}position(panel,button)};
-    const observer=new ResizeObserver(move);
-    active={panel,button,dismiss:()=>{hide(panel);dismiss()},observer,move};
-    observer.observe(button);observer.observe(panel);
-    position(panel,button);
+    const cancel=()=>{hide(panel);dismiss()};
+    const tracking=follow(panel,()=>button,cancel);
+    active={panel,button,dismiss:cancel,tracking};
+    tracking.move();
     const input=panel.querySelector('input[type=search]');
     if(input&&!input.hidden)input.focus({preventScroll:true});
   }
@@ -45,8 +79,6 @@ window.afqPick=(()=>{
       const {button,dismiss}=active;e.preventDefault();e.stopPropagation();dismiss();button.focus({preventScroll:true});
     }
   },true);
-  window.addEventListener("resize",()=>active?.move());
-  document.addEventListener("scroll",e=>{if(active&&!active.panel.contains(e.target))active.move()},true);
   function setup(panel,placeholder,selector,done){
     panel.classList.add("afq-choice");
     const search=make("input","ac-find"),empty=make("small","ac-empty","No matches");
@@ -155,7 +187,7 @@ window.afqPick=(()=>{
     });
     return ()=>{hide(panel);container.open=false;button.focus({preventScroll:true})};
   }
-  return {open,hide,position,setup,detector,match,details,groups,number,make,set};
+  return {open,hide,position,follow,setup,detector,match,details,groups,number,make,set};
 })();
 
 

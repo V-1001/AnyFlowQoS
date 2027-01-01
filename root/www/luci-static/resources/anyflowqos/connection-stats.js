@@ -561,6 +561,7 @@ function renderConnectionStats(flows){
     if(markup!==lastHeaderMarkup){
       $("connectionHead").innerHTML=markup;
       lastHeaderMarkup=markup;
+      for(const tracking of connectionTrackers.values())tracking.move();
       if($("valuePicker").matches(":popover-open"))$("connectionHead").querySelector('[data-filter="'+editingColumn+'"]')?.setAttribute("aria-expanded","true");
     }
   }
@@ -594,10 +595,17 @@ document.getElementById("connectionHead").onclick=e=>{
   statPrefs.sort=key;storeStatPrefs();
   $("connectionHead").querySelector('[data-sort="'+key+'"]').focus();
 };
-function positionConnectionPicker(picker,button){
-  const rect=button.getBoundingClientRect(), gap=6;
-  picker.style.left=Math.max(gap,Math.min(rect.left,innerWidth-picker.offsetWidth-gap))+"px";
-  picker.style.top=Math.max(gap,Math.min(rect.bottom+gap,innerHeight-picker.offsetHeight-gap))+"px";
+// Header cells can be rebuilt while a live filter is open.
+const connectionTrackers=new Map();
+function trackConnectionPicker(panel,key){
+  connectionTrackers.get(panel)?.stop();
+  connectionTrackers.delete(panel);
+  if(!panel.matches(":popover-open"))return;
+  const tracking=afqPick.follow(panel,
+    ()=>$("connectionHead").querySelector('[data-filter="'+key+'"]'),
+    ()=>{if(panel.matches(":popover-open"))panel.hidePopover()});
+  connectionTrackers.set(panel,tracking);
+  tracking.move();
 }
 function openValuePicker(button){
   editingColumn=button.dataset.filter;
@@ -624,12 +632,13 @@ function openValuePicker(button){
   picker.ac.search.setAttribute("aria-label",picker.ac.search.placeholder);
   picker.ac.reset();picker.ac.update();
   picker.showPopover();
-  positionConnectionPicker(picker,button);
+  trackConnectionPicker(picker,editingColumn);
   button.setAttribute("aria-expanded","true");
   picker.ac.search.focus({preventScroll:true});
 }
 const picker=document.getElementById("valuePicker");
 picker.addEventListener("toggle",()=>{
+  if(!picker.matches(":popover-open"))trackConnectionPicker(picker,editingColumn);
   if(!picker.matches(":popover-open"))document.querySelector('[data-filter="'+editingColumn+'"]')?.setAttribute("aria-expanded","false");
 });
 for(const [id,checked] of [["pickAll",true],["pickNone",false]]){

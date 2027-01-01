@@ -71,8 +71,9 @@
     afqPick.set(filterUI.total,routerDevices===null?"All devices":afqPick.number(routerDevices.size)+" selected");
   }
   devicePanel.addEventListener("toggle",()=>{
+    trackConnectionPicker(devicePanel,"device");
     const button=$("connectionHead").querySelector('[popovertarget="devicePanel"]');
-    if(button && devicePanel.matches(":popover-open")){filterUI.reset();counts();afqPick.position(devicePanel,button);filterUI.search.focus({preventScroll:true})}
+    if(button && devicePanel.matches(":popover-open")){filterUI.reset();counts();filterUI.search.focus({preventScroll:true})}
   });
   refreshDeviceMenu([]);
   viewMenu.onchange=()=>{

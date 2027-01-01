@@ -54,7 +54,7 @@
   let onlyTriggers=false;
   const rowsOf=()=>[...pol.querySelectorAll(".group-row:not(.group-head)")];
   const pop=h("div","afq-pop afq-gpop");pop.hidden=true;pop.setAttribute("role","dialog");
-  let popCol=null;
+  let popCol=null,tracking=null;
   function openFilter(col,btn){
     if(!pop.hidden && popCol===col){closePop();return;}
     popCol=col;
@@ -75,14 +75,14 @@
     };
     f.append(all,ok);pop.append(f);
     pop.hidden=false;
-    const r=btn.getBoundingClientRect();
-    pop.style.left=Math.max(8,Math.min(r.left,innerWidth-pop.offsetWidth-8))+"px";pop.style.top=(r.bottom+6)+"px";
-    pop.querySelector("input")?.focus();
+    tracking?.stop();
+    tracking=afqPick.follow(pop,()=>btn,closePop);
+    tracking.move();
+    pop.querySelector("input")?.focus({preventScroll:true});
   }
-  function closePop(){pop.hidden=true;popCol=null;}
+  function closePop(){tracking?.stop();tracking=null;pop.hidden=true;popCol=null;}
   document.addEventListener("click",e=>{if(!pop.hidden && !pop.contains(e.target) && !e.target.closest?.(".afq-gfi"))closePop();},true);
   document.addEventListener("keydown",e=>{if(e.key==="Escape" && !pop.hidden)closePop();});
-  addEventListener("scroll",()=>{if(!pop.hidden)closePop();},{passive:true});
   function clearFilters(){for(const k in hidden)hidden[k].clear();onlyTriggers=false;decorate();}
 
   // Saved flows "N · N active": saved flows of the group the router recognizes right now (each flow counted once).
