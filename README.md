@@ -4,7 +4,7 @@
 
 AnyFlowQoS brings live connection tracking, application recognition and traffic shaping into one LuCI page. See what each device is doing, save the connections you care about and decide how they should share your upload and download bandwidth.
 
-[**Install**](#install) · [**Start here after installing**](#first-use) · [Two quick examples](#two-quick-examples) · [**Update**](#updating-the-core) · [**Uninstall**](#uninstall) · [Network owner updates](#when-to-refresh-network-owners) · [Screenshots](#a-tour-of-luci) · [FAQ](#faq) · [Get help](#get-help) · [Credits](CREDITS.md)
+[**Install**](#install) · [**Start here after installing**](#first-use) · [Two quick examples](#two-quick-examples) · [**Update**](#updating-the-core) · [**Uninstall**](#uninstall) · [Contributors](#contributors) · [Network owner updates](#when-to-refresh-network-owners) · [Screenshots](#a-tour-of-luci) · [FAQ](#faq) · [Get help](#get-help) · [Credits](CREDITS.md)
 
 > **Pre-release · OpenWrt 25.12 · x86-64**  
 > **Already installed?** Open **LuCI → Network → AnyFlowQoS → Flow monitor**. At the top right, choose **Monitor only**. Start a game or call and scroll to **Connections**. You can watch live traffic before changing how your router handles it.
@@ -13,7 +13,7 @@ AnyFlowQoS brings live connection tracking, application recognition and traffic 
 
 **Four people, six devices.** One player is playing Overwatch on GamingPC and another is playing Valorant on PS5. Both use Discord for voice chat. The other two are watching Netflix on the TV and YouTube on an iPhone. An Xbox game update and a laptop backup are still running.
 
-*The monitor and library show simulated traffic and saved examples in the RC3 interface. The rates are illustrative. Select a screenshot to see it at full size.*
+*The RC4 monitor and library use fictional devices and simulated traffic. The rates are illustrative. Select a screenshot to see it at full size.*
 
 ## New in RC4
 
@@ -136,9 +136,11 @@ Imagine a PC running a game, a voice call and a launcher update at the same time
 
 **Where we’re headed.** We want a router to learn enough from the matches you confirm that you spend less time maintaining lists of ports and servers. You should always be able to see the evidence, correct a match and take your library with you. The practical test is whether a call stays clear during a download and the download gets the available capacity back afterward.
 
-## What we built on
+## Contributors
 
-**Development assistance.** Thanks to OpenAI Codex and Anthropic Claude for helping develop AnyFlowQoS.
+[V-1001](https://github.com/V-1001) leads the project and makes the design and release decisions. Thanks to **Claude** (Anthropic) and **ChatGPT and Codex** (OpenAI) for AI-assisted development. See [project credits](CREDITS.md) for the upstream work behind AnyFlowQoS.
+
+## What we built on
 
 [OpenWrt’s qosify](https://github.com/openwrt/qosify) showed how packet size and packet rate can help a router recognize interactive and bulk traffic. Its classifier uses eBPF, which runs in the Linux kernel. **AnyFlowQoS uses its own connection watcher.** It looks for repeated two-way traffic before treating a small UDP flow as game-like. It can also recognize a large download split across several related connections. That matters when a game and its updater share the same device.
 
@@ -148,13 +150,28 @@ Imagine a PC running a game, a voice call and a launcher update at the same time
 
 ## A tour of LuCI
 
-**Themes.** LuCI will stay available. These screenshots use the dark AnyFlowQoS theme. User feedback will help us choose the second theme.
+**Themes.** Choose LuCI, AnyFlowQoS or Minimal. The screenshots below use the dark AnyFlowQoS theme.
 
 [![Seven saved flows grouped by Gaming, Voice, Streaming and Downloads in the Flow Library.](docs/screenshots/flow-library.png)](docs/screenshots/flow-library.png)
 
 **How the six low latency flows add up.** Each game uses two connections in this example. Each player has one Discord connection. Active flows groups connections by saved name, so Discord appears once. The Gaming and Voice groups give them separate low latency lanes. The Xbox game update and laptop backup use the Downloads group. These are saved rules you can edit, pause or set to **Detect only**.
 
-The remaining screenshots come from a virtual OpenWrt router running RC3.
+### Read a connection at a glance
+
+In **Flow monitor → Connections**, choose **Both** for traffic counters. The blue arrow shows upload and the green arrow shows download. In this example, Valorant on PS5 sends unmarked packets (CS0). The saved rule puts the match in the Games lane and applies VA (44). The missing download arrow under Original DSCP means there was no recent download sample. This household uses different device groups from the PC-only example above.
+
+[![RC4 Connections with average packet size and original and applied DSCP stacked by direction.](docs/screenshots/connections.png)](docs/screenshots/connections.png)
+
+The settings below come from RC4 on a virtual OpenWrt router, except for the Adaptive WAN example, which uses the simulated household.
+
+<details>
+<summary>General · Device priority tags and network owner checks</summary>
+
+**Honor device DSCP tags** starts on. **Check for network owner updates daily** starts off. You can change either option under **QoS settings → General**.
+
+[![RC4 General settings with device tags on and automatic owner checks off.](docs/screenshots/general.png)](docs/screenshots/general.png)
+
+</details>
 
 <details>
 <summary>Flow groups · Choose what gets priority</summary>

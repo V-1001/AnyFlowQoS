@@ -38,4 +38,4 @@ These are design choices with trade-offs. Waiting for several samples can delay 
 
 ## Development assistance
 
-**OpenAI Codex** and **Anthropic Claude** helped with development. The project maintainer guided the design, chose which changes to include and is responsible for release decisions.
+**Claude** (Anthropic) and **ChatGPT and Codex** (OpenAI) assisted with development. Codex also helped test the OpenWrt builds and prepare the illustrated guide. The project maintainer guided the design, chose which changes to include and is responsible for release decisions.
