@@ -62,7 +62,7 @@ Already inside **AnyFlowQoS**? [Skip to first use](#first-use).
     trap 'rm -rf "$work"' EXIT
     cd "$work"
     wget -O installer.tar 'https://github.com/V-1001/AnyFlowQoS/releases/download/v0.9.65-rc4/anyflowqos-0.9.65-rc4-x86_64.tar'
-    echo '1e69cfe9de9fd7205ec9b116a3ddf9e5477e5480d5ece70b7203ce930c67c0e8  installer.tar' | sha256sum -c -
+    echo '1c4f7638665216554b48806034234773f514c5713d4323f5482d5f899aeed7ca  installer.tar' | sha256sum -c -
     tar -xf installer.tar
     cd anyflowqos
     sh install.sh

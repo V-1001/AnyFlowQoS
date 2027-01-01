@@ -507,7 +507,7 @@
 .afq-app.afq-console #libraryRows .afq-bchap{display:none;min-width:0}
 .afq-app.afq-console #libraryRows .afq-bchap.cur{display:block}
 .afq-app.afq-console #libraryRows .afq-bchap>h4{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:15px}
-.afq-app.afq-console #libraryRows .afq-bchap>h4>i{font-style:normal;font-size:11.5px;font-weight:500;min-width:20px;height:20px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:6px;color:var(--muted)}
+.afq-app.afq-console #libraryRows .afq-bchap>h4>i{font-style:normal;line-height:1;font-size:11.5px;font-weight:500;min-width:20px;height:20px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:6px;color:var(--muted)}
 .afq-app.afq-console #libraryRows .afq-bright{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-weight:400}
 .afq-app.afq-console #libraryRows .afq-bsub,.afq-app.afq-console #libraryRows .afq-bempty{font-size:12.5px;color:var(--muted);margin:0}
 .afq-app.afq-console #libraryRows .afq-bright button,.afq-app.afq-console #libraryRows .afq-bexport>summary{font-size:12.5px;padding:4px 10px!important;min-height:0;margin:0;border-radius:8px!important}
