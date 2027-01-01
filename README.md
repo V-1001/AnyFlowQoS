@@ -49,7 +49,23 @@ If the check date advances but the database date stays the same, you can skip th
 
 Already inside **AnyFlowQoS**? [Skip to first use](#first-use).
 
-**Fresh OpenWrt 25.12 x86-64 router only.** [Check the requirements](#before-you-install), make a backup and use a wired connection. Already have RC4? [Update in place](#updating-the-core) to keep your settings and library.
+> **Pre-release · Use at your own risk.** AnyFlowQoS installs on your existing OpenWrt system. The installer does **not** flash firmware or factory-reset the router. **Never upload the tar file to Flash Firmware.**
+>
+> The installer runs as root, adds packages and services, and restarts `rpcd`. LuCI may sign you out. Upgrades briefly pause QoS and recognition. Package conflicts or traffic control changes can interrupt internet or router access and may require recovery.
+>
+> To the extent permitted by applicable law, the software is provided as is, without warranty. The authors and contributors disclaim liability for damage, data loss and service interruptions. Applicable licenses and rights that cannot be waived still apply.
+
+**Before running a command**
+
+1. Confirm **OpenWrt 25.12 on x86-64**. Check **LuCI → Status → Overview**, or run `cat /etc/openwrt_release` over SSH and look for `DISTRIB_RELEASE` beginning with `25.12.` and `DISTRIB_ARCH='x86_64'`. If unsure, stop here.
+2. In **LuCI → System → Backup / Flash Firmware**, choose **Generate archive** under **Backup**. Save the settings archive privately on another device. This archive does not contain a full firmware image or all installed packages. If upgrading, also download **Flow Library → Back up everything**.
+3. Connect locally by Ethernet and choose a quiet time. Know how to recover your model if you lose access. Avoid installing on a remote-only router. Check for competing traffic shapers such as SQM before enabling AnyFlowQoS.
+
+[Check all requirements](#before-you-install) · [Ask an AI assistant for help](#can-i-ask-an-ai-assistant-for-help)
+
+**Already running RC4?** [Update in place](#updating-the-core) to keep your settings and library.
+
+**First installation only**
 
 1. Open a terminal on your computer. Connect to the router with `ssh root@192.168.1.1`, replacing the example address with your router’s address.
 2. Copy the entire **Install on OpenWrt** block from the [RC5 release](https://github.com/V-1001/AnyFlowQoS/releases/tag/v0.9.65-rc5) or expand the identical command below. Paste it **once** at the router’s SSH prompt and press Enter.
@@ -253,6 +269,14 @@ This unofficial LuCI app uses a shell installer. Keep an independent way to reac
 * Make a complete router backup and download it off the router before installing. Keep a copy of any existing application settings and flow library separately. Use a local wired connection. Avoid installing on a remote-only or critical router.
 * The fresh install command refuses to overwrite a prior installation. RC4 users should follow [Updating the core](#updating-the-core). **Do not remove a working installation to try this candidate.** RC1 through RC3 and development builds have no supported direct upgrade path.
 * Portability has not been established for ARM, MIPS, multi-WAN, separate VLANs, IPv6-only networks or PPPoE. The x86-64 archive cannot be installed on a Flint 2.
+
+### Can I ask an AI assistant for help?
+
+Yes. Share the public release link, the router model, the OpenWrt version and the CPU architecture. You could ask the following.
+
+> Walk me through the official AnyFlowQoS RC5 instructions for my router. First check compatibility and explain how to back up my settings. Help me choose fresh install or upgrade. Explain each step and stop if anything differs from the published instructions.
+
+Use the exact commands from the official release. AI answers can be wrong. Never skip HTTPS or checksum verification, flash firmware, or reset the router to install this app. Keep passwords, SSH keys, backups, configuration files, device identifiers, traffic captures and unredacted logs out of chats. If a step fails, stop and share only a redacted error message.
 
 ## Back up and restore the Flow Library
 
