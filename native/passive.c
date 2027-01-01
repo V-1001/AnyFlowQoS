@@ -120,7 +120,71 @@ static void metrics(pcap_t *pc, int (*stats)(pcap_t *,struct pcap_stat *), struc
 #endif
 uint32_t lan_network, lan_mask, lan_router;
 const char *lan_device;
+#if defined(AFQ_OPENING_DPI) && !defined(ROUTER_NF)
+#include <linux/filter.h>
+#include <linux/if_packet.h>
+#include <linux/if_ether.h>
+#include <net/if.h>
+#include <arpa/inet.h>
+// A short read-only sample ahead of ingress ctinfo. Deliver only the IP
+// header and ports, never application data. Skip options and extensions.
+static long long wan_clock(void) {
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC,&t);
+    return (long long)t.tv_sec*1000+t.tv_nsec/1000000;
+}
+static int wan_sample(const char *dev) {
+    struct sockaddr_ll addr={.sll_family=AF_PACKET,.sll_protocol=htons(ETH_P_ALL),.sll_ifindex=(int)if_nametoindex(dev)};
+    if(!addr.sll_ifindex)return 1;
+    struct sock_filter rules[]={
+        BPF_STMT(BPF_LD|BPF_B|BPF_ABS,SKF_AD_OFF+SKF_AD_PKTTYPE),
+        BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,PACKET_HOST,0,10),
+        BPF_STMT(BPF_LD|BPF_H|BPF_ABS,SKF_AD_OFF+SKF_AD_PROTOCOL),
+        BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,ETH_P_IP,1,0),
+        BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,ETH_P_IPV6,4,7),
+        BPF_STMT(BPF_LD|BPF_B|BPF_ABS,0),
+        BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,0x45,0,5),
+        BPF_STMT(BPF_LD|BPF_B|BPF_ABS,9),
+        BPF_JUMP(BPF_JMP|BPF_JA,1,0,0),
+        BPF_STMT(BPF_LD|BPF_B|BPF_ABS,6),
+        BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,6,2,0),
+        BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,17,1,0),
+        BPF_STMT(BPF_RET|BPF_K,0),
+        BPF_STMT(BPF_LD|BPF_B|BPF_ABS,0),
+        BPF_JUMP(BPF_JMP|BPF_JEQ|BPF_K,0x45,0,3),
+        BPF_STMT(BPF_LD|BPF_H|BPF_ABS,6),
+        BPF_JUMP(BPF_JMP|BPF_JSET|BPF_K,0x1fff,0,2),
+        BPF_STMT(BPF_RET|BPF_K,0),
+        BPF_STMT(BPF_RET|BPF_K,44),
+        BPF_STMT(BPF_RET|BPF_K,24)
+    };
+    struct sock_fprog prog={sizeof(rules)/sizeof(*rules),rules};
+    int fd=socket(AF_PACKET,SOCK_DGRAM|SOCK_NONBLOCK|SOCK_CLOEXEC,0);
+    if(fd<0)return 1;
+    if(setsockopt(fd,SOL_SOCKET,SO_ATTACH_FILTER,&prog,sizeof prog)||bind(fd,(void*)&addr,sizeof addr)){close(fd);return 1;}
+    long long end=wan_clock()+120;
+    struct pollfd p={fd,POLLIN,0};
+    for(int i=0;i<384;i++){
+        int left=(int)(end-wan_clock());
+        if(left<=0 || poll(&p,1,left)<=0)break;
+        unsigned char b[44];
+        int n=recv(fd,b,sizeof b,0);
+        if(n!=24 && n!=44)continue;
+        int v6=n==44, af=v6?AF_INET6:AF_INET, h=n-4;
+        if((b[0]>>4)!=(v6?6:4))continue;
+        char a[INET6_ADDRSTRLEN],z[INET6_ADDRSTRLEN];
+        if(!inet_ntop(af,b+(v6?8:12),a,sizeof a)||!inet_ntop(af,b+(v6?24:16),z,sizeof z))continue;
+        printf("%s %s:%u %s:%u %u\n",b[v6?6:9]==6?"tcp":"udp",a,(unsigned)(b[h]*256+b[h+1]),z,(unsigned)(b[h+2]*256+b[h+3]),(unsigned)(v6?((b[0]&15)<<2)|(b[1]>>6):b[1]>>2));
+    }
+    close(fd);
+    return 0;
+}
+#endif
+
 int main(int argc,char **argv){
+#if defined(AFQ_OPENING_DPI) && !defined(ROUTER_NF)
+    if(argc==3 && !strcmp(argv[1],"--wan-dscp"))return wan_sample(argv[2]);
+#endif
     lan_device=getenv("AFQ_LAN");
     const char *addr=getenv("AFQ_ROUTER"), *bits=getenv("AFQ_BITS");
     CHECK(lan_device && *lan_device && addr && bits && inet_pton(AF_INET,addr,&lan_router)==1);

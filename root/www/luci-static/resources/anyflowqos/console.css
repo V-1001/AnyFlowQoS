@@ -186,6 +186,30 @@
 .afq-app.afq-console #rules h2 .save-state{font-size:12px}
 /* Turn it on: the Auto-prioritize row, its status box and the options panel. */
 .afq-app.afq-console #turnOn #routerShaping{margin:0}
+
+/* Recreate the LuCI card tint on an opaque base behind pinned cells. */
+.afq-app:not(.afq-own) #monitor .connections{
+  --afq-card-paint:linear-gradient(var(--panel),var(--panel)) var(--afq-solid,var(--afq-bg,Canvas));
+  background:var(--afq-card-paint);
+}
+.afq-app:not(.afq-own) #monitor #connectionTable :is(th,td):last-child{
+  box-shadow:none;
+}
+.afq-app:not(.afq-own) #monitor #connectionTable th:last-child,
+.afq-app:not(.afq-own) #monitor #connectionTable tbody tr:not(:hover):not(:focus-within)>td:last-child{
+  background:var(--afq-card-paint);
+}
+.afq-app #monitor #connectionTable :is(td,th){padding-inline:5px!important}
+.afq-app #monitor #connectionHead th button[data-sort]{padding-inline:0!important;max-width:calc(100% - 18px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+.afq-app #monitor #connectionTable .afq-interest{display:inline-flex;flex-direction:column;align-items:center;gap:1px;line-height:1.2}
+.afq-app #monitor #connectionTable .afq-interest-label{font-size:11px;white-space:normal;overflow-wrap:normal}
+.afq-app #monitor #connectionTable.compact-interest .afq-interest-label{display:none}
+.afq-app #monitor #connectionTable .afq-dir{font:700 13px/1 "Segoe UI Symbol",Arial,sans-serif;opacity:1;transform:none;margin:0;vertical-align:baseline}
+.afq-app #monitor #connectionTable .afq-dir[data-afq-direction="up"]{color:#278be3}
+.afq-app:not(.afq-own) #monitor #connectionTable .afq-dir[data-afq-direction="up"]{color:#1678ce}
+.afq-app #ownerCheck{display:inline-block;padding:2px 7px;margin-inline:4px;border-radius:6px;font-size:12px}
+.afq-app #ownerCheck[hidden]{display:none}
+.afq-app #ownerCheck.afq-owner-new{background:#f9da88;color:#382603}
 .afq-app.afq-console #turnOn #autoArticle{margin:0;padding:0;border:0}
 .afq-app.afq-console #turnOn #autoArticle>.afq-row:first-child{border-top:0}
 

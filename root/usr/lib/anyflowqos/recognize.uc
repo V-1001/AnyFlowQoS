@@ -52,6 +52,22 @@ let known4 = [], known4_mtime = null, owners4_mtime = false;   // well-known net
 // Shared read-only zero interval. Age the window even when no traffic moves.
 const IDLE_DELTA = [0, 0, 0, 0, CYCLE];
 let conns = {};          // key -> {hist:[...], last:[ob,op,rb,rp], seen, decided:{...}}
+let originalDSCP = {}, wanDSCP = {};
+function wan_tags(viewing) {
+    let result={};
+    if (!viewing || !cfg.wan || !match(cfg.wan,/^[A-Za-z0-9_.:-]+$/)) return result;
+    let h=popen('/usr/lib/anyflowqos/dpi/adaptive/extra --wan-dscp '+cfg.wan+' 2>/dev/null','r');
+    if (!h) return result;
+    let data=h.read('all');
+    if (h.close()!=0) return result;
+    for (let line in split(data || '', '\n')) {
+        let pos=rindex(line,' ');
+        if(pos<0) continue;
+        let code=int(substr(line,pos+1));
+        if(code!=null && code>=0 && code<=63)result[substr(line,0,pos)]=code;
+    }
+    return result;
+}
 let lan_rows = {};       // display-only deltas, discarded when Flow Monitor closes
 let recent = {};         // flow name + '|' + device -> time of last use
 let pending_remove = {}; // old auto tags awaiting retirement after a named match
@@ -746,8 +762,8 @@ function summary_rows(decisions) {
 }
 
 function parse(line) {
-	let v6 = index(line, 'ipv6 ') == 0;
-	if (v6 ? !(cfg.hostname_recognition || cfg.has_defaults) : index(line, 'ipv4 ') != 0) return null;
+	let v6 = index(line, 'ipv6 ') == 0, display_only = false;
+	if (v6 ? !(cfg.hostname_recognition || cfg.has_defaults || length(originalDSCP) || length(lan_rows)) : index(line, 'ipv4 ') != 0) return null;
 	let a = index(line, ' src=');
 	if (a < 0) return null;
 	let head = substr(line, 0, a + 1), proto = index(head, ' tcp ') > 0 ? 'tcp' : (index(head, ' udp ') > 0 ? 'udp' : null);
@@ -759,7 +775,15 @@ function parse(line) {
 	if (v6) {
 		o.src=address_text(o.src); o.dst=address_text(o.dst);
 		let key=evidence_key(proto,o.src,o.sport,o.dst,o.dport);
-		if (!host_evidence[key] && !conns[key] && !device_group(o.src)) return null;
+		if (!host_evidence[key] && !conns[key] && !device_group(o.src)) {
+            // The sample proves this tuple crossed LAN to WAN. Keep monitor-only
+            // observations out of recognition, shaping triggers and learned rules.
+            if (!(key in originalDSCP)) {
+                let previous=lan_rows[key];
+                if (!previous?.c?.display_only || previous.gap) return null;
+            }
+            display_only = true;
+        }
 	} else if (!on_lan(o.src)) return null;
 	let r = b > 0 ? dir_fields(substr(line, b + 1)) : {};
 	let id_pos = rindex(line,' id=');
@@ -769,7 +793,9 @@ function parse(line) {
 	// Broadcast and multicast never leave the LAN.
 	let first = int(split(o.dst || '0', '.')[0]);
 	let local_peer = v6 ? (cfg.has_defaults && local_device_peer(o.dst)) : (on_lan(r.src || o.dst) || o.dst == '255.255.255.255' || (first >= 224 && first <= 239));
-	return { v6, key: proto + ' ' + o.src + ':' + o.sport + ' ' + o.dst + ':' + o.dport, proto: uc(proto), src: o.src, sport: int(o.sport),
+	// Use conntrack's reply tuple on the wire, including the translated port.
+    let wire=r.src && r.dst && r.sport && r.dport ? evidence_key(proto,v6?address_text(r.src):r.src,r.sport,v6?address_text(r.dst):r.dst,r.dport) : null;
+    return { v6, wire, display_only, key: proto + ' ' + o.src + ':' + o.sport + ' ' + o.dst + ':' + o.dport, proto: uc(proto), src: o.src, sport: int(o.sport),
 	         state, ct_id: id_pos>=0 ? trim(substr(line,id_pos+4)) : null, network: local_peer ? 'LAN' : 'WAN', dst: o.dst, dport: int(o.dport),
 	         c: [int(o.bytes), int(o.packets), int(r.bytes), int(r.packets)], mark: int(mark || 0) };
 }
@@ -1380,6 +1406,64 @@ function note_potential(dd, c) {
 	pot_changed = true;
 	if (added) push(pot_log, f.name + ' | ' + server + ' | ' + dd.pot + (sig ? ' | join ' + sig : ''));   // logged once per new server
 }
+
+// Sample the original LAN upload before the marking chain. Keep only the first
+// packet per short window, with no packet data or extra conntrack mark bits.
+let sampleIfs = null;
+function original_tags(viewing) {
+    let result = {}, family = ['4','6'];
+    let watching = viewing && cfg.wan && length(cfg.lans);
+    let ifs = watching ? sprintf('%J',[cfg.lans,cfg.wan]) : '';
+    if (ifs !== sampleIfs) {
+        system('nft delete table inet afq_original 2>/dev/null');
+        sampleIfs = '';
+        if (!watching) return result;
+        for (let dev in [cfg.wan,...cfg.lans])
+            if (!match(dev,/^[A-Za-z0-9_.:-]+$/)) return result;
+        let rules = ['table inet afq_original {'];
+        for (let f in family)
+            // IPv6 DSCP straddles two bytes. On OpenWrt an ip6 dscp map value
+            // can read as zero even for EF. Save the network-order word instead.
+            push(rules,f=='6' ? 'map orig6 { typeof ip6 saddr . ip6 daddr . meta l4proto . th sport . th dport : @nh,0,16; flags dynamic,timeout; size 2048; timeout 6s; }' : 'map orig'+f+' { type ipv'+f+'_addr . ipv'+f+'_addr . inet_proto . inet_service . inet_service : dscp; flags dynamic,timeout; size 2048; timeout 6s; }');
+        push(rules,'chain sample { type filter hook forward priority -151; policy accept;');
+        for (let f in family) {
+            let ip = f=='4' ? 'ip' : 'ip6';
+            let key = ip+' saddr . '+ip+' daddr . meta l4proto . th sport . th dport';
+            let value = f=='4' ? 'ip dscp' : '@nh,0,16';
+            let head = 'iifname { "'+join('", "',cfg.lans)+'" } oifname "'+cfg.wan+'" meta nfproto ipv'+f+' meta l4proto { tcp, udp } ct direction original ';
+            push(rules,head+'ct original packets 1 delete @orig'+f+' { '+key+' : '+value+' }');
+            push(rules,head+'add @orig'+f+' { '+key+' : '+value+' }');
+        }
+        push(rules,'}','}');
+        let cmd=popen('nft -f - 2>/dev/null','w');
+        if (!cmd) return result;
+        cmd.write(join('\n',rules)+'\n');
+        if (cmd.close()!=0) return result;
+        sampleIfs=ifs;
+        return result;
+    }
+    if (!watching) return result;
+    let cmd=popen('nft -jn list table inet afq_original 2>/dev/null','r');
+    if (!cmd) return result;
+    let data=cmd.read('all');
+    if (cmd.close()!=0) { sampleIfs=null; return result; }
+    try {
+        for (let item in json(data).nftables) for (let pair in (item.map?.elem || [])) {
+            let a=pair[0]?.elem?.val?.concat, val=pair[1];
+            if (item.map.name=='orig6') {
+                val=int(val);
+                if (val==null || (val>>12)!=6) continue;
+                val=(val>>6)&63;
+            }
+            if (length(a)!=5 || type(val)!='int' || val<0 || val>63) continue;
+            let proto=a[2]==6?'tcp':a[2]==17?'udp':null;
+            if (proto) result[proto+' '+a[0]+':'+a[3]+' '+a[1]+':'+a[4]]=val;
+        }
+    } catch(e) { return {}; }
+    return result;
+}
+
+
 
 function want_rows() {
 	let s = stat('/tmp/anyflowqos-want-rows');
@@ -2432,15 +2516,21 @@ function cycle(lines, check_openings) {
         if(check_openings && (++processed % 128)==0) check_openings();
         let c=pos<primary ? (aggregate ? rows[pos] : parse_line(rows[pos])) : retry[pos-primary];
 		if (!c) continue;
-		if (c.network == 'LAN') {
+		if (c.network == 'LAN' || c.display_only) {
 			if (collect_lan && !next_lan[c.key]) {
 				let st = lan_rows[c.key];
+                // A six-second sample may expire between packets. Allow one
+                // scan with fresh counters but leave Original DSCP unknown.
+                if (c.display_only && st && st.c.ct_id && c.ct_id && st.c.ct_id!=c.ct_id) st=null;
+                if (c.display_only && !(c.key in originalDSCP) &&
+                    (!st || st.gap || c.c[1]<st.c.c[1] || c.c[3]<st.c.c[3])) continue;
 				if (!st || c.c[1] < st.c.c[1] || c.c[3] < st.c.c[3]) st = { first: t, long: [], c };
 				trim_samples(st,t);
 				let prev = st.c.c, up = c.c[1] - prev[1], down = c.c[3] - prev[3];
 				if (up || down) push(st.long, [c.c[0]-prev[0]+14*up, up, c.c[2]-prev[2]+14*down, down, t]);
 				if (length(st.long) > LONG) shift(st.long);
-				st.c = c; next_lan[c.key] = st;
+				if (c.display_only) st.gap=!(c.key in originalDSCP);
+                st.c = c; next_lan[c.key] = st;
 			}
 			continue;
 		}
@@ -2809,7 +2899,15 @@ function cycle(lines, check_openings) {
 			}
 		}
 	}
-	lan_rows = next_lan;
+	// A conntrack dump can also skip one live tuple. Preserve only
+    // a previously sampled display row still present in the WAN map.
+    // No invented traffic delta, no promotion to classification.
+    if (collect_lan) for (let key, st in lan_rows) {
+        if (!st.c.display_only || st.gap || next_lan[key] || seen[key] || !(key in originalDSCP)) continue;
+        st.gap=true;
+        next_lan[key]=st;
+    }
+    lan_rows = next_lan;
 	pcache = pcache_next; pcache_next = {};
 	for (let key in recent) if (t - recent[key] > LINK_SECONDS) delete recent[key];
 	for (let k in keys(pushed)) if (t - pushed[k] > 300) delete pushed[k];
@@ -2979,6 +3077,13 @@ function rows_json(decided_by, full) {
 			network: c.network, name: dev, device: dev, deviceMac: hosts[c.src] ? hosts[c.src].mac : null, source: 'router', protocol: c.proto, local: c.src + ':' + c.sport, remote: c.dst + ':' + c.dport,
 			ip: c.dst, port: c.dport, tcpStream: 'router:' + st.first + ':' + key, conntrackState: c.state, mark: '' + c.mark
 		};
+		if (c.network=='WAN' && key in originalDSCP) base.originalDscp=originalDSCP[key];
+        if (c.network=='WAN' && c.wire) {
+            if (c.wire in wanDSCP) st.wanSample={at:t,code:wanDSCP[c.wire],wire:c.wire,id:c.ct_id};
+            let sample=st.wanSample;
+            if (sample && sample.wire==c.wire && sample.id==c.ct_id && t>=sample.at && t-sample.at<6)
+                base.originalDscpDown=sample.code;
+        }
 		annotate_host(base,st.host);
 		if (st.packetIdentity && (!base.catalogApplication || base.catalogApplication==st.packetIdentity.app))
 			base.pairApplication=st.packetIdentity.app;
@@ -3274,6 +3379,7 @@ function apply(result) {
             by[d.conn].matchedAt = d.matchedAt;
             by[d.conn].retained = d.matchedAt < result.sampledAt;
         }
+        if (full_rows && !TEST) wanDSCP=wan_tags(true);
         rows_json(by, full_rows);
 	}
 }
@@ -3803,6 +3909,11 @@ while (true) {
 	// /tmp/anyflowqos-profile.json. Checked once a minute, so it costs nothing while the file is absent.
 	if (n % 30 == 1) prof_on = !!stat('/tmp/anyflowqos-profile');
 	let p0 = prof_on ? prof_ms() : 0;
+	if (!TEST) {
+        let viewing=want_rows();
+        originalDSCP=original_tags(viewing);
+        wanDSCP={};
+    }
 	let snapshot_lines=ct_snapshot();
 	let p1 = prof_on ? prof_ms() : 0;
 	let r = cycle(snapshot_lines,early_yield);

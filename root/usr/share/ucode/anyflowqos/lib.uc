@@ -531,6 +531,10 @@ export function nft_script(cur) {
 	// seen the old row disappear. Leave saved rules and device defaults alone.
 	push(out, `add rule inet anyflowqos mark_flows iifname ${lan} oifname "${wan}" meta nfproto ipv4 meta l4proto { tcp, udp } ct direction original ct original packets 1 counter jump forget_reused4`);
 	// Only leave our marking chain. Postrouting still stores the selected DSCP for replies.
+	// Clear untrusted device tags before classification. DSCP excludes the ECN bits.
+	let honor = g.honor_dscp != '0';
+	if (!honor && g.tag != '0') for (let ip in ['ip','ip6'])
+		push(out, 'add rule inet anyflowqos mark_flows iifname '+lan+' oifname "'+wan+'" '+ip+' dscp != 0 '+ip+' dscp set 0 counter comment "ignore device DSCP"');
 	push(out, ...exclusive_rules);
 	let reset = 'add rule inet anyflowqos forget_reused4';
 	let tuple4 = 'ip saddr . ip daddr . meta l4proto . th sport . th dport';
@@ -581,9 +585,10 @@ export function nft_script(cur) {
 			for (let fam in ['4', '6']) {
 				let ipk = fam == '4' ? 'ip' : 'ip6';
 				if (fam == '6' && kind in ['flow','macflow']) continue;
-                // Live tags only raise a mark: Bulk only from 0, Video and Voice never over a voice-class mark. Gaming moves
+                // Trusted nonzero device marks bypass live guesses. Explicit rules still run last.
+                // Otherwise live tags only raise a mark: Bulk only from 0, Video and Voice never over a voice-class mark. Gaming moves
                 // anything that isn't VA yet to VA (a game's own EF too), so Hybrid puts it in the Game lane.
-                let guard = kind in ['members','rules'] ? '' : (name == 'Bulk' ? `${ipk} dscp 0 ` : name == 'Gaming' ? `${ipk} dscp != 44 ` :
+                let guard = kind in ['members','rules'] ? '' : (honor || name == 'Bulk' ? `${ipk} dscp 0 ` : name == 'Gaming' ? `${ipk} dscp != 44 ` :
                             `${ipk} dscp != ${name in ['Video', 'Buffered video'] ? VIDEO_OR_VOICE : VOICE} `);
 				let head = `add rule inet anyflowqos mark_flows iifname ${lan} oifname "${wan}" meta nfproto ipv${fam} ${guard}`;
 				let action = `${ipk} dscp set ${dscp} counter comment "${name} ${kind} v${fam}"`;

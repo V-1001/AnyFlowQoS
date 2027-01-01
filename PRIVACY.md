@@ -21,7 +21,7 @@ No analytics or automatic upload of your Flow Library was identified in this ver
 | Adaptive latency monitoring | Latency probes to configured reflectors while that feature runs. |
 | Follow a link | Your browser contacts the selected site. |
 
-The three database checks are manual. The repository’s weekly scheduled job runs on GitHub and requests public data from the npm registry. It has no connection to your installed router.
+Network owner checks are manual by default. If enabled in QoS settings, the router requests a small manifest from GitHub after startup and daily, even with traffic control off. The database download still requires your approval. Netify and nDPI checks remain manual. While Flow monitor is open, short-lived in-memory maps sample device DSCP tags and connection addresses before marking. The router also briefly samples incoming WAN IP headers and ports before restoring priority. The download sampler keeps no packet payloads and sends nothing off the router. The repository’s weekly scheduled job runs on GitHub and requests public data from the npm registry. It has no connection to your installed router.
 
 ## Keeping or removing data
 

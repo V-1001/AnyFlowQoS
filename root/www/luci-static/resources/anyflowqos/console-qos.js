@@ -95,6 +95,16 @@
       hide(turnOn.querySelector(".rs-switches"),turnOn.querySelector("#routerShaping>.turn-on-note"));
       [shape,tag].forEach(e=>e.addEventListener("change",()=>syncers.forEach(f=>f())));
     }
+    const rsDscpRow=row("Honor device DSCP tags",{sub:$("rsDscpHelp").textContent});
+    $("rsDscp").setAttribute("aria-label","Honor device DSCP tags");
+    rsDscpRow.right.append(slot($("rsDscpStatus")),slot($("rsDscp")));
+    hide($("rsDscpRow"));
+    turnOn.append(rsDscpRow);
+    const rsOwnersRow=row("Check for network owner updates daily",{sub:$("rsOwnersHelp").textContent});
+    $("rsOwners").setAttribute("aria-label","Check for network owner updates daily");
+    rsOwnersRow.right.append(slot($("rsOwnersStatus")),slot($("rsOwners")));
+    hide($("rsOwnersRow"));
+    turnOn.append(rsOwnersRow);
     const art=$("autoArticle");
     if(art && auto){
       const note=art.querySelector(":scope>.turn-on-note"), help=$("autoHelp");
@@ -568,8 +578,8 @@
   function buildDrafts(){
     const shape=$("rsShape"), tag=$("rsTag"), fp=$("rsFirstPkt"), fpl=$("rsFirstPktLimit"), hold=$("shapeHold"), whenSeg=$("whenSeg");
     const LABEL=new Map([[$("auto"),"Auto-prioritize"],[$("autoShapeOn"),"Auto-prioritize"],[$("rsRecognize"),"Recognize saved flows"],
-      [$("bulkDetect"),"Detect bulk transfers"],[$("rsHostname"),"Lightweight hostname recognition"],[fp,"Recognize saved flows"],[fpl,"Recognize saved flows"]].filter(([el])=>el));
-    const STATUS=new Map([[$("auto"),"autoSave"],[$("autoShapeOn"),"autoShapeSave"],[$("rsRecognize"),"rsFollowStatus"],[$("bulkDetect"),"bulkSave"],[$("rsHostname"),"rsHostnameStatus"],[fp,"rsFirstPktStatus"],[fpl,"rsFirstPktLimitStatus"]]);
+      [$("bulkDetect"),"Detect bulk transfers"],[$("rsDscp"),"Honor device DSCP tags"],[$("rsOwners"),"Check for network owner updates daily"],[$("rsHostname"),"Lightweight hostname recognition"],[fp,"Recognize saved flows"],[fpl,"Recognize saved flows"]].filter(([el])=>el));
+    const STATUS=new Map([[$("auto"),"autoSave"],[$("autoShapeOn"),"autoShapeSave"],[$("rsRecognize"),"rsFollowStatus"],[$("bulkDetect"),"bulkSave"],[$("rsHostname"),"rsHostnameStatus"],[$("rsDscp"),"rsDscpStatus"],[$("rsOwners"),"rsOwnersStatus"],[fp,"rsFirstPktStatus"],[fpl,"rsFirstPktLimitStatus"]]);
     const checks=new Map();   // checkbox -> {orig,val}
     let turnon=null, when=null, holdD=null, replaying=false;
     const groups=new Map();   // group -> {queue?,cap?} (only the fields that differ from what is saved)
@@ -735,7 +745,7 @@
         when=holdD=null;
       }
       if(fpEditor?.dirty()){const result=await fpEditor.save();if(result!==true)return result;}
-      for(const el of [$("rsRecognize"),fp,fpl,$("rsHostname")]){
+      for(const el of [$("rsRecognize"),fp,fpl,$("rsHostname"),$("rsDscp"),$("rsOwners")]){
         const d=checks.get(el);if(!d)continue;
         el.checked=d.val;
         const r=await step(STATUS.get(el),()=>fire(el),LABEL.get(el));if(r!==true)return r;

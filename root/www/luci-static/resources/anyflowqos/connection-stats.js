@@ -1,6 +1,6 @@
 "use strict";
-const statLabels={name:"Application",networkOwner:"Network Owner",device:"Device",protocol:"Protocol",group:"Flow group",queue:"Queue",interest:"Interest",priority:"Priority",bytes:"Bytes",packets:"Packets",pps:"PPS",avgSize:"Avg Pkt Size",dscp:"DSCP"};
-const numericStats=["interest","priority","bytes","packets","pps","avgSize","dscp"];
+const statLabels={name:"Application",networkOwner:"Network Owner",device:"Device",protocol:"Protocol",group:"Flow group",queue:"Queue",interest:"Interest",priority:"Priority",bytes:"Bytes",packets:"Packets",pps:"PPS",avgSize:"Avg Pkt Size",originalDscp:"Original DSCP",dscp:"Applied DSCP"};
+const numericStats=["interest","priority","bytes","packets","pps","avgSize","originalDscp","dscp"];
 const AVG_SIZE_HELP="Average packet size over the selected time range, for the Traffic counters direction (Both: upload / download). Voice is usually under 200 B; video and screen share usually 900–1200 B. Over about 1500 B means the router merged several packets of a big TCP transfer before counting them (normal for downloads and uploads). With Both it sorts by the average of both directions.";
 let valueFilters=new Map();
 let pcMetricsReady=false, pcTableActive=false, pcConnections=[], pcSockets=[];
@@ -27,7 +27,7 @@ const ROUTER_NO_TAG_TIP="Not prioritized: Best effort. The router has no priorit
 let connectionSnapshot=[], editingColumn;
 let lastHeaderMarkup;
 const windowPicker=document.getElementById("counterWindow");
-const statPrefs={order:Object.keys(statLabels),widths:{},visible:Object.keys(statLabels),sort:"interest",descending:true,version:7,windowSeconds:60,interestMin:1,interestMax:null};
+const statPrefs={order:Object.keys(statLabels),widths:{},visible:Object.keys(statLabels),sort:"interest",descending:true,version:8,windowSeconds:60,interestMin:1,interestMax:null};
 // Interest filter is one inclusive range (0–100). The dropdown presets just fill From/To;
 // typing in From/To shows the matching preset or "Custom range".
 const INTEREST_PRESETS={all:[null,null],"1":[1,null],"20":[20,null],"60":[60,null]};
@@ -47,12 +47,37 @@ function priorityScore(m){
 }
 // Column widths: limited so a column can't vanish or take over the table.
 const COL_MAX=480;
-function colMin(key){return key==="name"?140:key==="interest"?142:70;}
+function colMin(key){return key==="name"?94:key==="interest"?54:50;}
 let columnDrag=null;
-const connectionWidths={name:202,networkOwner:170,device:126,protocol:90,group:112,queue:110,interest:146,priority:86,bytes:80,packets:88,pps:80,avgSize:132,dscp:78};
+const connectionWidths={name:168,networkOwner:145,device:100,protocol:92,group:104,queue:86,interest:90,priority:82,bytes:74,packets:84,pps:58,avgSize:112,originalDscp:122,dscp:122};
+const autoWidths={}, connectionFitLimits={name:218,networkOwner:196,device:136,protocol:120,group:150,queue:162,interest:104,priority:114,bytes:116,packets:114,pps:100,avgSize:126,originalDscp:144,dscp:144};
+const fitCanvas=document.createElement("canvas").getContext("2d");
+function fitConnectionColumns(keys){
+  if(columnDrag || !fitCanvas || !$("connectionTable").offsetWidth)return;
+  const rows=Array.from($("rows").rows).slice(0,32).filter(r=>r.cells.length===keys.length+1);
+  const head=$("connectionHead").querySelectorAll("th");
+  if(!rows.length || head.length!==keys.length+1)return;
+  const cell=getComputedStyle(rows[0].cells[0]);
+  const padding=Math.ceil(parseFloat(cell.paddingLeft)+parseFloat(cell.paddingRight))+5;
+  keys.forEach((k,i)=>{
+    if(statPrefs.widths[k])return;
+    const button=head[i].querySelector("[data-sort]"), font=getComputedStyle(button);
+    fitCanvas.font=font.fontWeight+" "+font.fontSize+" "+font.fontFamily;
+    let width=fitCanvas.measureText(statLabels[k]).width+36+(statPrefs.sort===k?11:0);
+    fitCanvas.font=cell.fontWeight+" "+cell.fontSize+" "+cell.fontFamily;
+    for(const r of rows){
+      const td=r.cells[i], text=td.textContent.trim();
+      const parts=k==="device"?[td.firstElementChild?.textContent || text]:k==="interest"?[text.split(/[^0-9]/)[0]]:k==="dscp"||k==="originalDscp"||k==="avgSize"?text.split(/ · |(?=↓)/):[text];
+      for(const value of parts)width=Math.max(width,fitCanvas.measureText(value).width+padding+(k==="name"?32:k==="device"?10:k==="queue"?20:0));
+    }
+    // Grow only within the live view, so counters don't move the headers back and forth.
+    autoWidths[k]=Math.max(autoWidths[k]||0,Math.min(connectionFitLimits[k],Math.ceil(width)));
+  });
+  applyColumnWidths(keys);
+}
 let columnLayout="";
 function applyColumnWidths(visible){
-  const widths=visible.map(k=>statPrefs.widths[k] || connectionWidths[k]);
+  const widths=visible.map(k=>statPrefs.widths[k] || autoWidths[k] || connectionWidths[k]);
   widths.push(124); // Inspect and Analyze sit side by side for a measured peer.
   const layout=widths.join(",");
   if(layout===columnLayout)return;
@@ -60,6 +85,8 @@ function applyColumnWidths(visible){
   const table=document.getElementById("connectionTable");
   const width=widths.reduce((total,w)=>total+w,0)+"px";
   table.style.width=width;
+  table.style.setProperty("min-width","0","important");
+  table.classList.toggle("compact-interest",visible.includes("interest") && widths[visible.indexOf("interest")]<82);
   sizeWideConnections();
   document.getElementById("connectionCols").innerHTML=widths.map(w=>'<col style="width:'+w+'px">').join("");
 }
@@ -119,9 +146,10 @@ function interestBreakdown(row){
 try{
   const p=JSON.parse(localStorage.getItem("anyflow-connection-columns"));
   if(Array.from(windowPicker.options).some(o=>Number(o.value)===p?.windowSeconds))statPrefs.windowSeconds=p.windowSeconds;
-  if(Array.isArray(p?.visible))statPrefs.visible=Object.keys(statLabels).filter(k=>k==="name" || p.visible.includes(k) || (k==="pps" && (p.version||0)<7 && p.visible.includes("packets")) || (k==="networkOwner" && (p.version||0)<6) || (k==="protocol" && !p.version) || (k==="priority" && (p.version||0)<3) || (k==="device" && (p.version||0)<4) || (k==="avgSize" && (p.version||0)<5));
+  if(Array.isArray(p?.visible))statPrefs.visible=Object.keys(statLabels).filter(k=>k==="name" || p.visible.includes(k) || (k==="originalDscp" && (p.version||0)<8 && p.visible.includes("dscp")) || (k==="pps" && (p.version||0)<7 && p.visible.includes("packets")) || (k==="networkOwner" && (p.version||0)<6) || (k==="protocol" && !p.version) || (k==="priority" && (p.version||0)<3) || (k==="device" && (p.version||0)<4) || (k==="avgSize" && (p.version||0)<5));
   if(Array.isArray(p?.order)){
     const known=p.order.filter(k=>k in statLabels);
+    if(!known.includes("originalDscp") && known.includes("dscp"))known.splice(known.indexOf("dscp"),0,"originalDscp");
     if(!known.includes("pps") && known.includes("packets"))known.splice(known.indexOf("packets")+1,0,"pps");
     if(!known.includes("networkOwner") && known.includes("name"))
       known.splice(known.indexOf("name")+1,0,"networkOwner");
@@ -396,9 +424,17 @@ function queuePill(queue,html,why,inactive=false){
   const hint=why?' tabindex="0" data-tip="'+escapeText(why)+'"':'';
   return '<span class="pill float-tip queue-pill'+(inactive?' not-applied':'')+'" data-queue-tone="'+tone+'"'+hint+'>'+html+'</span>';
 }
+const ORIGINAL_HELP="↑ Upload shows the priority your device sent. ↓ Download shows what reached the WAN before router marking. Providers may change or clear tags. CS0 (0) means unmarked. A missing arrow or dash means no recent sample for that direction. Compare with Applied DSCP to see how the router handled it.";
+function originalLabel(row){
+  const dir=$("counterDirection").value;
+  const up=row.originalMixed?"Mixed":row.originalDscp==null?"":dscpName(row.originalDscp);
+  const down=row.originalDownMixed?"Mixed":row.originalDscpDown==null?"":dscpName(row.originalDscpDown);
+  return [dir!=="down"&&up?"↑ "+up:"",dir!=="up"&&down?"↓ "+down:""].filter(Boolean).join(" · ")||"—";
+}
 function statCell(key,row){
-  const html=statCellBase(key,row);
-  return key==="dscp" || key==="avgSize"?html.replace(/>([^<]*)</g,(m,t)=>">"+t.replace(/[↑↓]/g,a=>'<span class="afq-dir" data-afq-direction="'+(a==="↓"?"down":"up")+'">'+a+'</span>')+"<"):html;
+  let html=statCellBase(key,row);
+  if(key==="dscp" || key==="originalDscp" || key==="avgSize")html=html.replace(/>([^<]*) · ↓/g,">$1<br>↓");
+  return key==="originalDscp" || key==="dscp" || key==="avgSize"?html.replace(/>([^<]*)</g,(m,t)=>">"+t.replace(/[↑↓]/g,a=>'<span class="afq-dir" data-afq-direction="'+(a==="↓"?"down":"up")+'">'+a+'</span>')+"<"):html;
 }
 function statCellBase(key,row){
   if(key==="networkOwner"){
@@ -406,9 +442,14 @@ function statCellBase(key,row){
     return '<span style="white-space:normal;overflow-wrap:anywhere" title="'+owner+'">'+owner+'</span>';
   }
   if(key==="protocol" && row.network)return escapeText(row.protocol)+' <small class="muted">'+escapeText(row.network)+'</small>';
+  if(key==="originalDscp"){
+    const label=originalLabel(row);
+    return '<span class="float-tip" tabindex="0" data-tip="'+escapeText(ORIGINAL_HELP)+'">'+escapeText(label)+'</span>';
+  }
   if(key==="dscp" && row.network==="LAN")return "—";
   if(key==="dscp" && row.source==="router" && !routerApplying())return '<span class="float-tip muted" tabindex="0" data-tip="QoS is off, so the router applies no tags.">—</span>';
   if(key==="dscp" && row.source==="router"){
+    if(!row.connectionCount && !(Number(row.mark)&128))return "—";
     const tagged=row.dscpUp!=null && row.dscpUp>0;
     const why=(row.dscpWhy?row.dscpWhy+" ":"")+(tagged?ROUTER_DSCP_TIP:ROUTER_NO_TAG_TIP)+(row.tagSetBy?" Set by: "+row.tagSetBy+".":"");
     return '<span class="float-tip interest-value" tabindex="0" data-tip="'+escapeText(why)+'">'+escapeText(dirTag(row.tag || "CS0 (0)"))+'</span>';
@@ -489,14 +530,14 @@ function renderConnectionStats(flows){
   }
   rowsPending=false;
   const network=$("connectionNetwork").value;
-  const byColumns=connectionSnapshot.filter(row=>(!pcTableActive || liveSource!=="router" || network==="all" || (row.network || "WAN")===network) && !(pcTableActive && liveSource==="router" && routerDevices!==null && !routerDevices.has(row.device)) && Array.from(valueFilters).every(([key,selected])=>selected.has(String(row[key]))) && searchMatches(row));
+  const byColumns=connectionSnapshot.filter(row=>(!pcTableActive || liveSource!=="router" || network==="all" || (row.network || "WAN")===network) && !(pcTableActive && liveSource==="router" && routerDevices!==null && !routerDevices.has(row.device)) && Array.from(valueFilters).every(([key,selected])=>selected.has(key==="originalDscp"?originalLabel(row):String(row[key]))) && searchMatches(row));
   const activeRows=window.afqActivity?.filter(byColumns,!!connSearch) ?? byColumns;
   const hiddenByActivity=byColumns.length-activeRows.length;
   const defaultInterest=interestPreset()===INTEREST_DEFAULT;
   const rows=activeRows.filter(row=>connSearch || interestShown(row) ||
     (defaultInterest && (row.network==="LAN" || (row.routerDecision?.flowActive && row.routerDecision.queue==="Buffered video")))).sort((a,b)=>{
     if(sort==="pps" && (a.pps==null)!==(b.pps==null))return a.pps==null?1:-1;
-    const diff=numericStats.includes(sort)?a[sort]-b[sort]:String(a[sort]).localeCompare(String(b[sort]));
+    const diff=sort==="originalDscp"?originalLabel(a).localeCompare(originalLabel(b),undefined,{numeric:true}):numericStats.includes(sort)?a[sort]-b[sort]:String(a[sort]).localeCompare(String(b[sort]));
     return (descending?-diff:diff) || a.id.localeCompare(b.id);
   });
   const hiddenByInterest=activeRows.length-rows.length;
@@ -511,7 +552,7 @@ function renderConnectionStats(flows){
     const filtered=selection!=null;
     const pickerTarget=routerDevice?'popovertarget="devicePanel" aria-controls="devicePanel"':'aria-controls="valuePicker" aria-expanded="false"';
     const filterTitle="Filter "+statLabels[key]+(filtered?" ("+selection.size+" selected)":"");
-    const helpText=key==="pps"?"Packets per second, averaged over the "+counterWindowLabel()+" for the selected direction. Includes quiet time. Both adds download and upload.":key==="interest"?INTEREST_HELP:key==="priority"?PRIORITY_HELP:key==="avgSize"?AVG_SIZE_HELP:key==="queue"&&pcTableActive?QUEUE_HELP:"";
+    const helpText=key==="originalDscp"?ORIGINAL_HELP:key==="pps"?"Packets per second, averaged over the "+counterWindowLabel()+" for the selected direction. Includes quiet time. Both adds download and upload.":key==="interest"?INTEREST_HELP:key==="priority"?PRIORITY_HELP:key==="avgSize"?AVG_SIZE_HELP:key==="queue"&&pcTableActive?QUEUE_HELP:"";
     // Compact header: the label is the sort button and, for columns with help, the hint itself (dotted underline);
     // the filter is a small funnel that shows a dot when a filter is set. Nothing extra widens the column.
     const help=helpText?' class="has-help" data-tip="'+escapeText(helpText)+'"':'';
@@ -527,6 +568,7 @@ function renderConnectionStats(flows){
     '<td><button class="inspect" data-id="'+escapeText(row.id)+'">Inspect</button></td></tr>').join("");
   $("rows").innerHTML=body ||
     '<tr><td colspan="'+(visible.length+1)+'">No connections match these filters.</td></tr>';
+  fitConnectionColumns(visible);
 }
 function storeStatPrefs(){
   try{localStorage.setItem("anyflow-connection-columns",JSON.stringify(statPrefs));}catch{}
@@ -561,11 +603,12 @@ function openValuePicker(button){
   editingColumn=button.dataset.filter;
   const selected=valueFilters.get(editingColumn);
   const values=new Map(connectionSnapshot.map(row=>{
+    if(editingColumn==="originalDscp")return [originalLabel(row),originalLabel(row)];
     const v=row[editingColumn];
-    return [String(v),v==null?"Unavailable":editingColumn==="pps"?v.toLocaleString(undefined,{maximumFractionDigits:3}):editingColumn==="dscp"?row.tag:editingColumn==="queue"?queueLabel(v):v.toLocaleString()];
+    return [String(v),v==null?"Unavailable":editingColumn==="pps"?v.toLocaleString(undefined,{maximumFractionDigits:3}):editingColumn==="originalDscp"?dscpName(v):editingColumn==="dscp"?row.tag:editingColumn==="queue"?queueLabel(v):v.toLocaleString()];
   }));
   for(const v of selected || [])if(!values.has(v))values.set(v,v);
-  const sorted=[...values].sort(([a],[b])=>numericStats.includes(editingColumn)?Number(a)-Number(b):a.localeCompare(b));
+  const sorted=[...values].sort(([a],[b])=>editingColumn!=="originalDscp" && numericStats.includes(editingColumn)?Number(a)-Number(b):a.localeCompare(b));
   $("valueTitle").textContent="Filter "+statLabels[editingColumn];
   $("valueChoices").innerHTML=sorted.map(([v,label])=>'<label><input type="checkbox" value="'+escapeText(v)+'" '+(!selected || selected.has(v)?'checked':'')+'> '+escapeText(label)+'</label>').join("");
   const picker=$("valuePicker");
@@ -729,7 +772,7 @@ syncInterestControls();
   head.addEventListener("dblclick",e=>{
     const handle=e.target.closest("[data-resize]");
     if(!handle)return;
-    delete statPrefs.widths[handle.dataset.resize];storeStatPrefs();
+    delete autoWidths[handle.dataset.resize];delete statPrefs.widths[handle.dataset.resize];storeStatPrefs();
   });
   head.addEventListener("click",e=>{if(e.target.closest("[data-resize]"))e.stopPropagation();},true);
   let dragged=null;
@@ -762,6 +805,6 @@ syncInterestControls();
     dragged=null;columnDrag=null;storeStatPrefs();
   });
   document.getElementById("resetColumns").onclick=()=>{
-    statPrefs.order=Object.keys(statLabels);statPrefs.widths={};storeStatPrefs();
+    statPrefs.order=Object.keys(statLabels);statPrefs.widths={};for(const k of Object.keys(autoWidths))delete autoWidths[k];storeStatPrefs();
   };
 })();

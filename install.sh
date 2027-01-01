@@ -12,7 +12,7 @@ sha256sum -c SHA256SUMS >/dev/null || fail "Package verification failed."
 manifest=/usr/share/anyflowqos/manifest
 # Each target release must explicitly list tested predecessors. The first
 # public candidate has none. Only compatible, identical path sets qualify.
-update_from='0.9.65-rc2'
+update_from='0.9.65-rc3'
 update_core() {
     [ -f "$manifest" ] && [ ! -L "$manifest" ] || fail "Install the core first."
     target=$(cat root/usr/share/anyflowqos/version)

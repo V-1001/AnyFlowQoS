@@ -1,6 +1,6 @@
 # Contributing to AnyFlowQoS
 
-You can help by describing a confusing screen, reproducing a problem on a test router, correcting the guide or submitting a focused change. RC3 targets OpenWrt 25.12 on x86-64. Reports about other hardware are useful for planning. Please identify the platform in the report.
+You can help by describing a confusing screen, reproducing a problem on a test router, correcting the guide or submitting a focused change. RC4 targets OpenWrt 25.12 on x86-64. Reports about other hardware are useful for planning. Please identify the platform in the report.
 
 ## Report a bug
 

@@ -29,7 +29,7 @@ if [ -f "$lib.sha256" ]; then
 fi
 rm -f $MANIFEST
 rmdir /usr/share/anyflowqos /usr/lib/anyflowqos /usr/share/ucode/anyflowqos /www/luci-static/resources/view/anyflowqos 2>/dev/null
-rm -f /tmp/anyflowqos-state.json
+rm -f /tmp/anyflowqos-state.json /tmp/anyflowqos-owners-check.json /tmp/anyflowqos-owners-check.at
 if [ "${1:-}" = --purge ]; then
     rm -rf /etc/config/anyflowqos /etc/anyflowqos
 fi

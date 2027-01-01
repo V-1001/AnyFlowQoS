@@ -25,6 +25,10 @@
       if(sequence!==loadSequence || revision!==routerWanRevision)return;
       if(!r.global)throw Error(r.error || "no settings");
       g=r.global;
+      $("rsDscp").checked=window.afqConsoleQos?.choice("rsDscp") ?? (g.honor_dscp===true);
+      $("rsDscp").disabled=typeof g.honor_dscp!=="boolean";
+      $("rsOwners").checked=window.afqConsoleQos?.choice("rsOwners") ?? (g.owners_auto===true);
+      $("rsOwners").disabled=typeof g.owners_auto!=="boolean";
       $("rsHostname").checked=window.afqConsoleQos?.choice("rsHostname") ?? (g.hostname_recognition===true);
       $("rsHostname").disabled=typeof g.hostname_recognition!=="boolean";
       window.afqAdvisorInterfaces={wan_if:g.wan_active || g.wan_if,ifb:g.ifb || "ifb-afq"};
@@ -131,7 +135,7 @@
   }
   window.reloadRouterShaping=load;
   async function save(global,el,what){
-    const st=el===$("rsHostname")?$("rsHostnameStatus"):el===follow && $("rsFollowStatus") || el===firstPkt && $("rsFirstPktStatus") || el===firstPktLimit && $("rsFirstPktLimitStatus") || status;
+    const st=el===$("rsDscp")?$("rsDscpStatus"):el===$("rsOwners")?$("rsOwnersStatus"):el===$("rsHostname")?$("rsHostnameStatus"):el===follow && $("rsFollowStatus") || el===firstPkt && $("rsFirstPktStatus") || el===firstPktLimit && $("rsFirstPktLimitStatus") || status;
     el.disabled=true;st.dataset.phase="busy";st.textContent="Saving…";
     try{
       const r=await (await fetch(BRIDGE+"/config",{method:"POST",body:JSON.stringify({global}),signal:AbortSignal.timeout(30000)})).json();
@@ -158,6 +162,8 @@
       refreshPolicies();
     }
   }
+  $("rsDscp").onchange=()=>save({honor_dscp:$("rsDscp").checked},$("rsDscp"),"Honor device DSCP tags "+($("rsDscp").checked?"enabled":"disabled"));
+  $("rsOwners").onchange=()=>save({owners_auto:$("rsOwners").checked},$("rsOwners"),"Check for network owner updates daily "+($("rsOwners").checked?"enabled":"disabled"));
   $("rsHostname").onchange=()=>save({hostname_recognition:$("rsHostname").checked},$("rsHostname"),"hostname recognition "+($("rsHostname").checked?"on":"off"));
   tag.onchange=()=>tagShape(tag);
   shape.onchange=()=>tagShape(shape);

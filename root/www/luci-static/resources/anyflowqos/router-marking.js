@@ -410,6 +410,13 @@
         const o=await AFQ.ubus("owners");
         box.hidden=false;
         info.textContent="Server names: network owner list · "+(o.updated?"synced "+when(o.updated):"included with AnyFlowQoS")+(o.ranges?" · "+Number(o.ranges).toLocaleString()+" networks":"");
+        const check=$("ownerCheck"), meta=o.check, available=meta?.state==="available";
+        check.hidden=!o.automatic || !meta || !!o.running;
+        check.textContent=available?"Update available":meta?.state==="current"?"Up to date":meta?"Check unavailable":"";
+        if(meta?.time) check.textContent+=" · Checked "+when(meta.time);
+        check.title=meta?.time?"Last check · "+when(meta.time):"";
+        check.classList.toggle("afq-owner-new",available);
+        toggle.textContent=available && o.automatic && !o.running?"Update now…":"Update…";
         button.disabled=!!o.running;
         const u=o.update;
         // Like every save note: success shows next to the button for 10 s, errors stay until the next try.
@@ -443,6 +450,7 @@
     // Small line at the top of Connections (above Search); Update… opens the warning and the button, and stays open while an update runs.
     toggle.onclick=()=>{ panel.hidden=!panel.hidden; toggle.setAttribute("aria-expanded",String(!panel.hidden)); };
     document.addEventListener("viewchange",()=>{ if(!$("monitor").hidden)showOwners(); });
+    setInterval(()=>{if(!document.hidden && !$("monitor").hidden && !polling)showOwners()},30000);
     showOwners();
   }
   // Join signatures (first-packet inspection, optional): whenever the router's RAM buffer holds the start of a

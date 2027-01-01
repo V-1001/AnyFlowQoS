@@ -153,6 +153,7 @@ apply() {
 	export CUSTOM_SCHED CQ_GAME CQ_VOICE CQ_VIDEO CQ_BE CQ_BULK
 	config_get MODE global mode off
 	# Master switch: Off and Monitor only remove everything of ours that touches traffic (CAKE, IFB redirect, nft table).
+	if [ "$MODE" = off ] || [ "$enabled" != 1 ]; then nft delete table inet afq_original 2>/dev/null || :; fi
 	if [ "$MODE" = off ] || [ "$MODE" = monitor ] || [ "$enabled" != 1 ]; then
 		sh /usr/lib/anyflowqos/autorate.sh stop >/dev/null 2>&1
 		sh /usr/lib/anyflowqos/firstpkt.sh down >/dev/null 2>&1
@@ -258,7 +259,15 @@ start_lane_controller() {
 }
 
 start_service() {
-	local lane_started=0
+	local lane_started=0 owners_auto
+	config_load anyflowqos
+	config_get_bool owners_auto global owners_auto 0
+	if [ "$owners_auto" = 1 ]; then
+		procd_open_instance owner_check
+		procd_set_param command /bin/sh /usr/lib/anyflowqos/owners-update.sh --watch
+		procd_set_param respawn 3600 10 5
+		procd_close_instance
+	fi
 	rm -f /tmp/anyflowqos-group-lanes.json /tmp/anyflowqos-group-lanes.pending
 	rm -f /tmp/anyflowqos-applied-rev
 	if ! apply || ! start_lane_controller; then
@@ -337,6 +346,7 @@ clear_hostname_history() {
 	ucode -e 'import { clear } from "anyflowqos.hostname_history"; clear();'
 }
 stop_service() {
+	nft delete table inet afq_original 2>/dev/null || :
 	# Keep the opt-in for the next service start. The DPI page's Stop clears it.
 	[ ! -f /var/run/anyflow-dpi/running/owner ] || touch /var/run/anyflow-dpi/stop
 	rm -f /tmp/anyflowqos-hostnames-*.json

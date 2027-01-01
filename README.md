@@ -1,10 +1,10 @@
-# AnyFlowQoS for OpenWrt · RC3 Pre-release
+# AnyFlowQoS for OpenWrt · RC4 Pre-release
 
 **Give the match priority while the patch downloads.**
 
 AnyFlowQoS brings live connection tracking, application recognition and traffic shaping into one LuCI page. See what each device is doing, save the connections you care about and decide how they should share your upload and download bandwidth.
 
-[**Install**](#install) · [**Start here after installing**](#first-use) · [**Update**](#updating-the-core) · [**Uninstall**](#uninstall) · [Network owner updates](#when-to-refresh-network-owners) · [Screenshots](#a-tour-of-luci) · [FAQ](#faq) · [Get help](#get-help) · [Credits](CREDITS.md)
+[**Install**](#install) · [**Start here after installing**](#first-use) · [Two quick examples](#two-quick-examples) · [**Update**](#updating-the-core) · [**Uninstall**](#uninstall) · [Network owner updates](#when-to-refresh-network-owners) · [Screenshots](#a-tour-of-luci) · [FAQ](#faq) · [Get help](#get-help) · [Credits](CREDITS.md)
 
 > **Pre-release · OpenWrt 25.12 · x86-64**  
 > **Already installed?** Open **LuCI → Network → AnyFlowQoS → Flow monitor**. At the top right, choose **Monitor only**. Start a game or call and scroll to **Connections**. You can watch live traffic before changing how your router handles it.
@@ -14,6 +14,14 @@ AnyFlowQoS brings live connection tracking, application recognition and traffic 
 **Four people, six devices.** One player is playing Overwatch on GamingPC and another is playing Valorant on PS5. Both use Discord for voice chat. The other two are watching Netflix on the TV and YouTube on an iPhone. An Xbox game update and a laptop backup are still running.
 
 *The monitor and library show simulated traffic and saved examples in the RC3 interface. The rates are illustrative. Select a screenshot to see it at full size.*
+
+## New in RC4
+
+In **QoS settings → General**, enable **Check for network owner updates daily** to check GitHub after startup and about once per day. It starts off. Enabling it allows the check even while traffic control is Off. Look for **Update available** beside **Flow monitor → Server names**. Only selecting **Update network owners** downloads a new list.
+
+**Honor device DSCP tags** starts on. Nonzero device tags take priority over automatic guesses. Saved endpoint and device rules can override them. Turn it off to clear device DSCP before classifying forwarded traffic. For example, EF (46) can put a call in the Hybrid Voice lane while shaping is active. A priority tag does not identify an app or start FlowSense by itself.
+
+In **Flow monitor → Connections**, compare **Original DSCP** (recent upload and download samples before router marking, when available) with **Applied DSCP** (the router’s stored priority for the connection). CS0 (0) means an observed unmarked packet. A dash means no sample. Expand a mixed group to view each connection. In the **Both** view, read upload on top and download below in **Avg Pkt Size** and both DSCP columns. A quiet connection may have a sample in only one direction.
 
 ## When to refresh network owners
 
@@ -33,14 +41,14 @@ If the check date advances but the database date stays the same, you can skip th
 
 Already inside **AnyFlowQoS**? [Skip to first use](#first-use).
 
-**Fresh OpenWrt 25.12 x86-64 router only.** [Check the requirements](#before-you-install), make a backup and use a wired connection. Already have RC2? [Update in place](#updating-the-core) to keep your settings and library.
+**Fresh OpenWrt 25.12 x86-64 router only.** [Check the requirements](#before-you-install), make a backup and use a wired connection. Already have RC3? [Update in place](#updating-the-core) to keep your settings and library.
 
 1. Open a terminal on your computer. Connect to the router with `ssh root@192.168.1.1`, replacing the example address with your router’s address.
-2. Copy the entire **Install on OpenWrt** block from the [RC3 release](https://github.com/V-1001/AnyFlowQoS/releases/tag/v0.9.65-rc3) or expand the identical command below. Paste it **once** at the router’s SSH prompt and press Enter.
+2. Copy the entire **Install on OpenWrt** block from the [RC4 release](https://github.com/V-1001/AnyFlowQoS/releases/tag/v0.9.65-rc4) or expand the identical command below. Paste it **once** at the router’s SSH prompt and press Enter.
 3. Wait for **AnyFlowQoS installed**, then sign back into LuCI. The command installs the service and the LuCI page together. If the download or checksum fails, stop and check the release. Keep HTTPS and checksum verification enabled.
 
 <details>
-<summary><strong>Show the RC3 install command</strong> · Fresh installs only</summary>
+<summary><strong>Show the RC4 install command</strong> · Fresh installs only</summary>
 
 ```sh
 (
@@ -53,8 +61,8 @@ Already inside **AnyFlowQoS**? [Skip to first use](#first-use).
     work=$(mktemp -d /tmp/anyflowqos.XXXXXX)
     trap 'rm -rf "$work"' EXIT
     cd "$work"
-    wget -O installer.tar 'https://github.com/V-1001/AnyFlowQoS/releases/download/v0.9.65-rc3/anyflowqos-0.9.65-rc3-x86_64.tar'
-    echo 'dfcab3908ff7c14395ed511dc6c12852365c3c047e0d96c66bbe2df644833aec  installer.tar' | sha256sum -c -
+    wget -O installer.tar 'https://github.com/V-1001/AnyFlowQoS/releases/download/v0.9.65-rc4/anyflowqos-0.9.65-rc4-x86_64.tar'
+    echo '1e69cfe9de9fd7205ec9b116a3ddf9e5477e5480d5ece70b7203ce930c67c0e8  installer.tar' | sha256sum -c -
     tar -xf installer.tar
     cd anyflowqos
     sh install.sh
@@ -63,7 +71,7 @@ Already inside **AnyFlowQoS**? [Skip to first use](#first-use).
 
 </details>
 
-The installer is a shell archive. Do not upload it through LuCI’s firmware or APK installer. If you already downloaded the tar, see the alternate Bash command in the [release notes](https://github.com/V-1001/AnyFlowQoS/releases/tag/v0.9.65-rc3). No PC compiler is required.
+The installer is a shell archive. Do not upload it through LuCI’s firmware or APK installer. If you already downloaded the tar, see the alternate Bash command in the [release notes](https://github.com/V-1001/AnyFlowQoS/releases/tag/v0.9.65-rc4). No PC compiler is required.
 
 ## First use
 
@@ -88,6 +96,34 @@ The installer is a shell archive. Do not upload it through LuCI’s firmware or 
 **A useful first test** is a voice call while another device downloads a large file. Compare the call in **Monitor only** and **Active**. Check **Health** for CPU load. Return to **Monitor only** to stop shaping while you investigate, or **Off** to stop the service.
 
 When the setup works, open **Flow Library → Back up everything**. Store the file privately. Firmware upgrades do not automatically restore this app.
+
+## Two quick examples
+
+**Device groups** say who can match a rule. **Flow groups** decide which queue the matching traffic uses. Here’s a quick setup with fictional devices.
+
+In **Device groups**, rename **Gaming Devices** to **Gaming PCs**. Add GamingPC and GamingLaptop there, and add iPhone to **Phones**. Leave **Traffic policy** on **Normal recognition** so the PC’s downloads can still be treated separately from its games.
+
+![Two PCs in Gaming PCs and an iPhone in Phones before assigning any rules](docs/screenshots/example-devices.png)
+
+### Valorant only on the gaming PCs
+
+In **Flow groups → Gaming**, open **All devices** under **Match saved flows on**. Choose **Selected device groups**, tick only **Gaming PCs** and click **Save selection**. In **Flow Library**, assign your saved Valorant match to **Gaming**.
+
+Now the iPhone can contact the same server without matching that Valorant rule. The restriction applies to **every saved flow in Gaming**. To limit only Valorant, give it a separate flow group with the same queue.
+
+### Discord voice on the PCs and phone
+
+In **Flow groups → Voice**, select **Gaming PCs** and **Phones**. Click **Save selection**. Assign your saved Discord voice match to **Voice** in **Flow Library**. Either PC or the iPhone can now match a call.
+
+| Gaming · 2 devices | Voice · 3 devices |
+| --- | --- |
+| ![Only Gaming PCs selected](docs/screenshots/example-gaming.png) | ![Gaming PCs and Phones selected](docs/screenshots/example-voice.png) |
+
+**Check your setup.** Save any pending changes to the router. In **Flow Library**, look for these group labels. Then start a fresh game or call and check **Flow monitor → Connections**.
+
+![Valorant assigned to Gaming and Discord voice assigned to Voice](docs/screenshots/example-library.png)
+
+This limits saved matches. It does not block traffic or authenticate devices. Auto-prioritize, device defaults and existing DSCP tags can still affect other connections.
 
 ## What can I do with it?
 
@@ -188,9 +224,9 @@ Watch CPU and available memory under your normal workload. The single virtual CP
 This unofficial LuCI app uses a shell installer. Keep an independent way to reach the router in case a change interrupts your connection.
 
 * Use an x86-64 router with LuCI, rpcd-mod-ucode, nftables, connection accounting, and working signed APK feeds for the running kernel. The installer uses APK to install dependencies including tc-full, ip-full, curl, packet capture tools, scheduler modules, bash, flock and fping. It restarts rpcd. You may need to sign in again.
-* This candidate expects one primary IPv4 address on the logical LAN and a distinct WAN device. Use the standard OpenWrt logical interface names `lan` and `wan`. The tested setup used a bridged LAN and an Ethernet WAN. The DPI session requires 256 MiB of available RAM. RC3 was tested with 1 GiB of guest RAM. Keep space for the archive, extracted files and additional packages.
+* This candidate expects one primary IPv4 address on the logical LAN and a distinct WAN device. Use the standard OpenWrt logical interface names `lan` and `wan`. The tested setup used a bridged LAN and an Ethernet WAN. The DPI session requires 256 MiB of available RAM. RC4 was tested with 1 GiB of guest RAM. Keep space for the archive, extracted files and additional packages.
 * Make a complete router backup and download it off the router before installing. Keep a copy of any existing application settings and flow library separately. Use a local wired connection. Avoid installing on a remote-only or critical router.
-* The fresh install command refuses to overwrite a prior installation. RC2 users should follow [Updating the core](#updating-the-core). **Do not remove a working installation to try this candidate.** RC1 and development builds have no supported direct upgrade path.
+* The fresh install command refuses to overwrite a prior installation. RC3 users should follow [Updating the core](#updating-the-core). **Do not remove a working installation to try this candidate.** RC1, RC2 and development builds have no supported direct upgrade path.
 * Portability has not been established for ARM, MIPS, multi-WAN, separate VLANs, IPv6-only networks or PPPoE. The x86-64 archive cannot be installed on a Flint 2.
 
 ## Back up and restore the Flow Library
@@ -208,7 +244,7 @@ After restoring, refresh LuCI and check the flows, groups and saved signatures. 
 
 ## Updating the core
 
-RC3 supports updates from 0.9.65-rc2 only. It cannot upgrade a development installation or RC1. To see your installed version, run `cat /usr/share/anyflowqos/version` on the router. Only use a newer release whose **Update on OpenWrt** instructions explicitly list your installed version.
+RC4 supports updates from 0.9.65-rc3 only. It cannot upgrade a development installation or RC1/RC2. To see your installed version, run `cat /usr/share/anyflowqos/version` on the router. Only use a newer release whose **Update on OpenWrt** instructions explicitly list your installed version.
 
 1. Back up the router, settings and flow library off the router. Use a wired connection and a maintenance window. Stop Everyday recognition and Discovery, set traffic control to **Off**, wait for data and nDPI jobs to finish and close LuCI tabs. Do not uninstall.
 2. Paste the **Update on OpenWrt** block from that release into the router's root SSH session. It downloads a versioned archive, verifies the release SHA-256 before extraction and runs `sh install.sh --update`. There is no automatic core update. The data buttons and nDPI installer do not update AnyFlowQoS.
@@ -248,7 +284,7 @@ The **application catalog** uses a separate set of hostname rules adapted from N
 
 The **Worldwide IPv4 owners** GitHub Actions workflow runs on Tuesdays at 06:17 UTC or by manual dispatch on the default branch. It checks the latest `@ip-location-db/asn` package, verifies the package integrity, builds the IPv4 database and records each successful check in this README. When the list changes, the same commit updates the database and manifest. Enable Actions and allow the workflow to write those files on the default branch. If branch protection blocks the commit, the existing database stays available. Check the Actions run log after setup.
 
-Routers only check for updates when the user asks. They download the prepared data from the default branch of the AnyFlowQoS repository. The weekly job does not rebuild the installer or push changes to routers. For forks, set `anyflowqos.global.owners_repo` to the desired GitHub owner and repository in `owner/repository` form.
+You can enable daily network owner checks under QoS settings. Only a small GitHub manifest is checked automatically, even when traffic control is Off. Choose Update to install the database. They download the prepared data from the default branch of the AnyFlowQoS repository. The weekly job does not rebuild the installer or push changes to routers. For forks, set `anyflowqos.global.owners_repo` to the desired GitHub owner and repository in `owner/repository` form.
 
 ## Uninstall
 
@@ -287,7 +323,7 @@ LuCI also keeps a copy of the flow library in browser local storage. A newer bro
 Package installation and optional downloads can contact OpenWrt mirrors, GitHub (including ntop), GitLab and their download hosts. These services can see your public IP address and the requested files. Local network-owner lookups do not need to send each destination address to a provider.
 
 
-Recognition can process packet openings, hostnames, DNS and connection metadata. Device addresses, rules and learned matches may be stored on the router. Review access to LuCI and obtain permission before monitoring other people's traffic. Connection data can reveal activity even when payloads are encrypted. Adaptive WAN control can send latency probes. User-requested list and release checks can contact external hosts. The network-owner lookup ships with local data. The network-owner updater defaults to the AnyFlowQoS GitHub repository. All three data checks are started manually.
+Recognition can process packet openings, hostnames, DNS and connection metadata. Device addresses, rules and learned matches may be stored on the router. Review access to LuCI and obtain permission before monitoring other people's traffic. Connection data can reveal activity even when payloads are encrypted. Adaptive WAN control can send latency probes. User-requested list and release checks can contact external hosts. The network-owner lookup ships with local data. The network-owner updater defaults to the AnyFlowQoS GitHub repository. Daily network owner checks are optional. All database downloads remain manual.
 
 ## FAQ
 
@@ -313,7 +349,7 @@ It can help limit extra delay caused by a busy upload or download when your rout
 
 **Will my library survive an update?**
 
-The supported RC2-to-RC3 update preserves the Flow Library, learned records, settings and managed nDPI installation. Back up first. Firmware upgrades, factory resets and moving to a different router are separate operations. Keep the exported JSON private.
+The supported RC3-to-RC4 update preserves the Flow Library, learned records, settings and managed nDPI installation. Back up first. Firmware upgrades, factory resets and moving to a different router are separate operations. Keep the exported JSON private.
 
 **What should I include in a bug report?**
 
@@ -335,7 +371,7 @@ python build.py ../nDPI-6.0.zip third_party/libpcap/include
 
 Run from the tagged source root. GitHub’s automatic source archives may have a different wrapper directory. The expected nDPI ZIP SHA-256 is `e5728ce844084ee0cbcda56ec18659c7c3841b065157a66ecfd11fbca4323d0d`. Keep that archive outside the repository. The build reads the header inputs and does not ship the library.
 
-The output is `anyflowqos-0.9.65-rc3-x86_64.tar`. The reader build requires the nDPI headers. The optional library itself is compiled separately on OpenWrt when the user requests it. The readers request the nDPI non-revenue mode. Use this optional integration only for qualifying personal use. The upstream license texts and component notices apply.
+The output is `anyflowqos-0.9.65-rc4-x86_64.tar`. The reader build requires the nDPI headers. The optional library itself is compiled separately on OpenWrt when the user requests it. The readers request the nDPI non-revenue mode. Use this optional integration only for qualifying personal use. The upstream license texts and component notices apply.
 
 ### Replacing the optional library
 

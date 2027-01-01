@@ -35,13 +35,13 @@ const RECOGNITION_SECONDS=60;
 function routerTagged(socket){
   if(socket.source!=="router")return socket;
   const mark=Number(socket.mark);
-  const dscp=Number.isFinite(mark) && (mark & 0x80) ? mark & 0x3f : 0;
+  const dscp=Number.isFinite(mark) && (mark & 0x80) ? mark & 0x3f : null;
   const key=socket.ip+":"+socket.port+" / "+socket.protocol;
   const info=window.routerMarkingInfo;
   const rd=socket.routerDecision;
   const setBy=!dscp?"":rd && rd.by==="saved endpoint"?"router rule (saved endpoint)":
     rd?.by==="device group"?"device group ("+(rd.group || rd.flow)+")":rd?"router recognition ("+rd.flow+")":info?.staticKeys?.has(key)?"router rule (saved endpoint)":info?.liveKeys?.has(key)?"router live (recognized connection)":"the device itself (no router rule matched)";
-  return {...socket,dscp,dscpUp:dscp,dscpDown:dscp,tagSetBy:setBy};
+  return {...socket,originalDscp:socket.originalDscp??null,dscp,dscpUp:dscp,dscpDown:dscp,tagSetBy:setBy};
 }
 // Long session (see realtimeScore): how long this device has been talking to this kind of server. The router reports
 // when it first saw the connection (tcpStream "router:<seconds>:…"; the watcher's start time for older ones). A game
@@ -469,6 +469,12 @@ function summarizeConnectionGroup(summary,children,columns){
   summary.queueWhy=queues.tip;
   const direction=$("counterDirection").value;
   const side=key=>breakdown(children.map(r=>r.network==="LAN"?"—":dscpName(r[key])));
+  const original=side("originalDscp");
+  summary.originalMixed=original.mixed;
+  const incoming=side("originalDscpDown");
+  summary.originalDownMixed=incoming.mixed;
+  summary.originalDscpDown=incoming.mixed?null:children[0]?.originalDscpDown??null;
+  summary.originalDscp=original.mixed?null:children[0]?.originalDscp??null;
   const up=side("dscpUp"),down=side("dscpDown");
   const both=direction!=="up" && direction!=="down";
   const mixed=direction==="up"?up.mixed:direction==="down"?down.mixed:up.mixed||down.mixed;
@@ -497,7 +503,7 @@ function connectionGroupCell(key,row){
   if(key==="dscp"){
     if(row.source==="router" && !routerApplying())return statCell(key,row);
     if(row.dscp==null)return "—";
-    return detail(row.tag,row.dscpWhy);
+    return statCell(key,row);
   }
   return statCell(key,row);
 }
@@ -614,7 +620,7 @@ function groupedPcRows(rows, columns, sort, descending) {
       ?liveConnectionActions(children[0])
       :'<button class="inspect show-connections" data-process="'+escapeText(key)+'" aria-expanded="'+open+'">'+(open?'Hide':'Show '+children.length)+'</button>';
     const viaRouter=children[0].source==="router";
-    const head='<tr class="process-row">'+columns.map(k=>'<td>'+(k==="name"?toggle+matchedFlows+(children.length===1?(window.afqApplicationView?.badge(children[0])||""):open?"":window.afqApplicationView?.groupBadge?.(children)||""):k==="device" && viaRouter?routerDeviceCell(children.length===1?children[0]:null,children):(k==="queue" || k==="dscp") && open && children.length>1?'<small>Per connection below</small>':connectionGroupCell(k,summary))+'</td>').join("")+'<td>'+details+'</td></tr>';
+    const head='<tr class="process-row">'+columns.map(k=>'<td>'+(k==="name"?toggle+matchedFlows+(children.length===1?(window.afqApplicationView?.badge(children[0])||""):open?"":window.afqApplicationView?.groupBadge?.(children)||""):k==="device" && viaRouter?routerDeviceCell(children.length===1?children[0]:null,children):(k==="queue" || k==="dscp" || k==="originalDscp") && open && children.length>1?'<small>Per connection below</small>':connectionGroupCell(k,summary))+'</td>').join("")+'<td>'+details+'</td></tr>';
     if(!open || children.length===1)return head;
     return head+children.map(r=>{
       // Router child rows: the server endpoint is the label; the matched flow or network owner goes underneath when it differs from the group name.

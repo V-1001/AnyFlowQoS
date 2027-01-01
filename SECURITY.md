@@ -13,4 +13,4 @@ Please coordinate disclosure with the maintainer while a fix is investigated. Th
 
 ## Release scope
 
-The current review target is **0.9.65-rc3 on OpenWrt 25.12 x86-64**. If you encountered the problem on an earlier release, include its version. There is no need to change a live router to reproduce it. For third-party components, identify the component and version if known and explain how AnyFlowQoS is involved.
+The current review target is **0.9.65-rc4 on OpenWrt 25.12 x86-64**. If you encountered the problem on an earlier release, include its version. There is no need to change a live router to reproduce it. For third-party components, identify the component and version if known and explain how AnyFlowQoS is involved.

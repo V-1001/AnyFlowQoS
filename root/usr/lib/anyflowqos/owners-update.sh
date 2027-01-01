@@ -1,26 +1,56 @@
 #!/bin/sh
-# User-triggered only (Flow monitor > Update now): nothing schedules or retries it. Verify a complete database beside
+# Only a manual update can download the database. Verify the complete database beside
 # the destination before replacing it. Until the GitHub copy is published, the button says so and changes nothing.
 # Source order is the UCI owners_repo setting, the seed repository file and the release repository.
 set -eu
 export LC_ALL=C
+check=/tmp/anyflowqos-owners-check.json
+stamp=/tmp/anyflowqos-owners-check.at
+if [ "${1:-}" = --watch ]; then
+    # RAM only. Reloading the settings cannot cause another request within a day.
+    sleep 30
+    while [ "$(uci -q get anyflowqos.global.owners_auto)" = 1 ]; do
+        now=$(cut -d. -f1 /proc/uptime)
+        last=$(cat "$stamp" 2>/dev/null || echo 0)
+        if [ "$last" -eq 0 ] || [ "$((now-last))" -ge 86400 ]; then
+            if [ ! -d /tmp/anyflowqos-owners-update.lock ]; then
+                echo "$now" > "$stamp"
+                sh "$0" --check || :
+            fi
+        fi
+        sleep 300
+    done
+    exit 0
+fi
 seed=/usr/share/anyflowqos/worldwide
 dir=${AFQ_OWNERS_DIR:-/etc/anyflowqos}
 lock=${AFQ_OWNERS_LOCK:-/tmp/anyflowqos-owners-update.lock}     # the AFQ_OWNERS_* overrides are for tests only
 state=${AFQ_OWNERS_STATE:-/tmp/anyflowqos-owners-update.json}
-mkdir "$lock" || exit 1
+check_only=0
+if [ "${1:-}" = --check ]; then
+    check_only=1
+    state=$check
+    lock=$(mktemp -d /tmp/afq-owner-meta.XXXXXX)
+else
+    mkdir "$lock" || exit 1
+fi
 report() {
     printf '{"state":"%s","time":%s,"message":"%s"}\n' "$1" "$(date +%s)" "$2" > "$lock/status"
+    if [ "$check_only" = 1 ] && [ -d /tmp/anyflowqos-owners-update.lock ]; then return 0; fi
     mv "$lock/status" "$state"
+    if [ "$check_only" = 0 ] && [ "$1" = done ]; then
+        printf '{"state":"current","time":%s}\n' "$(date +%s)" > "$lock/status"
+        mv "$lock/status" "$check"
+    fi
 }
 fail() { report error "$1"; exit 1; }
-trap 'rm -f "$lock/start" "$dir/world.db.new" "$lock/manifest" "$lock/status"; rmdir "$lock"' EXIT
+trap 'if [ "$check_only" = 0 ]; then rm -f "$dir/world.db.new"; fi; rm -f "$lock/start" "$lock/manifest" "$lock/status"; rmdir "$lock"' EXIT
 trap 'exit 1' HUP INT TERM
 date +%s > "$lock/start"
 repo=$(uci -q get anyflowqos.global.owners_repo 2>/dev/null || true)
 [ -n "$repo" ] || repo=$(cat "$seed/repository" 2>/dev/null || true)
 [ -n "$repo" ] || repo='V-1001/AnyFlowQoS'
-report running "Checking GitHub for updated network owners…"
+[ "$check_only" = 1 ] || report running "Checking GitHub for updated network owners…"
 KEPT="Your current list is kept."
 printf '%s\n' "$repo" | grep -Eq '^[A-Za-z0-9_-]+/[A-Za-z0-9._-]+$' || fail "The update source setting is not valid. $KEPT"
 url=${AFQ_OWNERS_BASE:-"https://raw.githubusercontent.com/$repo/HEAD/root/usr/share/anyflowqos/worldwide"}
@@ -43,7 +73,12 @@ printf '%s\n' "$size" | grep -Eq '^[1-9][0-9]{0,8}$' || fail "Invalid database s
 current="$dir/world.db"
 [ -f "$current" ] || current="$seed/world.db"
 if [ -f "$current" ] && [ "$(sha256sum "$current" | cut -d' ' -f1)" = "$hash" ]; then
-    report done "Already up to date."
+    if [ "$check_only" = 1 ]; then report current "Already up to date."
+    else report done "Already up to date."; fi
+    exit 0
+fi
+if [ "$check_only" = 1 ]; then
+    report available "Network owner update available."
     exit 0
 fi
 mkdir -p "$dir" || fail "Could not open database storage."
