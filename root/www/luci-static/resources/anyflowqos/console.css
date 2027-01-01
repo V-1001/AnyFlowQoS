@@ -829,8 +829,10 @@ body:has(> #maincontent .afq-app.afq-console) > header:has(> #indicators) {
 .afq-app .afq-choice label:not([hidden]):not(.ac-away),.afq-app #monitor #devicePanel.afq-choice #deviceChoices label:not(.ac-away){display:flex!important;align-items:center;flex-direction:row;gap:9px!important;cursor:pointer;margin:0!important;padding:6px 5px!important;border-radius:6px;font-size:13px!important;font-weight:400;min-width:0;white-space:normal;overflow-wrap:anywhere}
 .afq-app .afq-choice label:hover{background:#8080801c}
 .afq-app .afq-choice label[data-members]::after{content:attr(data-members);margin-left:auto;color:var(--muted);font-size:12px}
-.afq-app.afq-console .afq-choice label input:is([type=checkbox],[type=radio]){appearance:auto!important;-webkit-appearance:auto!important;width:15px!important;height:15px!important;margin:0!important;flex:none;accent-color:var(--mint);background:none!important;border-radius:0!important}
-.afq-app.afq-console .afq-choice label input[type=checkbox]::after{content:none!important}
+.afq-app.afq-console :is(.afq-choice,.afq-gpop) label input:is([type=checkbox],[type=radio]){appearance:auto!important;-webkit-appearance:auto!important;width:15px!important;height:15px!important;margin:0!important;flex:none;accent-color:var(--mint);background:revert!important;border:revert!important;padding:0!important;box-shadow:none!important}
+/* Use the native tick. LuCI paints a second box on ::before and a tick on ::after. */
+.afq-app.afq-console :is(.afq-choice,.afq-gpop) label input:is([type=checkbox],[type=radio])::before,
+.afq-app.afq-console :is(.afq-choice,.afq-gpop) label input:is([type=checkbox],[type=radio])::after{content:none!important}
 .afq-app .afq-choice :is(.ac-info,.ac-count,.ac-empty,small){display:block;color:var(--muted);font-size:12px;line-height:1.4}
 .afq-app .afq-choice :is(.ac-footer,.afq-gpop-f){display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:9px;margin-top:7px}
 .afq-app .afq-choice .ac-footer .afq-done,.afq-app #dpi .afq-choice .ac-footer button{background:var(--mint)!important;color:#10251a!important;font-size:13px;border-radius:7px;margin:0!important;padding:5px 15px!important;font-weight:600}
