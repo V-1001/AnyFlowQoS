@@ -1,0 +1,1126 @@
+.afq-app:not(.afq-own){color-scheme:normal;font:inherit;background:var(--afq-bg,#fff);color:inherit;--line:rgba(127,127,127,.35);--mint:#2e9e5b;--panel:rgba(127,127,127,.07)}.afq-app:not(.afq-own) *{box-sizing:border-box}.afq-app:not(.afq-own){margin:0}.afq-app:not(.afq-own) header{display:flex;align-items:center;justify-content:space-between;padding:16px max(5vw,24px);border-bottom:1px solid var(--line);background:transparent}.afq-app:not(.afq-own) .brand{display:flex;align-items:center;font-weight:750;font-size:22px;letter-spacing:-1px}.afq-app:not(.afq-own) .brand>span:last-child{color:var(--mint)}.afq-app:not(.afq-own) .mark{display:grid;place-items:center;width:33px;height:33px;border-radius:8px;background:var(--mint);color:#fff;font: bold 35px/1 monospace;margin-right:10px}.afq-app:not(.afq-own) .demo,.afq-app:not(.afq-own) .pill{border-radius:20px;padding:4px 12px;font-size:14px;background:rgba(127,127,127,.18);color:inherit}.afq-app:not(.afq-own) .demo{border:1px solid rgba(127,127,127,.45)}.afq-app:not(.afq-own) main{max-width:1240px;margin:auto;padding:0 max(4vw,20px) 45px}.afq-app:not(.afq-own) nav{display:flex;gap:22px;border-bottom:1px solid var(--line)}.afq-app:not(.afq-own) button,.afq-app:not(.afq-own) select,.afq-app:not(.afq-own) input{font:inherit}.afq-app:not(.afq-own) button,.afq-app:not(.afq-own) select{cursor:pointer;border:1px solid rgba(127,127,127,.4);border-radius:7px;background:rgba(127,127,127,.12);color:inherit;padding:7px 13px}.afq-app:not(.afq-own) button:hover,.afq-app:not(.afq-own) select:hover{border-color:var(--mint)}.afq-app:not(.afq-own) nav button{padding:16px 0;border:0;border-radius:0;border-bottom:2px solid transparent;background:none;color:var(--muted)}.afq-app:not(.afq-own) nav [aria-current=page]{color:var(--mint);border-color:var(--mint)}.afq-app:not(.afq-own) .heading,.afq-app:not(.afq-own) .sectionhead,.afq-app:not(.afq-own) .axis{display:flex;align-items:center;justify-content:space-between;gap:12px}.afq-app:not(.afq-own) .heading{margin:27px 0 21px}.afq-app:not(.afq-own) .primary{background:var(--mint);border-color:var(--mint);color:#fff;font-weight:680;padding:10px 18px}.afq-app:not(.afq-own) h1,.afq-app:not(.afq-own) h2,.afq-app:not(.afq-own) p{margin:0}.afq-app:not(.afq-own) h1{font-size:clamp(32px,4vw,47px);line-height:1.2;letter-spacing:-.05em}.afq-app:not(.afq-own) h2{font-size:20px;letter-spacing:-.035em}.afq-app:not(.afq-own) p,.afq-app:not(.afq-own) label,.afq-app:not(.afq-own) small,.afq-app:not(.afq-own) .axis{color:var(--muted)}.afq-app:not(.afq-own) .heading p{margin-top:5px}.afq-app:not(.afq-own) .metrics{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:12px}.afq-app:not(.afq-own) article,.afq-app:not(.afq-own) dialog{background:var(--panel);border:1px solid var(--line);border-radius:12px}.afq-app:not(.afq-own) article{padding:18px 22px}.afq-app:not(.afq-own) .metrics label,.afq-app:not(.afq-own) .metrics small{display:block}.afq-app:not(.afq-own) .metrics strong{display:block;font-size:30px;letter-spacing:-.04em;font-weight:600}.afq-app:not(.afq-own) .metrics article:nth-child(2) strong,.afq-app:not(.afq-own) .priority{color:var(--mint)}.afq-app:not(.afq-own) .metrics small{font-size:13px}.afq-app:not(.afq-own) .chart,.afq-app:not(.afq-own) .connections,.afq-app:not(.afq-own) .setting{margin-top:14px}.afq-app:not(.afq-own) .legend{display:flex;gap:16px;color:var(--muted);font-size:14px}.afq-app:not(.afq-own) .legend span:before{content:"";display:inline-block;width:14px;height:3px;background:#2e9e5b;vertical-align:middle;margin-right:5px}.afq-app:not(.afq-own) .legend span+span:before{background:#3a7bd5}.afq-app:not(.afq-own) canvas{display:block;width:100%;height:124px;margin-top:12px}.afq-app:not(.afq-own) .axis{font-size:13px}.afq-app:not(.afq-own) .scroll{overflow:auto}.afq-app:not(.afq-own) table{border-collapse:collapse;width:100%;margin-top:12px;text-align:left;white-space:nowrap}.afq-app:not(.afq-own) th,.afq-app:not(.afq-own) td{padding:10px 12px 10px 0;border-top:1px solid var(--line)}.afq-app:not(.afq-own) th{color:var(--muted);font-weight:500;font-size:14px}.afq-app:not(.afq-own) td:first-child{font-weight:600}.afq-app:not(.afq-own) .priority{background:rgba(46,158,91,.18)}.afq-app:not(.afq-own) .inspect{padding:3px 10px;font-size:14px}.afq-app:not(.afq-own) .setting{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px}.afq-app:not(.afq-own) .setting h2{min-width:140px}.afq-app:not(.afq-own) .setting select{margin-left:6px}.afq-app:not(.afq-own) .setting p{width:100%}.afq-app:not(.afq-own) input{accent-color:#2e9e5b}.afq-app:not(.afq-own) dialog{color:inherit;width:min(490px,94vw);padding:27px;max-height:90vh;overflow:auto}.afq-app:not(.afq-own) dialog::backdrop{background:rgba(0,0,0,.45)}.afq-app:not(.afq-own) .close{float:right;font-size:22px;padding:0 10px}.afq-app:not(.afq-own) dialog h2{margin-bottom:12px}.afq-app:not(.afq-own) dialog p{margin:10px 0}.afq-app:not(.afq-own) dialog label{display:block;margin:14px 0}.afq-app:not(.afq-own) dialog select,.afq-app:not(.afq-own) dialog input[type=text]{display:block;width:100%;margin-top:5px;padding:8px;border-radius:6px;background:rgba(127,127,127,.08);color:inherit;border:1px solid var(--line)}.afq-app:not(.afq-own) dialog .primary{margin-top:12px}.afq-app:not(.afq-own) dl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.afq-app:not(.afq-own) dt{color:var(--muted)}.afq-app:not(.afq-own) dd{margin:0}.afq-app:not(.afq-own) button:focus-visible,.afq-app:not(.afq-own) select:focus-visible,.afq-app:not(.afq-own) input:focus-visible{outline:2px solid #2e9e5b;outline-offset:2px}@media(max-width:650px){.afq-app:not(.afq-own) .metrics{grid-template-columns:1fr 1fr}.afq-app:not(.afq-own) .metrics article:last-child{grid-column:1/-1}.afq-app:not(.afq-own) .heading{align-items:flex-start;flex-wrap:wrap}.afq-app:not(.afq-own) article{padding:14px}.afq-app:not(.afq-own) .chart .sectionhead{flex-wrap:wrap}}.afq-app:not(.afq-own) .connection-filters{display:flex;flex-wrap:wrap;align-items:end;gap:10px 16px;margin-top:12px}.afq-app:not(.afq-own) .connection-filters label{display:grid;gap:3px;font-size:14px}.afq-app:not(.afq-own) .connection-filters select{min-width:132px}.afq-app:not(.afq-own) .owner-list{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:16px 0 4px}.afq-app:not(.afq-own) .owner-list[hidden]{display:none}.afq-app:not(.afq-own) .potential-servers{list-style:none;padding-left:0}.afq-app:not(.afq-own) .potential-servers li{display:grid;grid-template-columns:1fr 13.5em 7em;gap:6px 10px;align-items:center;padding:5px 0;border-bottom:1px solid rgba(127,127,127,.18)}.afq-app:not(.afq-own) .potential-servers li>button{width:100%;white-space:nowrap}.afq-app:not(.afq-own) .potential-servers .potential-head{border-bottom:1px solid rgba(127,127,127,.35)}.afq-app:not(.afq-own) .share-note{display:block;color:var(--muted);margin-top:6px;max-width:260px}.afq-app:not(.afq-own) .conn-search input{min-width:220px}.afq-app:not(.afq-own) .connection-filters button{font-size:14px}.afq-app:not(.afq-own) .traffic-panels{display:grid;grid-template-columns:1.2fr 1fr;gap:30px;margin-top:20px}.afq-app:not(.afq-own) .traffic-panels h3{margin:0;font-size:16px}.afq-app:not(.afq-own) .traffic-panels .legend{float:right}.afq-app:not(.afq-own) .share-panel{display:flex;align-items:center;gap:16px;margin-top:12px}.afq-app:not(.afq-own) .share-panel #shareRing{display:grid;place-items:center;border-radius:50%;width:108px;aspect-ratio:1;flex-shrink:0}.afq-app:not(.afq-own) .share-panel b{display:grid;place-items:center;text-align:center;border-radius:50%;background:var(--panel);width:78%;height:78%;font-size:13px}.afq-app:not(.afq-own) .share-panel p{font-size:14px;margin:4px 0}.afq-app:not(.afq-own) .share-panel i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}@media(max-width:760px){.afq-app:not(.afq-own) .traffic-panels{grid-template-columns:1fr}.afq-app:not(.afq-own) .traffic-panels .legend{float:none}}.afq-app:not(.afq-own) .connection-filters .reset-filters{padding:5px 10px;font-size:14px}.afq-app:not(.afq-own) .reset-filters:disabled{opacity:.55;cursor:default}.afq-app:not(.afq-own) #adaptiveSettings{width:100%}.afq-app:not(.afq-own) #adaptiveDirections fieldset{margin:.7rem 0;border:1px solid var(--line);border-radius:8px;padding:12px}.afq-app:not(.afq-own) #adaptiveDirections input[type=number]{width:10rem}.afq-app:not(.afq-own) #wanSave{flex-basis:100%}.afq-app:not(.afq-own) #autoratePanel summary{cursor:pointer;color:var(--mint);margin-top:12px}.afq-app:not(.afq-own) #autoratePlots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:24px}.afq-app:not(.afq-own) #autoratePlots section{min-width:0}.afq-app:not(.afq-own) #autoratePlots h3{margin-bottom:2px}.afq-app:not(.afq-own) #autoratePlots strong{color:var(--mint);font-size:1.35rem}.afq-app:not(.afq-own) #autoratePlots small{display:block;margin-top:8px}.afq-app:not(.afq-own) #autoratePlots canvas{background:rgba(127,127,127,.06);border-radius:4px}.afq-app:not(.afq-own) #autoratePlots .delay-plot{height:62px}.afq-app:not(.afq-own) .rate-field{position:relative}.afq-app:not(.afq-own) .rate-field input{display:block;margin-top:5px}.afq-app:not(.afq-own) .connection-filters .rate-field label{display:inline}.afq-app:not(.afq-own) .info-tip{position:relative;display:inline-block}.afq-app:not(.afq-own) .info-tip button{padding:0;width:1.4rem;height:1.4rem;border-radius:50%;font:bold .85rem Georgia,serif;color:var(--mint)}.afq-app:not(.afq-own) .info-tip [role=tooltip]{display:none;position:absolute;top:100%;left:0;width:min(18rem,75vw);background:rgba(127,127,127,.08);color:inherit;padding:10px 12px;border:1px solid rgba(127,127,127,.55);border-radius:6px;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.3);font-size:.9rem}.afq-app:not(.afq-own) .info-tip:hover [role=tooltip],.afq-app:not(.afq-own) .info-tip:focus-within [role=tooltip]{display:block}.afq-app:not(.afq-own) .rate-field .info-tip{position:static}.afq-app:not(.afq-own) .rate-field .info-tip [role=tooltip]{top:1.5rem}@media(max-width:680px){.afq-app:not(.afq-own) #adaptiveDirections .rate-field{width:100%}.afq-app:not(.afq-own) .info-tip [role=tooltip]{width:min(15rem,67vw)}}.afq-app:not(.afq-own) .save-notes summary{color:var(--mint);cursor:pointer}.afq-app:not(.afq-own) .save-notes p{max-width:75ch;margin-top:.5rem}.afq-app:not(.afq-own) #policyFeedback:not([hidden]){position:sticky;top:.5rem;z-index:3;display:flex;align-items:center;gap:.75rem;margin:.5rem 0;padding:.6rem .9rem;background:rgba(127,127,127,.10);border:1px solid rgba(127,127,127,.45);border-radius:8px}.afq-app:not(.afq-own) #policyFeedback progress{width:3rem;height:.4rem;accent-color:var(--mint)}.afq-app:not(.afq-own) .save-state:not(:empty){display:inline-flex;align-items:center;min-height:1.8rem;padding:2px 10px;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:.9rem;font-weight:600}.afq-app:not(.afq-own) .save-state[data-phase=saved],.afq-app:not(.afq-own) #wanSave[data-phase=saved]{background:rgba(46,158,91,.14);color:var(--mint)}.afq-app:not(.afq-own) .save-state[data-phase=busy],.afq-app:not(.afq-own) #wanSave[data-phase=busy]{color:#c98d10}.afq-app:not(.afq-own) .save-state[data-phase=error],.afq-app:not(.afq-own) #wanSave[data-phase=error]{color:#c9302c}.afq-app:not(.afq-own) .profile-row{position:relative;padding:0;margin:6px 0}.afq-app:not(.afq-own) .profile-row>details>summary{cursor:pointer;padding:10px 360px 10px 14px;line-height:28px;overflow-wrap:anywhere}.afq-app:not(.afq-own) .profile-row>details>summary::marker{color:var(--mint)}.afq-app:not(.afq-own) .profile-row summary strong{margin:0 8px 0 3px}.afq-app:not(.afq-own) .profile-row summary span{font-size:.88rem;color:var(--muted)}.afq-app:not(.afq-own) .profile-row.inactive{background:rgba(127,127,127,.06)}.afq-app:not(.afq-own) .profile-row.inactive>details>summary{color:var(--muted)}.afq-app:not(.afq-own) .profile-actions{position:absolute;top:0;right:10px;height:48px;display:flex;align-items:center;gap:8px}.afq-app:not(.afq-own) .profile-actions button{display:grid;place-items:center;width:32px;height:32px;padding:6px;background:transparent}.afq-app:not(.afq-own) .profile-actions svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.afq-app:not(.afq-own) .profile-evidence{border-top:1px solid var(--line);padding:12px 16px}.afq-app:not(.afq-own) .profile-evidence h3:first-child{margin-top:0}.afq-app:not(.afq-own) .profile-export summary{cursor:pointer;color:var(--mint)}.afq-app:not(.afq-own) .profile-export label,.afq-app:not(.afq-own) .profile-export small{display:block;margin:.5rem 0}.afq-app:not(.afq-own) .profile-export textarea{box-sizing:border-box;display:block;width:100%;max-width:42rem;margin:.25rem 0;font:inherit;font-family:monospace;resize:vertical}.afq-app:not(.afq-own) .profile-link{background:transparent;border:0;padding:2px 0;color:var(--mint);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(127,127,127,.55)}.afq-app:not(.afq-own) .wan-actions{flex-basis:100%;display:flex;align-items:stretch;gap:8px}.afq-app:not(.afq-own) #valuePicker{position:fixed;inset:auto;margin:0;padding:14px;max-width:calc(100vw - 14px);max-height:calc(100vh - 14px);overflow:auto;background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 30px rgba(0,0,0,.35)}.afq-app:not(.afq-own) #valuePicker strong{display:block;margin-bottom:8px}.afq-app:not(.afq-own) #valueChoices{margin:10px 0;max-height:35vh;overflow:auto}.afq-app:not(.afq-own) #valueChoices label{display:block;padding:3px}.afq-app:not(.afq-own) .column-filter{padding:5px 7px}.afq-app:not(.afq-own) .column-filter[aria-expanded=true],.afq-app:not(.afq-own) .column-filter[aria-label$=" selected)"]{border-color:var(--mint)}.afq-app:not(.afq-own) .teach-candidate{display:grid;text-align:left;padding:2px 4px;background:transparent;border-color:transparent}.afq-app:not(.afq-own) .teach-candidate strong{color:#c98d10;font-weight:600}.afq-app:not(.afq-own) .teach-candidate strong::before{content:"";display:inline-block;width:.5em;height:.5em;border-radius:50%;background:currentColor;margin-right:.45em}.afq-app:not(.afq-own) .teach-candidate small{text-decoration:underline;text-underline-offset:3px}.afq-app:not(.afq-own) .process-matches{padding-left:1em;font-size:.85rem;font-weight:400;color:var(--muted);white-space:normal}.afq-app:not(.afq-own) .group-list{margin-top:2rem;border-top:1px solid var(--line);padding-top:1.25rem}.afq-app:not(.afq-own) .threshold-advisory{margin:1rem 0;padding:.75rem 1rem;border-inline-start:3px solid #c98d10;background:var(--panel)}.afq-app:not(.afq-own) dialog:has(#liveCandidates){width:min(720px,94vw)}.afq-app:not(.afq-own) #peerDetail,.afq-app:not(.afq-own) dialog dd{overflow-wrap:anywhere}.afq-app:not(.afq-own) #customLength[hidden]{display:none}.afq-app:not(.afq-own) .flow-back{display:block;margin:0 0 12px;padding:4px 10px}.afq-app:not(.afq-own) .dialog-nav{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;background:var(--panel);padding:4px 0 8px}.afq-app:not(.afq-own) .dialog-nav .flow-back{margin:0}.afq-app:not(.afq-own) .dialog-nav .flow-back[hidden]{display:none}.afq-app:not(.afq-own) .dialog-nav .close{margin-left:auto}.afq-app:not(.afq-own) .server-notes{list-style:none;padding:0}.afq-app:not(.afq-own) .server-notes form{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}.afq-app:not(.afq-own) .server-notes code{overflow-wrap:anywhere}.afq-app:not(.afq-own) .server-notes input{flex:1 1 10rem;min-width:0;background:rgba(127,127,127,.08);color:inherit;border:1px solid var(--line);border-radius:6px;padding:6px 9px}.afq-app:not(.afq-own) .hint{margin:12px 0;padding:10px 14px;border:1px solid rgba(127,127,127,.45);border-left:3px solid var(--mint);border-radius:8px;background:rgba(127,127,127,.10)}.afq-app:not(.afq-own) .hint p{margin:0 0 4px;color:inherit}.afq-app:not(.afq-own) .hint ul{margin:4px 0 0;padding-left:1.2rem;color:var(--muted);font-size:.92rem}.afq-app:not(.afq-own) .hint li{margin:3px 0}.afq-app:not(.afq-own) .hint li strong{color:inherit}.afq-app:not(.afq-own) p.hint small{color:var(--muted)}.afq-app:not(.afq-own) .flow-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0 4px}.afq-app:not(.afq-own) .flow-option{display:flex;flex-direction:column;padding:12px 14px;border:1px solid rgba(127,127,127,.35);border-radius:8px;background:rgba(127,127,127,.08)}.afq-app:not(.afq-own) .flow-option h3{margin:0 0 6px;font-size:1rem}.afq-app:not(.afq-own) .flow-option p{margin:0 0 12px;color:var(--muted);font-size:.92rem;flex:1}.afq-app:not(.afq-own) .flow-option button{align-self:flex-start}.afq-app:not(.afq-own) .flow-option .option-status{margin:8px 0 0;flex:0;min-height:0}.afq-app:not(.afq-own) .flow-option .option-status:empty{display:none}.afq-app:not(.afq-own) .server-rules li{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.afq-app:not(.afq-own) .server-rules .rule-note{color:var(--muted);font-size:.9rem}.afq-app:not(.afq-own) .tip{position:relative;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin:0 4px;border:1px solid rgba(127,127,127,.45);border-radius:50%;font-size:.75rem;color:var(--muted);cursor:help;vertical-align:middle}.afq-app:not(.afq-own) .tip:hover,.afq-app:not(.afq-own) .tip:focus{color:inherit;border-color:var(--mint);outline:none}.afq-app:not(.afq-own) .tip::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:280px;padding:8px 10px;border:1px solid rgba(127,127,127,.45);border-radius:6px;background:rgba(127,127,127,.08);color:inherit;font-size:.85rem;line-height:1.35;text-align:left;white-space:normal;opacity:0;pointer-events:none;transition:opacity .12s;z-index:20}.afq-app:not(.afq-own) .tip:hover::after,.afq-app:not(.afq-own) .tip:focus::after{opacity:1}.afq-app:not(.afq-own) .server-notes form button:disabled{visibility:hidden}.afq-app:not(.afq-own) small.flash{color:var(--mint);animation:flash-fade 3s forwards}@keyframes flash-fade{0%,70%{opacity:1}100%{opacity:0}}.afq-app:not(.afq-own) .save-indicator{position:fixed;right:20px;bottom:20px;z-index:1000;display:flex;align-items:center;gap:8px;max-width:420px;padding:10px 14px;border:1px solid rgba(127,127,127,.45);border-left:3px solid var(--mint);border-radius:8px;background:rgba(127,127,127,.10);color:inherit;font-size:.9rem;box-shadow:0 6px 20px rgba(0,0,0,.3)}.afq-app:not(.afq-own) .save-indicator.warn{border-left-color:#c98d10}.afq-app:not(.afq-own) .save-indicator.warn>span:first-child{color:#c98d10;font-weight:700}.afq-app:not(.afq-own) .save-indicator.ok>span:first-child{color:var(--mint)}.afq-app:not(.afq-own) .save-indicator .spinner{width:14px;height:14px;border:2px solid rgba(127,127,127,.45);border-top-color:var(--mint);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.afq-app:not(.afq-own) .match-all{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;color:var(--muted);font-size:.92rem}.afq-app:not(.afq-own) .auto-limits{display:flex;flex-wrap:wrap;gap:12px 20px;margin:8px 0}.afq-app:not(.afq-own) .fit-flows{display:grid;gap:6px;margin:10px 0;padding:10px 12px;border:1px solid rgba(127,127,127,.35);border-radius:8px}.afq-app:not(.afq-own) .fit-flows small{color:var(--muted)}.afq-app:not(.afq-own) .fit-report li{margin:8px 0;line-height:1.45}.afq-app:not(.afq-own) .auto-summary{margin:6px 0 10px;font-weight:600}.afq-app:not(.afq-own) .setting details.advanced{margin-top:12px}.afq-app:not(.afq-own) .setting details.advanced>summary{cursor:pointer;color:var(--mint)}.afq-app:not(.afq-own) .advanced .scope{margin:10px 0}.afq-app:not(.afq-own) .advanced textarea{display:block;width:100%;max-width:560px;margin-top:4px}.afq-app:not(.afq-own) .auto-skips{display:grid;gap:6px;margin:12px 0;padding:10px 12px;border:1px solid rgba(127,127,127,.35);border-radius:8px}.afq-app:not(.afq-own) .field-error{color:#c98d10;min-height:0;margin:4px 0}.afq-app:not(.afq-own) .field-error:empty{display:none}.afq-app:not(.afq-own) .auto-group{margin:14px 0;padding:12px 14px;border:1px solid rgba(127,127,127,.35);border-radius:8px}.afq-app:not(.afq-own) .auto-group h3{margin:0 0 10px;font-size:1rem}.afq-app:not(.afq-own) .auto-group h3 small{margin-left:6px;color:var(--muted);font-weight:400}.afq-app:not(.afq-own) .auto-group>label{display:block;margin:6px 0}.afq-app:not(.afq-own) .auto-group small{color:var(--muted)}.afq-app:not(.afq-own) .option-note{margin:6px 0;color:var(--muted);font-size:.9rem}.afq-app:not(.afq-own) .auto-actions{margin:10px 0 0}.afq-app:not(.afq-own) .inline-help{margin-top:10px}.afq-app:not(.afq-own) .inline-help>summary{cursor:pointer;color:var(--muted);font-size:.92rem}.afq-app:not(.afq-own) .auto-group textarea{display:block;width:100%;max-width:560px;margin-top:6px}.afq-app:not(.afq-own) /* Keep Details/Inspect visible when the Connections table is wider than the panel. */.scroll table th:last-child,.afq-app:not(.afq-own) .scroll table td:last-child{position:sticky;right:0;z-index:1;background:var(--panel);padding-left:12px;box-shadow:-10px 0 10px -10px rgba(0,0,0,.45)}.afq-app:not(.afq-own) .float-tip.tip::after{display:none}.afq-app:not(.afq-own) .interest-value{cursor:help;border-bottom:1px dotted var(--muted)}.afq-app:not(.afq-own) .float-tooltip{position:fixed;z-index:2000;max-width:320px;padding:8px 10px;border:1px solid rgba(127,127,127,.45);border-radius:6px;background:rgba(127,127,127,.08);color:inherit;font-size:.85rem;line-height:1.4;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.35);white-space:normal}.afq-app:not(.afq-own) .interest-filter{display:inline-flex;flex-wrap:wrap;gap:6px 10px;align-items:end;margin:0;padding:0;border:0}.afq-app:not(.afq-own) .interest-filter legend{padding:0;margin-bottom:4px;font-size:inherit}.afq-app:not(.afq-own) .interest-filter input{width:4.5rem}.afq-app:not(.afq-own) button.show-connections{white-space:nowrap}.afq-app:not(.afq-own) tr.child-row td:first-child{padding-left:18px;font-weight:400}.afq-app:not(.afq-own) .realtime-badge{display:inline-block;margin-left:6px;padding:1px 8px;border:1px solid #c98d10;border-radius:10px;color:#c98d10;font-size:.78rem;font-weight:500;cursor:help}.afq-app:not(.afq-own) .pill.float-tip[data-tip]{cursor:help}.afq-app:not(.afq-own) .group-flows{color:var(--muted);flex-basis:100%;order:5}.afq-app:not(.afq-own) .group-delete-choice{border:0;padding:0;margin:12px 0}.afq-app:not(.afq-own) .group-delete-choice legend{padding:0;margin-bottom:4px}.afq-app:not(.afq-own) .group-delete-choice label{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 2px}.afq-app:not(.afq-own) .group-delete-choice label select{display:inline-block;width:auto;margin:0}.afq-app:not(.afq-own) .group-delete-choice small{display:block;margin-left:24px;color:var(--muted)}.afq-app:not(.afq-own) .group-delete-choice .danger-note{color:#c9302c}.afq-app:not(.afq-own) button.danger{background:rgba(217,83,79,.16);border-color:#c0574b;color:#c9302c}.afq-app:not(.afq-own) .group-delete-choice small[hidden]{display:none}.afq-app:not(.afq-own) .group-actions{display:flex;gap:4px;justify-content:flex-end}.afq-app:not(.afq-own) .conn-sub{display:block;font-weight:400;color:var(--muted);font-size:.8rem;line-height:1.3}.afq-app:not(.afq-own) .conn-sub .realtime-badge{margin-left:0}.afq-app:not(.afq-own) #connectionHead th{position:relative;cursor:grab}.afq-app:not(.afq-own) #connectionHead th.dragging{opacity:.45}.afq-app:not(.afq-own) #connectionHead th.drop-before{box-shadow:inset 3px 0 0 var(--mint)}.afq-app:not(.afq-own) #connectionHead th.drop-after{box-shadow:inset -3px 0 0 var(--mint)}.afq-app:not(.afq-own) .col-resize{position:absolute;top:0;right:0;width:8px;height:100%;cursor:col-resize;touch-action:none}.afq-app:not(.afq-own) .col-resize:hover,.afq-app:not(.afq-own) .resizing-column .col-resize{background:linear-gradient(to right,transparent 3px,var(--mint) 3px,var(--mint) 5px,transparent 5px)}.afq-app:not(.afq-own) .resizing-column{cursor:col-resize;user-select:none}.afq-app:not(.afq-own) .column-help{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.afq-app:not(.afq-own) .mirror-option{display:block;margin:8px 0}.afq-app:not(.afq-own) .auto-devices{margin:10px 0;padding:8px 12px;border:1px solid rgba(127,127,127,.35);border-radius:8px}.afq-app:not(.afq-own) .auto-devices legend,.afq-app:not(.afq-own) #statColumns legend{padding:0 4px;font-size:inherit;line-height:inherit}.afq-app:not(.afq-own) .auto-devices>label{margin-right:16px}.afq-app:not(.afq-own) #autoDeviceChoices{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 4px 22px}.afq-app:not(.afq-own) #autoDeviceChoices small{color:var(--muted)}.afq-app:not(.afq-own) .sub-option{display:inline-block;margin:4px 0 0 22px}.afq-app:not(.afq-own) .tiers{margin-top:14px}.afq-app:not(.afq-own) .tiers h2 small{color:var(--muted);font-weight:400}.afq-app:not(.afq-own) .tier-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px;margin-top:10px}.afq-app:not(.afq-own) .tier-col h3{margin:0 0 6px;font-size:15px;color:var(--muted);font-weight:500}.afq-app:not(.afq-own) .tier-row{margin:8px 0}.afq-app:not(.afq-own) .tier-label{display:flex;justify-content:space-between;gap:10px;font-size:14px}.afq-app:not(.afq-own) .tier-label small{color:var(--muted)}.afq-app:not(.afq-own) .tier-bar{height:8px;border-radius:4px;background:rgba(127,127,127,.22);overflow:hidden;margin-top:3px}.afq-app:not(.afq-own) .tier-bar span{display:block;height:100%;background:var(--mint);border-radius:4px}.afq-app:not(.afq-own) .tier-row.near .tier-bar span{background:#d39a1a}.afq-app:not(.afq-own) .tier-row.over .tier-bar span{background:#d9534f}.afq-app:not(.afq-own) .tier-row.over .tier-label small{color:#c9302c}@media(max-width:650px){.afq-app:not(.afq-own) .tier-grid{grid-template-columns:1fr}}.afq-app:not(.afq-own) .line-speed{border:0;padding:0;margin:0 0 6px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:end;width:100%}.afq-app:not(.afq-own) .line-speed legend{padding:0;margin-bottom:4px}.afq-app:not(.afq-own) .line-speed input{width:7rem;margin-left:6px}.afq-app:not(.afq-own) /* Compact controls: one size for buttons,.afq-app:not(.afq-own) selects and text inputs (light for small routers). */
+button,.afq-app:not(.afq-own) select,.afq-app:not(.afq-own) input:not([type=checkbox]):not([type=radio]):not([type=range]){font-size:14px;line-height:20px;padding:4px 10px;border-radius:6px;box-sizing:border-box;min-height:30px;vertical-align:middle}.afq-app:not(.afq-own) input:not([type=checkbox]):not([type=radio]):not([type=range]){background:rgba(127,127,127,.08);color:inherit;border:1px solid var(--line)}.afq-app:not(.afq-own) .primary,.afq-app:not(.afq-own) dialog .primary{padding:4px 12px;font-weight:600}.afq-app:not(.afq-own) dialog select,.afq-app:not(.afq-own) dialog input[type=text]{padding:4px 8px}.afq-app:not(.afq-own) nav button{font-size:15px;min-height:0;padding:14px 0;border-radius:0}.afq-app:not(.afq-own) .profile-actions button{min-height:0;padding:6px;margin:0;box-sizing:border-box}.afq-app:not(.afq-own) .info-tip button{min-height:0;padding:0}.afq-app:not(.afq-own) .inspect,.afq-app:not(.afq-own) .column-filter{padding:2px 8px;min-height:26px;font-size:13px}.afq-app:not(.afq-own) #connectionHead button[data-sort]{padding:2px 8px;min-height:26px;font-size:13px}.afq-app:not(.afq-own){font-size:15px}.afq-app:not(.afq-own) h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.03em}.afq-app:not(.afq-own) .heading{margin:20px 0 16px}.afq-app:not(.afq-own) textarea{font:inherit;font-size:14px;background:rgba(127,127,127,.08);color:inherit;border:1px solid var(--line);border-radius:6px;padding:6px 8px}.afq-app:not(.afq-own) .metrics strong{font-size:24px}.afq-app:not(.afq-own) dialog fieldset label,.afq-app:not(.afq-own) .fit-flows label{margin:6px 0}.afq-app:not(.afq-own) dialog .primary{margin-top:0}.afq-app:not(.afq-own) dialog fieldset{border:1px solid var(--line);border-radius:8px;padding:6px 12px}.afq-app:not(.afq-own) dialog details+button{margin-top:10px}.afq-app:not(.afq-own) .policy-step{display:flex;align-items:baseline;gap:8px;margin:26px 0 4px;font-size:18px}.afq-app:not(.afq-own) .policy-step span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--mint);color:#fff;font-size:13px}.afq-app:not(.afq-own) .policy-step small{color:var(--muted);font-weight:400;font-size:14px}.afq-app:not(.afq-own) .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.afq-app:not(.afq-own) .group-status{width:100%;margin:0;font-size:14px;color:var(--muted)}.afq-app:not(.afq-own) .group-status.ok{color:var(--mint)}.afq-app:not(.afq-own) .group-status.warn{color:#d39a1a}.afq-app:not(.afq-own) #policies .group-flows{order:0}.afq-app:not(.afq-own) #policies [data-delete-group]{order:6}.afq-app:not(.afq-own) #policies .group-status{order:1}.afq-app:not(.afq-own) .auto-shape{display:block;margin:8px 0 2px}.afq-app:not(.afq-own) #policies{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}.afq-app:not(.afq-own) .group-row{display:grid;grid-template-columns:minmax(120px,1.4fr) 150px 130px minmax(110px,1fr) 90px 72px;gap:10px;align-items:center;padding:6px 14px;border-top:1px solid var(--line);font-size:14px}.afq-app:not(.afq-own) .group-row:first-child{border-top:0}.afq-app:not(.afq-own) .group-head{color:var(--muted);font-size:13px;padding:8px 14px}.afq-app:not(.afq-own) .group-name{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}.afq-app:not(.afq-own) .group-name .save-state{font-size:12px}.afq-app:not(.afq-own) .group-row .group-status,.afq-app:not(.afq-own) .group-row .group-flows{width:auto;flex-basis:auto;order:0;margin:0;font-size:14px}.afq-app:not(.afq-own) .group-cap{margin:0}.afq-app:not(.afq-own) .group-delete{display:grid;place-items:center;width:30px;height:30px;padding:5px;background:transparent}.afq-app:not(.afq-own) .group-delete svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}@media(max-width:760px){.afq-app:not(.afq-own) .group-row{grid-template-columns:1fr 1fr;}.afq-app:not(.afq-own) .group-head{display:none}}.afq-app:not(.afq-own) #wanEditor .sub-head{width:100%;margin:0;font-size:16px}.afq-app:not(.afq-own) .line-block{width:100%;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)}.afq-app:not(.afq-own) .line-block p{width:100%;margin:0}.afq-app:not(.afq-own) #policies .group-row>*{order:0}.afq-app:not(.afq-own) .group-row{grid-template-columns:minmax(120px,1.3fr) 150px 160px minmax(130px,1fr) 90px 40px}.afq-app:not(.afq-own) .group-row .group-status{white-space:nowrap}.afq-app:not(.afq-own) .tier-bar{position:relative}.afq-app:not(.afq-own) .tier-bar.priority-meter::after{content:"";position:absolute;left:clamp(0px,var(--tier-marker,75%),calc(100% - 2px));top:0;bottom:0;width:2px;background:#d39a1a}.afq-app:not(.afq-own) .tier-flag{font-size:13px}.afq-app:not(.afq-own) /* Save/Apply buttons look inactive until something changed. */
+button:disabled{opacity:.45;cursor:not-allowed;border-color:rgba(127,127,127,.4)}.afq-app:not(.afq-own) button.primary:disabled{background:rgba(127,127,127,.12);border-color:rgba(127,127,127,.4);color:var(--muted);opacity:1}.afq-app:not(.afq-own) button:disabled:hover{border-color:rgba(127,127,127,.4)}.afq-app:not(.afq-own) .tier-stats{font-size:12px;color:var(--muted);margin-top:2px}.afq-app:not(.afq-own) .tier-stats .tier-drops{color:#d39a1a;font-weight:500}.afq-app:not(.afq-own) .live-tag{color:var(--mint);font-weight:500}.afq-app:not(.afq-own) .line-use{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em .8em;font-variant-numeric:tabular-nums}.afq-app:not(.afq-own) .line-reading{white-space:nowrap}.afq-app:not(.afq-own) .line-reading .line-number,.afq-app:not(.afq-own) .line-reading .line-unit,.afq-app:not(.afq-own) .line-reading .line-percent{display:inline-block}.afq-app:not(.afq-own) .line-reading .line-number{width:5ch;text-align:right}.afq-app:not(.afq-own) .line-reading .line-unit{width:2.6em}.afq-app:not(.afq-own) .line-reading .line-percent{min-width:6ch}.afq-app:not(.afq-own) .tier-grid .line-use{grid-column:1/-1;margin:0;font-size:13px;color:var(--muted)}.afq-app:not(.afq-own) .off-reason{margin:6px 0;font-size:14px}.afq-app:not(.afq-own) .line-warn{margin:8px 0;color:#d39a1a;font-size:14px}.afq-app:not(.afq-own) .router-marking{margin-top:14px;padding-top:10px;border-top:1px solid rgba(127,127,127,.22)}.afq-app:not(.afq-own) .router-marking p{margin:6px 0}.afq-app:not(.afq-own) .router-marking table{font-size:13px;margin:6px 0}.afq-app:not(.afq-own) .router-marking td,.afq-app:not(.afq-own) .router-marking th{padding:2px 10px 2px 0;text-align:left}.afq-app:not(.afq-own) /* WAN shaping status (live from the router) */
+.shaping-banner{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-weight:600}.afq-app:not(.afq-own) .shaping-banner .shaping-dot{width:10px;height:10px;border-radius:50%;background:#8a9a95;flex:none}.afq-app:not(.afq-own) .shaping-banner.on{border-color:#2e9e5b;background:rgba(46,158,91,.14)}.afq-app:not(.afq-own) .shaping-banner.on .shaping-dot{background:#2e9e5b}.afq-app:not(.afq-own) .shaping-banner.hold{border-color:#d39a1a;background:rgba(211,154,26,.14)}.afq-app:not(.afq-own) .shaping-banner.hold .shaping-dot{background:#d39a1a}.afq-app:not(.afq-own) .shaping-banner.off .shaping-dot{background:#8a9a95}.afq-app:not(.afq-own) .demo[data-state=on]{border-color:#2e9e5b;color:#2e9e5b}.afq-app:not(.afq-own) .demo[data-state=hold]{border-color:#d39a1a;color:#d39a1a}.afq-app:not(.afq-own) .router-sync{margin:6px 0;font-weight:600}.afq-app:not(.afq-own) .router-sync[data-phase=done]{color:#2e9e5b}.afq-app:not(.afq-own) .router-sync[data-phase=error]{color:#d9534f}.afq-app:not(.afq-own) /* Compact table headers */
+#connectionHead th button[data-sort]{padding:2px 4px}.afq-app:not(.afq-own) #connectionHead .has-help{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}.afq-app:not(.afq-own) #connectionHead .column-filter{padding:2px 3px;margin-left:1px;min-width:0;line-height:1;opacity:.55;border:0;background:transparent}.afq-app:not(.afq-own) #connectionHead th:hover .column-filter,.afq-app:not(.afq-own) #connectionHead .column-filter:focus,.afq-app:not(.afq-own) #connectionHead .column-filter.active{opacity:1}.afq-app:not(.afq-own) #connectionHead .column-filter.active{color:var(--mint);position:relative}.afq-app:not(.afq-own) #connectionHead .column-filter.active::after{content:"";position:absolute;top:0;right:0;width:5px;height:5px;border-radius:50%;background:var(--mint)}.afq-app:not(.afq-own) .float-tooltip{z-index:10000}.afq-app:not(.afq-own) .metrics .shaping-state{display:flex;align-items:center;gap:8px}.afq-app:not(.afq-own) .shaping-state .shaping-dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#8a9a95;flex:none}.afq-app:not(.afq-own) .shaping-state.on{color:#2e9e5b}.afq-app:not(.afq-own) .shaping-state.on .shaping-dot{background:#2e9e5b;box-shadow:0 0 0 3px rgba(46,158,91,.2)}.afq-app:not(.afq-own) .shaping-state.hold{color:#d39a1a}.afq-app:not(.afq-own) .shaping-state.hold .shaping-dot{background:#d39a1a;box-shadow:0 0 0 3px rgba(211,154,26,.2)}.afq-app:not(.afq-own) .shaping-state .tip{font-size:12px;font-weight:400}.afq-app:not(.afq-own) .avg-size{white-space:nowrap;font-variant-numeric:tabular-nums}.afq-app:not(.afq-own) .history-filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 14px}.afq-app:not(.afq-own) .history-filters label{display:flex;flex-direction:column;gap:3px;margin:0}.afq-app:not(.afq-own) .history-filters .reset-filters{margin:0;align-self:flex-end}.afq-app:not(.afq-own) .label-tip{cursor:help;border-bottom:1px dotted currentColor;align-self:flex-start}.afq-app:not(.afq-own) select option{background:var(--afq-bg,#fff);color:inherit}.afq-app:not(.afq-own) #connectionHead th:last-child{position:sticky;right:0;z-index:2;cursor:default}.afq-app:not(.afq-own) .policy-step span{display:inline;width:auto;height:auto;border-radius:0;background:none;color:var(--mint);font-size:inherit;font-weight:600;font-variant-numeric:tabular-nums;opacity:.85}.afq-app:not(.afq-own) #wanEditor .router-marking{border-top:0;margin-top:6px;padding-top:4px}.afq-app:not(.afq-own) .rs-switches{display:flex;flex-wrap:wrap;gap:6px 22px}.afq-app:not(.afq-own) .float-tooltip{pointer-events:auto;user-select:text;cursor:auto}.afq-app:not(.afq-own) .float-tooltip .tip-link{color:var(--mint);text-decoration:underline;cursor:pointer}@keyframes goto-flash{0%,60%{box-shadow:0 0 0 3px var(--mint);background-color:rgba(46,158,91,.18)}100%{box-shadow:0 0 0 3px transparent;background-color:transparent}}.afq-app:not(.afq-own) .goto-flash{animation:goto-flash 2s ease-out;border-radius:6px}.afq-app:not(.afq-own) .router-follow{margin:4px 0 10px}.afq-app:not(.afq-own) .afq-mode-wrap{display:flex;align-items:center;gap:10px;margin-left:auto}.afq-app:not(.afq-own) .afq-mode-wrap small{color:var(--muted);font-size:13px}.afq-app:not(.afq-own) .afq-mode{display:inline-flex;border:1px solid rgba(127,127,127,.45);border-radius:8px;overflow:hidden}.afq-app:not(.afq-own) .afq-mode button{border:0;border-radius:0;margin:0;padding:6px 14px;min-height:0;background:transparent;color:inherit;font-size:14px;cursor:pointer}.afq-app:not(.afq-own) .afq-mode button+button{border-left:1px solid rgba(127,127,127,.45)}.afq-app:not(.afq-own) .afq-mode button[aria-checked=true]{color:#fff;font-weight:600}.afq-app:not(.afq-own) .afq-mode button[data-mode=active][aria-checked=true]{background:#2e9e5b}.afq-app:not(.afq-own) .afq-mode button[data-mode=monitor][aria-checked=true]{background:#7a8a4a}.afq-app:not(.afq-own) .afq-mode button[data-mode=off][aria-checked=true]{background:#5a6470}.afq-app:not(.afq-own) .afq-mode button:disabled{opacity:.6;cursor:wait}.afq-app:not(.afq-own) .afq-mode-note{margin:12px 0 0;padding:8px 12px;border:1px solid rgba(211,154,26,.55);border-radius:8px;background:rgba(211,154,26,.12)}.afq-app:not(.afq-own) nav .analyze-tab{align-self:center;margin-left:8px;padding:5px 12px;min-height:0;border-radius:6px;font-size:14px;font-weight:600;border-bottom:0}.afq-app:not(.afq-own) .afq-conflict{border-color:#d9534f;background:rgba(217,83,79,.14)}.afq-app:not(.afq-own) .afq-conflict .check-again{margin-left:4px;padding:2px 10px}.afq-app:not(.afq-own) .save-fade{opacity:0;transition:opacity .4s}.afq-app:not(.afq-own) .afq-mode-warn{color:#d39a1a;cursor:help;font-size:16px}.afq-app:not(.afq-own) .note-dismiss{margin-left:6px;padding:2px 10px;font-size:13px}.afq-app:not(.afq-own) nav button.analyze-tab{background:#2e9e5b;color:#fff;border:0;border-radius:6px;padding:6px 14px;margin-left:10px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.3)}.afq-app:not(.afq-own) nav button.analyze-tab:hover{background:#37b06a}.afq-app:not(.afq-own) #autoArticle .recog-head{margin:4px 0 6px;font-size:16px}.afq-app:not(.afq-own) #autoArticle .router-follow{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}.afq-app:not(.afq-own) #autoArticle .recog-head,.afq-app:not(.afq-own) #autoArticle .router-follow{width:100%;flex-basis:100%}.afq-app:not(.afq-own) .pill.not-applied{opacity:.75;border-style:dashed;font-style:italic}.afq-app:not(.afq-own) .muted{color:var(--muted)}.afq-app:not(.afq-own) .apply-toggle{display:inline-flex;align-items:center;gap:6px;margin:0 6px 0 0;font-size:13px;line-height:1;white-space:nowrap}.afq-app:not(.afq-own) .apply-toggle input{margin:0;vertical-align:middle;flex:none}.afq-app:not(.afq-own) .group-list{border-top:0;margin-top:0;padding-top:0}.afq-app:not(.afq-own) #wanEditor.qos-off>*:not(#lineSpeed):not(#routerShaping){display:none!important}.afq-app:not(.afq-own) .qos-off-note{margin:8px 0 0;color:var(--muted)}.afq-app:not(.afq-own) .applies-when-on{margin:0 0 10px;color:var(--muted);font-size:14px}.afq-app:not(.afq-own) #wanEditor.qos-peek>*:not(#lineSpeed):not(#routerShaping){opacity:.65}.afq-app:not(.afq-own) .qos-peek-note{margin:6px 0 0;font-style:italic}.afq-app:not(.afq-own) .shape-triggers{width:100%;margin:4px 0 8px;padding:8px 12px;border-left:2px solid var(--line)}.afq-app:not(.afq-own) .shape-triggers p{margin:4px 0}.afq-app:not(.afq-own) .shape-triggers label{display:inline-flex;gap:6px;align-items:center}.afq-app:not(.afq-own) #wanEditor #routerShaping{width:100%;flex-basis:100%}.afq-app:not(.afq-own) /* QoS settings */
+#turnOn #routerShaping>h3{display:none}.afq-app:not(.afq-own) #turnOn #routerShaping{margin:0;padding:0;border:0}.afq-app:not(.afq-own) #turnOn .rs-switches label{font-weight:600}.afq-app:not(.afq-own) .turn-on-auto{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.afq-app:not(.afq-own) .turn-on-auto>label{font-weight:600}.afq-app:not(.afq-own) .turn-on-note{margin:4px 0 6px;color:var(--muted)}.afq-app:not(.afq-own) #rules.qos-off .qos-dep>:not(#speedRef){opacity:.5}.afq-app:not(.afq-own) #rules.qos-peek .qos-dep{opacity:.65}.afq-app:not(.afq-own) .speed-ref{margin-top:0}.afq-app:not(.afq-own) .speed-ref .line-block{border:0;padding:0}.afq-app:not(.afq-own) .rate-advanced{margin-top:10px;width:100%}.afq-app:not(.afq-own) .when-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%}.afq-app:not(.afq-own) .afq-seg{display:inline-flex;border:1px solid rgba(127,127,127,.45);border-radius:8px;overflow:hidden}.afq-app:not(.afq-own) .afq-seg button{border:0;border-radius:0;margin:0;padding:7px 14px;background:transparent;color:inherit;cursor:pointer}.afq-app:not(.afq-own) .afq-seg button+button{border-left:1px solid rgba(127,127,127,.45)}.afq-app:not(.afq-own) .afq-seg button[aria-checked=true]{background:#2e9e5b;color:#fff;font-weight:600}.afq-app:not(.afq-own) .afq-seg button[data-when=mark][aria-checked=true]{background:#7a8a4a}.afq-app:not(.afq-own) #whenCard #holdLabel{margin-top:10px}.afq-app:not(.afq-own) .when-summary{width:100%;margin:10px 0 0;color:var(--muted)}.afq-app:not(.afq-own) .group-count{margin:6px 0;color:var(--muted);font-size:14px}.afq-app:not(.afq-own) .group-head .group-sort{border:0;background:none;padding:0;color:inherit;font-weight:600;cursor:pointer;min-height:0;text-align:left}.afq-app:not(.afq-own) .group-tools{margin:6px 0}.afq-app:not(.afq-own) .group-tools[hidden]{display:none!important}.afq-app:not(.afq-own) #turnOn .rs-switches{margin:0}.afq-app:not(.afq-own) #autoArticle.auto-off .advanced>:not(summary),.afq-app:not(.afq-own) #autoArticle.auto-off #thresholdValue{opacity:.5}.afq-app:not(.afq-own) .auto-shape-row{margin:4px 0 10px}.afq-app:not(.afq-own) #shapeWhen,.afq-app:not(.afq-own) .afq-app:not(.afq-own) [hidden]{display:none!important}.afq-app:not(.afq-own) #downLabel[hidden],.afq-app:not(.afq-own) #upLabel[hidden],.afq-app:not(.afq-own) #adaptiveSettings[hidden]{display:none!important}.afq-app:not(.afq-own) .wan-direction,.afq-app:not(.afq-own) .wan-options{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}.afq-app:not(.afq-own) .wan-direction input[type=number]{width:9em}.afq-app:not(.afq-own) #advancedWan{width:100%;border-top:1px solid var(--line);padding-top:10px}.afq-app:not(.afq-own) #advancedWan .sub-head{margin:12px 0 2px}.afq-app:not(.afq-own) #advancedWan .wan-options{margin:10px 0}.afq-app:not(.afq-own) #advancedWan input[type=number]{width:6em}.afq-app:not(.afq-own) #speedRef{width:100%;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}.afq-app:not(.afq-own) #wanEditor .rate-control{width:100%;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:8px}.afq-app:not(.afq-own) #wanEditor .rate-control #rateHelp{width:100%;margin:0}.afq-app:not(.afq-own) #turnOn .rs-switches{display:flex;gap:6px 26px;flex-wrap:wrap}.afq-app:not(.afq-own) #autoArticle.tag-off>label,.afq-app:not(.afq-own) #autoArticle.tag-off>p:not(.applies-when-on),.afq-app:not(.afq-own) #autoArticle.tag-off .advanced{opacity:.5}.afq-app:not(.afq-own) #rsEnabled{display:none!important}.afq-app:not(.afq-own) #turnOn{display:block!important}.afq-app:not(.afq-own) #turnOn>*{width:100%}.afq-app:not(.afq-own) #turnOn .rs-switches{flex-direction:column;align-items:flex-start;gap:8px}.afq-app:not(.afq-own) #turnOn .turn-on-auto{margin-top:14px}.afq-app:not(.afq-own) .when-summary{margin:10px 0 4px}.afq-app:not(.afq-own) #shapeTriggers .trigger-chip{display:inline-block;margin:2px 2px;padding:1px 9px;border:1px solid var(--line);border-radius:10px;background:rgba(127,127,127,.12);color:inherit;font:inherit;font-size:13px;text-decoration:none;cursor:pointer;min-height:0;line-height:1.6}.afq-app:not(.afq-own) #shapeTriggers .trigger-chip:hover{border-color:var(--mint);color:var(--mint);filter:none}.afq-app:not(.afq-own) #shapeTriggers .trigger-and{color:var(--muted);margin:0 2px}.afq-app:not(.afq-own) #shapeTriggers{font-size:inherit}.afq-app:not(.afq-own) #autoShapeStatus .status-jump{color:inherit;font:inherit;text-decoration:underline;text-underline-offset:2px}.afq-app:not(.afq-own) #advancedWan .wan-options{display:grid;grid-template-columns:repeat(2,max-content);gap:8px 28px;align-items:center;margin:8px 0}.afq-app:not(.afq-own) #advancedWan .wan-options label{display:grid;grid-template-columns:170px max-content max-content;align-items:center;gap:6px;margin:0}.afq-app:not(.afq-own) #advancedWan .wan-options input[type=number]{width:90px}.afq-app:not(.afq-own) #advancedWan .wan-options select{min-width:170px}.afq-app:not(.afq-own) .wan-direction{display:inline-grid;grid-template-columns:150px max-content;align-items:center;gap:6px;margin:4px 28px 4px 0}.afq-app:not(.afq-own) .wan-direction #downLabel,.afq-app:not(.afq-own) .wan-direction #upLabel{display:flex;align-items:center;gap:6px}.afq-app:not(.afq-own) #health .health-card{display:block;margin-bottom:14px}.afq-app:not(.afq-own) #health .health-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.afq-app:not(.afq-own) .health-cpu-head,.afq-app:not(.afq-own) .health-cpu-row{display:grid;grid-template-columns:60px 1fr 1fr;gap:12px;align-items:center;padding:3px 0}.afq-app:not(.afq-own) .health-cpu-head{color:var(--muted);font-size:13px}.afq-app:not(.afq-own) .health-bar{display:inline-block;vertical-align:middle;width:140px;height:8px;border-radius:4px;background:rgba(127,127,127,.25);overflow:hidden;margin-right:6px}.afq-app:not(.afq-own) .health-bar>span{display:block;height:100%;background:#2e9e5b}.afq-app:not(.afq-own) .health-bar.hot>span{background:#d9534f}.afq-app:not(.afq-own) .health-temps{list-style:none;margin:0;padding:0;columns:2}.afq-app:not(.afq-own) .health-temps li{display:flex;justify-content:space-between;gap:10px;padding:2px 0;break-inside:avoid}.afq-app:not(.afq-own) .health-temps li.hot b{color:#d9534f}.afq-app:not(.afq-own) .health-events{margin:8px 0 0;padding-left:18px}.afq-app:not(.afq-own) .health-events li.open b{color:#d39a1a}@media (max-width:900px){.afq-app:not(.afq-own) #health .health-row{grid-template-columns:1fr}.afq-app:not(.afq-own) .health-temps{columns:1}}.afq-app:not(.afq-own) .health-tag{display:inline-block;padding:0 7px;border-radius:9px;font-size:12px;background:rgba(127,127,127,.2);margin-right:4px}.afq-app:not(.afq-own) .health-tag.sustained{background:rgba(217,83,79,.2)}.afq-app:not(.afq-own) .health-ctx{margin:4px 0 8px 0;font-size:13px;color:var(--muted)}.afq-app:not(.afq-own) .health-events li{margin-bottom:6px}.afq-app:not(.afq-own) .health-advice{margin:3px 0 6px;padding:5px 9px;border-left:3px solid #d39a1a;background:rgba(211,154,26,.1);font-size:13px}.afq-app:not(.afq-own) .health-switch{margin:0 0 12px}.afq-app:not(.afq-own) .health-switch label{font-weight:600}.afq-app:not(.afq-own) #healthBody[hidden]{display:none!important}.afq-app:not(.afq-own) .health-switch{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}.afq-app:not(.afq-own) .health-every{display:inline-flex;align-items:center;gap:6px;font-weight:400}.afq-app:not(.afq-own) #healthBody[hidden]+*{}.afq-app:not(.afq-own) .tier-state{display:inline-block;margin-left:.5em;padding:2px 9px;border-radius:12px;background:#216b42;color:white;font-weight:600}.afq-app:not(.afq-own) .tier-state.idle{background:#e1f2e6;color:#245d39}.afq-app:not(.afq-own) .group-trigger-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}.afq-app:not(.afq-own) .group-head button.group-sort{box-shadow:none;border:0;background:transparent;padding:0}.afq-app:not(.afq-own) .group-sort:hover{text-decoration:underline}@media(min-width:761px){.afq-app:not(.afq-own) .group-row{grid-template-columns:minmax(95px,1.2fr) minmax(95px,1fr) minmax(85px,.8fr) minmax(90px,1fr) minmax(110px,1fr) 72px 72px}}.afq-app:not(.afq-own) .group-row .match-on{text-align:left;overflow-wrap:anywhere}.afq-app:not(.afq-own) #deviceMembers fieldset label,.afq-app:not(.afq-own) #matchChoices label{display:block;margin:5px 0}.afq-app:not(.afq-own) .connection-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.afq-app:not(.afq-own) .connections .sectionhead{flex-wrap:wrap}.afq-app:not(.afq-own) #expandConnections{font-size:13px;padding:4px 9px;white-space:nowrap}.afq-app:not(.afq-own) #connectionTable{table-layout:fixed;min-width:100%;font-variant-numeric:tabular-nums}.afq-app:not(.afq-own) #connectionTable th,.afq-app:not(.afq-own) #connectionTable td{padding-right:4px;overflow:hidden;text-overflow:ellipsis}.afq-app:not(.afq-own) #connectionTable .analyze-peer{display:inline-grid;place-items:center;vertical-align:middle;margin-left:4px;width:26px;height:25px;min-height:0;padding:0;border-radius:6px;background:#2e9e5b;color:#fff;font:bold 23px/1 monospace}.afq-app:not(.afq-own) .owner-warning{flex-basis:100%}.afq-app:not(.afq-own) .owner-line{margin:4px 2px 10px;color:var(--muted)}.afq-app:not(.afq-own) .owner-line[hidden],.afq-app:not(.afq-own) .owner-panel[hidden]{display:none}.afq-app:not(.afq-own) .owner-line .owner-btn{font-size:12px;padding:2px 10px;margin:0 2px;vertical-align:baseline}.afq-app:not(.afq-own) .owner-panel{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;padding:8px 10px;border:1px solid var(--line);border-radius:8px}.afq-app:not(.afq-own) .owner-panel progress{width:180px}.afq-app:not(.afq-own) #ownerListProgress{width:12em;max-width:100%;accent-color:var(--mint)}.afq-app:not(.afq-own) .flow-state{display:inline-flex;border:1px solid rgba(127,127,127,.45);border-radius:8px;overflow:hidden;margin-right:6px}.afq-app:not(.afq-own) .flow-state button{width:auto!important;height:30px!important;border:0;border-radius:0;margin:0;padding:0 10px!important;min-height:0;background:transparent;color:inherit;font-size:13px;white-space:nowrap;cursor:pointer;display:block!important}.afq-app:not(.afq-own) .flow-state button+button{border-left:1px solid rgba(127,127,127,.45)}.afq-app:not(.afq-own) .flow-state button[aria-checked=true]{color:#fff;font-weight:600}.afq-app:not(.afq-own) .flow-state button[data-flow-state=active][aria-checked=true]{background:#2e9e5b}.afq-app:not(.afq-own) .flow-state button[data-flow-state=detect][aria-checked=true]{background:#7a8a4a}.afq-app:not(.afq-own) .flow-state button[data-flow-state=paused][aria-checked=true]{background:#5a6470}.afq-app:not(.afq-own) .fit-bulk{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.afq-app:not(.afq-own) .afq-theme{display:flex;align-items:center;gap:6px;margin-left:auto;margin-right:14px}.afq-app:not(.afq-own) .afq-theme[hidden]{display:none}.afq-app:not(.afq-own) .afq-theme small{color:var(--muted);font-size:13px}.afq-app:not(.afq-own) .afq-seg-sm button{padding:3px 10px;font-size:13px}.afq-app:not(.afq-own) .afq-theme:not([hidden])+.afq-mode-wrap{margin-left:0}.afq-app:not(.afq-own) .tier-stats.idle{opacity:.6}.afq-app:not(.afq-own) .backup-actions{display:inline-flex;gap:6px;flex-shrink:0;white-space:nowrap;align-self:flex-start}.afq-app:not(.afq-own) .restore-mode{display:grid;gap:8px;margin:12px 0}.afq-app:not(.afq-own) .restore-mode label{display:block}.afq-app:not(.afq-own) .restore-mode small,.afq-app:not(.afq-own) #restoreSettings+small{display:block;color:var(--muted);margin-left:24px}.afq-app:not(.afq-own) .restore-list{max-height:220px;overflow:auto;margin:6px 0 10px}.afq-app:not(.afq-own) .tier-bar.share span{opacity:.7}.afq-app:not(.afq-own) .rate-choice{border:0;padding:0;margin:0 0 8px;display:grid;gap:6px}.afq-app:not(.afq-own) .rate-choice legend{padding:0;margin-bottom:4px;font-weight:600}.afq-app:not(.afq-own) .rate-option{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer}.afq-app:not(.afq-own) .rate-option:has(input:checked){border-color:var(--mint)}.afq-app:not(.afq-own) .rate-option input{margin-top:3px;flex:none}.afq-app:not(.afq-own) .rate-option small{display:block;color:var(--muted);margin-top:2px}.afq-app:not(.afq-own) .rate-badge{font-style:normal;font-size:12px;padding:1px 6px;border-radius:10px;border:1px solid var(--line);color:var(--muted);margin-left:4px}.afq-app:not(.afq-own) .rate-choice-note{color:var(--muted)}.afq-app:not(.afq-own) .tier-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:4px 12px}.afq-app:not(.afq-own) .tier-heading h2{margin:0;min-width:0}.afq-app:not(.afq-own) .tier-heading .tier-badge-slot{grid-column:2;grid-row:1;text-align:right;max-width:46vw}.afq-app:not(.afq-own) .tier-heading .tier-description{grid-column:1/-1;grid-row:2;text-align:left}.afq-app:not(.afq-own) .adv-caution{padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:8px 0 12px}.afq-app:not(.afq-own) .adv-caution small{color:var(--muted)}.afq-app:not(.afq-own) .tier-bar span{transition:width .6s ease}.afq-app:not(.afq-own) .join-list{margin:6px 0;padding-left:18px}.afq-app:not(.afq-own) .join-list code{font-size:12px}.afq-app:not(.afq-own) .join-option{margin:8px 0}.afq-app:not(.afq-own) .join-option .hint{margin:4px 0 0 22px}.afq-app:not(.afq-own) .join-snap{display:block;margin-top:2px;color:var(--muted)}.afq-app:not(.afq-own) /* Shaping engine: Hybrid lane sizes */
+.engine-choice .hybrid-lanes{margin:.4rem 0 .2rem 1.6rem;padding:.6rem .8rem;border-left:3px solid var(--mint);background:rgba(0,0,0,.02);border-radius:4px}.afq-app:not(.afq-own) .engine-choice .lanes-title{margin:0 0 .4rem;font-weight:600}.afq-app:not(.afq-own) .engine-choice .lane-grid{display:grid;grid-template-columns:max-content 7rem 7rem;gap:.35rem .8rem;align-items:center;margin-bottom:.4rem}.afq-app:not(.afq-own) .engine-choice .lane-grid input{width:100%}.afq-app:not(.afq-own) .engine-choice #laneHelp{display:block;max-width:46rem}.afq-app:not(.afq-own) /* Flow groups: queue picker with what it really does on the current engine */
+.group-row .queue-cell{display:flex;flex-direction:column;gap:2px;min-width:0}.afq-app:not(.afq-own) .group-row .queue-cell select{width:100%;min-width:0}.afq-app:not(.afq-own) .group-row .queue-hint{color:var(--muted);font-size:12px;line-height:1.3;width:max-content;max-width:100%}.afq-app:not(.afq-own) .queue-migration{margin:8px 14px;padding:8px 12px;border-left:3px solid var(--mint);background:rgba(127,127,127,.07);border-radius:4px;font-size:14px}.afq-app:not(.afq-own) .queue-migration button{margin-left:6px}.afq-app:not(.afq-own) .engine-choice .lane-groups{margin:.2rem 0 .5rem;font-size:13px;line-height:1.5}@media(min-width:761px){.afq-app:not(.afq-own) .group-row{grid-template-columns:minmax(90px,1fr) minmax(192px,1.1fr) minmax(80px,.7fr) minmax(90px,1fr) minmax(100px,1fr) 56px 72px}}.afq-app:not(.afq-own) /* "How it was found" chips (found-evidence.js) */
+.found-chip{display:inline-block;margin-left:6px;padding:0 7px;border:1px solid rgba(127,127,127,.55);border-radius:9px;font-size:.74rem;font-weight:500;line-height:1.5;vertical-align:1px;white-space:nowrap;color:var(--muted)}.afq-app:not(.afq-own) .found-chip.certain,.afq-app:not(.afq-own) .found-chip.strong{border-color:#2e9e5b;color:#2e9e5b}.afq-app:not(.afq-own) .found-chip.good{border-color:#3a7bd5;color:#3a7bd5}.afq-app:not(.afq-own) .found-chip.traffic{border-color:#c98d10;color:#c98d10}.afq-app:not(.afq-own) .found-chip.near{border-style:dashed}.afq-app:not(.afq-own) .found-chip.float-tip{cursor:help}.afq-app:not(.afq-own) .process-matches .found-chip{margin-left:4px}.afq-app:not(.afq-own) .found-parts{margin:6px 0 10px;padding-left:18px}.afq-app:not(.afq-own) .found-parts li{margin:2px 0}.afq-app:not(.afq-own) .found-points{display:inline-block;min-width:2.6em;font-variant-numeric:tabular-nums;color:#2e9e5b}.afq-app:not(.afq-own) .found-points.minus{color:#d9534f}.afq-app:not(.afq-own) .inspect-adds{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.afq-app:not(.afq-own) .join-strength{display:inline-block;padding:0 8px;border-radius:9px;font-size:12px;font-weight:600}.afq-app:not(.afq-own) .join-strength.strong{background:rgba(46,158,91,.25)}.afq-app:not(.afq-own) .join-strength.weak{background:rgba(211,154,26,.28)}.afq-app:not(.afq-own) .join-check p{margin:6px 0}.afq-app:not(.afq-own) .inspect-summary{margin:2px 0 4px;color:var(--muted)}.afq-app:not(.afq-own) .inspect-status{margin:0 0 10px}.afq-app:not(.afq-own) .inspect-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}.afq-app:not(.afq-own) .inspect-more{margin:8px 0;border-top:1px solid rgba(127,127,127,.35);padding-top:6px}.afq-app:not(.afq-own) .inspect-more>summary{cursor:pointer;font-weight:600;padding:4px 0}
+
+.afq-app:not(.afq-own){color:inherit;background:transparent;--panel:rgba(127,127,127,.07);--line:rgba(127,127,127,.35);--muted:rgba(127,127,127,1);--mint:#2e9e5b}
+.afq-app:not(.afq-own) header{background:transparent;border:0;padding:0 0 6px}.afq-app:not(.afq-own) main{padding:0;max-width:none}
+.afq-app:not(.afq-own) input,.afq-app:not(.afq-own) select,.afq-app:not(.afq-own) textarea,.afq-app:not(.afq-own) button{color:inherit;background-color:transparent}
+.afq-app:not(.afq-own) dialog{background:var(--afq-bg,#fff);color:inherit;margin:auto}
+.afq-app:not(.afq-own) .scroll table th:last-child,.afq-app:not(.afq-own) .scroll table td:last-child,.afq-app:not(.afq-own) .dialog-nav,.afq-app:not(.afq-own) #policyFeedback:not([hidden]){background:var(--afq-bg,#fff);box-shadow:-10px 0 10px -10px rgba(0,0,0,.25)}
+.afq-app:not(.afq-own) header{position:static;top:auto}
+.afq-app:not(.afq-own) select,.afq-app:not(.afq-own) input:not([type=checkbox]):not([type=radio]){width:auto;min-width:0;max-width:100%;display:inline-block}
+.afq-app:not(.afq-own) label{width:auto}
+/* Contrast: LuCI's own text colors (bright primary, readable secondary). Grey only for disabled controls. */
+.afq-app:not(.afq-own){color:var(--text-color-highest,inherit);--muted:var(--text-color-high,var(--muted-text,#888));--line:var(--border-color-medium,rgba(127,127,127,.35))}
+.afq-app:not(.afq-own) small,.afq-app:not(.afq-own) .option-note,.afq-app:not(.afq-own) p{color:inherit}.afq-app:not(.afq-own) small,.afq-app:not(.afq-own) .muted{color:var(--muted)}
+.afq-app:not(.afq-own) button:not(.primary):not(.profile-link):not(.column-filter):not([data-sort]):not([data-gsort]):not([data-view]):not([data-mode]):not([data-when]):not([data-flow-state]):not([data-theme]){border:1px solid var(--border-color-high,rgba(127,127,127,.6));background:var(--background-color-low,transparent);color:var(--text-color-highest,inherit);cursor:pointer}
+.afq-app:not(.afq-own) button:not(:disabled):hover{filter:brightness(1.12)}.afq-app:not(.afq-own) button:disabled,.afq-app:not(.afq-own) select:disabled,.afq-app:not(.afq-own) input:disabled{opacity:.45;cursor:not-allowed}
+.afq-app:not(.afq-own) select,.afq-app:not(.afq-own) input:not([type=checkbox]):not([type=radio]){border:1px solid var(--border-color-high,rgba(127,127,127,.6));color:var(--text-color-highest,inherit)}
+.afq-app:not(.afq-own) .profile-link{color:var(--primary-color-high,#2e9e5b)}.afq-app:not(.afq-own) th button[data-sort]{color:var(--text-color-highest,inherit);font-weight:600}
+.afq-app:not(.afq-own) nav[aria-label=Dashboard] button,.afq-app:not(.afq-own) th button[data-sort],.afq-app:not(.afq-own) th .column-filter{border:0;background:transparent;box-shadow:none;min-height:0}
+.afq-app:not(.afq-own) nav[aria-label=Dashboard] button{border-bottom:2px solid transparent;border-radius:0;padding:14px 0;color:var(--muted);font-weight:400}
+.afq-app:not(.afq-own) nav[aria-label=Dashboard] button[aria-current]{border-bottom-color:var(--mint);color:var(--mint);font-weight:600}
+.afq-app:not(.afq-own) nav[aria-label=Dashboard] button:hover{filter:none;color:var(--text-color-highest,inherit)}
+/* Tooltips and option lists need a solid theme background, never a see-through one. */
+.afq-app:not(.afq-own) .float-tooltip{background:var(--afq-solid,var(--afq-bg,#fff));color:var(--text-color-highest,inherit);border:1px solid var(--border-color-high,rgba(127,127,127,.6));box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.afq-app:not(.afq-own) select,.afq-app:not(.afq-own) select option,.afq-app:not(.afq-own) select optgroup{background-color:var(--afq-solid,var(--afq-bg,#fff));color:var(--text-color-highest,inherit)}
+.afq-app:not(.afq-own) select option:checked{background-color:var(--primary-color-high,#2e9e5b);color:#fff}
+/* Master switch: outlined segments; the selected one is filled (Active green, Monitor only olive, Off slate). */
+.afq-app:not(.afq-own) header .afq-mode{border:1px solid var(--border-color-high,rgba(127,127,127,.6))}
+.afq-app:not(.afq-own) header .afq-mode button[data-mode]{border:0;border-radius:0;margin:0;box-shadow:none;background:transparent;color:var(--text-color-highest,inherit);font-weight:400}
+.afq-app:not(.afq-own) header .afq-mode button[data-mode]+button[data-mode]{border-left:1px solid var(--border-color-high,rgba(127,127,127,.6))}
+.afq-app:not(.afq-own) header .afq-mode button[data-mode][aria-checked=true]{color:#fff;font-weight:600}
+.afq-app:not(.afq-own) header .afq-mode button[data-mode=active][aria-checked=true]{background:#2e9e5b}
+.afq-app:not(.afq-own) header .afq-mode button[data-mode=monitor][aria-checked=true]{background:#7a8a4a}
+.afq-app:not(.afq-own) header .afq-mode button[data-mode=off][aria-checked=true]{background:#5a6470}
+/* When to shape: same segmented look as the master switch (selected = filled). */
+.afq-app:not(.afq-own) .afq-seg{border:1px solid var(--border-color-high,rgba(127,127,127,.6))}
+.afq-app:not(.afq-own) .afq-seg button[data-when]{border:0;border-radius:0;margin:0;box-shadow:none;background:transparent;color:var(--text-color-highest,inherit);font-weight:400}
+.afq-app:not(.afq-own) .afq-seg button[data-when]+button[data-when]{border-left:1px solid var(--border-color-high,rgba(127,127,127,.6))}
+.afq-app:not(.afq-own) .afq-seg button[data-when][aria-checked=true]{background:#2e9e5b;color:#fff;font-weight:600}
+.afq-app:not(.afq-own) .afq-seg button[data-when=mark][aria-checked=true]{background:#7a8a4a}
+/* Analyze flow: a call-to-action button in the tab row, not a tab. */
+.afq-app:not(.afq-own) nav[aria-label=Dashboard] button.analyze-tab{background:#2e9e5b;color:#fff;border:0;border-radius:6px;padding:6px 14px;margin-left:10px;font-weight:600;align-self:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.afq-app:not(.afq-own) nav[aria-label=Dashboard] button.analyze-tab:hover{background:#37b06a;color:#fff;filter:none}
+
+.afq-app:not(.afq-own) .afq-seg-sm{border:1px solid var(--border-color-high,rgba(127,127,127,.6))}
+.afq-app:not(.afq-own) .afq-seg-sm button[data-theme]{border:0;border-radius:0;margin:0;box-shadow:none;background:transparent;color:var(--text-color-highest,inherit);font-weight:400}
+.afq-app:not(.afq-own) .afq-seg-sm button[data-theme]+button[data-theme]{border-left:1px solid var(--border-color-high,rgba(127,127,127,.6))}
+.afq-app:not(.afq-own) .afq-seg-sm button[data-theme][aria-checked=true]{background:#2e9e5b;color:#fff;font-weight:600}
+/* 0.9.64.74 LuCI look under themes other than Bootstrap: Argon forces 40px controls and removes the browser's dropdown
+   arrow (it draws its own as a background image, which our background color replaces). Keep our sizes and the arrow. */
+.afq-app:not(.afq-own) :where(button,select,input:not([type=checkbox]):not([type=radio]):not([type=range])){height:auto}
+.afq-app:not(.afq-own) select:not([multiple]){appearance:auto;-webkit-appearance:auto}
+/* Argon styles every <header> on the page as its own top bar (text color plus a 2rem colored strip drawn by ::after),
+   which covered our title and the Off / Monitor only / Active switch. Ours is a plain header. */
+.afq-app:not(.afq-own) header{color:inherit}
+.afq-app:not(.afq-own) header::before,.afq-app:not(.afq-own) header::after{content:none}
+
+/* Connections device picker in both page layouts. */
+.afq-app .device-filter{position:relative;display:inline-block;margin:0;vertical-align:middle}
+.afq-app .device-filter>summary{cursor:pointer;display:list-item;padding:4px 9px;border:1px solid var(--line,#888);border-radius:6px;font-weight:normal}
+.afq-app .device-panel{position:absolute;z-index:20;inset-inline-start:0;top:100%;min-width:13rem;max-width:min(22rem,85vw);padding:.6rem;border:1px solid var(--line,#888);border-radius:6px;background:Canvas;color:CanvasText;box-shadow:0 4px 12px #0003}
+.afq-app .device-actions{display:flex;gap:.5rem;margin-bottom:.4rem}
+.afq-app #deviceChoices{display:grid;gap:.15rem;max-height:15rem;overflow:auto}
+.afq-app #deviceChoices label{display:flex;flex-direction:row;align-items:center;gap:.5rem;padding:.2rem;cursor:pointer;overflow-wrap:anywhere}
+
+#policies .group-queue-options{display:flex;flex-wrap:wrap;align-items:start;gap:4px 8px}
+#policies .group-queue-options>label{display:grid;gap:3px;flex:1 1 12rem;min-width:0;margin:0;font-size:.8em;color:var(--muted)}
+@media(max-width:760px){
+  #policies .group-row .group-name,#policies .group-row .queue-cell{grid-column:1/-1}
+}
+.afq-app .afq-device-policy{display:grid;gap:4px;min-width:175px;cursor:default}
+.afq-app .afq-device-policy [hidden]{display:none!important}
+.afq-app .afq-device-policy select{width:100%;min-width:0;margin:0;font-size:13px}
+.afq-app .afq-device-policy small{font-size:12px;color:var(--muted)}
+.afq-app .afq-device-policy label{display:flex;align-items:center;gap:6px;margin:0;font-size:12px}
+.afq-app .afq-device-policy input[type=checkbox]{margin:0}
+.afq-app .afq-device-policy button{padding:4px 10px;font-size:12px}
+.afq-app.afq-console .afq-dcard .afq-dtable th:nth-child(1){width:18%}
+.afq-app.afq-console .afq-dcard .afq-dtable th:nth-child(2){width:23%}
+.afq-app.afq-console .afq-dcard .afq-dtable th:nth-child(3){width:25%}
+.afq-app.afq-console .afq-dcard .afq-dtable th:nth-child(4){width:auto}
+.afq-app.afq-console .afq-dcard{overflow-x:auto}
+#policies .group-queue-options>label[hidden]{display:none}
+.afq-app.afq-console .afq-gcard #policies .queue-cell .group-queue-options select,#policies .queue-cell .group-queue-options select{width:100%;min-width:0}
+@media(min-width:1200px){
+.afq-app.afq-console .afq-gcard #policies .group-row:has(.group-queue-options),.afq-app.afq-console .afq-gcard #policies .group-row.group-head{grid-template-columns:minmax(110px,1fr) minmax(280px,2fr) minmax(100px,.8fr) minmax(100px,.8fr) minmax(105px,.85fr) minmax(75px,.55fr) 70px}
+}
+
+/* Lane history uses the same controls in Classic and Console. */
+.afq-app #laneAdvisor{margin:12px 0;padding:12px 0;border-block:1px solid var(--line)}
+.afq-app #laneAdvisor[hidden]{display:none!important}
+.afq-app #laneAdvisor .advisor-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;padding:8px 0}
+.afq-app #laneAdvisor .advisor-row strong,.afq-app #laneAdvisor .advisor-row small{flex-basis:100%}
+.afq-app #laneAdvisor .advisor-row small{color:var(--muted)}
+.afq-app #laneAdvisor summary{cursor:pointer}
+
+/* Keep both recommendation actions on the input's row at every panel width. */
+.afq-app #hybridLanes.hybrid-lanes{container-type:inline-size}
+.afq-app #hybridLanes.hybrid-lanes > .lane-grid:has(.advisor-field){grid-template-columns:max-content;gap:.4rem;align-items:center;justify-content:start}
+.afq-app #hybridLanes.hybrid-lanes .advisor-field{display:flex;align-items:center;gap:4px;flex-wrap:nowrap}
+.afq-app #hybridLanes.hybrid-lanes .lane-grid .advisor-field input{box-sizing:border-box;width:5rem;min-width:0}
+.afq-app #hybridLanes.hybrid-lanes .advisor-field > span:not([hidden]){display:inline-flex;gap:3px}
+.afq-app #hybridLanes.hybrid-lanes .advisor-field button{margin:0;padding:3px 7px;white-space:nowrap}
+.afq-app #advisorDetails{margin:.25rem 0}
+/* Each direction stays with its input and both recommendation buttons. */
+.afq-app #hybridLanes.hybrid-lanes > .lane-grid:has(.advisor-field) > span:nth-child(-n+3){display:none}
+.afq-app #hybridLanes.hybrid-lanes > .lane-grid:has(.advisor-field) > span:nth-child(n+4){font-weight:600;margin-top:.6rem}
+.afq-app #hybridLanes.hybrid-lanes .advisor-field::before{content:attr(data-direction);width:4.6rem;font-size:.875rem}
+@container (max-width: 44rem){
+  .afq-app #hybridLanes.hybrid-lanes .lane-grid .advisor-field input{width:3.5rem}
+  .afq-app #hybridLanes.hybrid-lanes .advisor-field button{padding-inline:4px}
+}
+
+.afq-app details.detector-exclusion-picker > summary{display:list-item;list-style-position:inside;width:fit-content;max-width:100%;padding:4px 9px;border:1px solid var(--line,currentColor);border-radius:5px;cursor:pointer}
+.afq-app details.detector-exclusion-picker > fieldset{margin-top:6px}
+.afq-app.afq-console .afq-pickwrap > .afq-pop{max-height:min(65vh,32rem);overflow:auto}
+.afq-app.afq-console .afq-pop :is(#autoNeverFields,#bulkNeverFields,#bulkDevices){margin:0;padding:0;border:0}
+.afq-app.afq-console .afq-pop :is(#autoNeverFields,#bulkNeverFields,#bulkDevices) label{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13.5px}
+.afq-app .afq-pop .afq-exclude-manual{display:grid;gap:4px;margin-top:8px}
+.afq-app .afq-pop .afq-exclude-manual textarea{width:100%;box-sizing:border-box}
+
+/* Keep the monitor overview compact and give the connection columns extra room. */
+.afq-app #monitor > :is(.metrics, .tiers, .chart) {
+  box-sizing: border-box;
+  max-width: 1200px;
+}
+.afq-app #monitor > .connections {
+  box-sizing: border-box;
+  max-width: 1920px;
+}
+
+.afq-app #monitor .columns-disclosure { width: fit-content; cursor: pointer; }
+.afq-app #monitor .connection-device-field { display: inline-grid; gap: 3px; }
+.afq-app #devicePanel {
+  position: fixed; inset: auto; margin: 0; padding: 14px;
+  max-width: calc(100vw - 14px); max-height: calc(100vh - 14px); overflow: auto;
+  background: var(--afq-solid, var(--panel)); color: inherit;
+  border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 8px 30px #0006;
+}
+.afq-app #devicePanel strong { display: block; margin-bottom: 8px; }
+.afq-app #devicePanel #deviceChoices { margin: 10px 0; max-height: 35vh; overflow: auto; }
+.afq-app #monitor #devicePanel #deviceChoices label { display: block; padding: 3px; }
+
+.afq-app .manual-flow-fields { display: grid; gap: .8rem; min-width: 0; }
+.afq-app .manual-flow-fields > label:not(.manual-match) { display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; margin: 0; }
+.afq-app .manual-flow-fields > label > :is(input:not([type=checkbox]),select,textarea) { display: block; width: 100%; max-width: 100%; box-sizing: border-box; margin: 0; }
+.afq-app .manual-flow-fields textarea { resize: vertical; }
+.afq-app #manualEndpoints summary { cursor: pointer; }
+.afq-app #manualEndpoints[open] > .manual-flow-fields { margin-top: .75rem; }
+.afq-app .manual-flow-fields + #saveManual { margin-top: 1rem; }
+.afq-app #manualEndpoints:not([open]) > .manual-flow-fields { display: none; }
+
+#saveIndicator[hidden]{display:none}
+
+/* Flow Library · combined server list */
+#libraryRows .afqs { min-width:0; container-type:inline-size; overflow-wrap:anywhere }
+#libraryRows .afqs [hidden] { display:none!important }
+#libraryRows .afqs details.afqs-learned { margin:0 0 16px; padding:0 14px; border:1px solid var(--line); border-radius:8px; background:rgba(127,127,127,.04) }
+#libraryRows .afqs-learned>summary { cursor:pointer; padding:10px 0; font-weight:600; font-size:14px; color:inherit }
+#libraryRows .afqs-evidence dl { margin:0; display:grid; grid-template-columns:1.25fr 1.5fr 1fr; gap:10px; padding:6px 0 10px }
+#libraryRows .afqs-evidence dl+dl { border-top:1px solid var(--line); padding-top:10px }
+#libraryRows .afqs-evidence dt, #libraryRows .afqs-evidence dd { float:none; padding:0; text-align:left; margin:0; width:auto; color:inherit }
+#libraryRows .afqs-evidence dt, #libraryRows .afqs small { color:var(--muted); font-size:12.5px; font-weight:400 }
+#libraryRows .afqs-evidence dd { font-size:14px; margin-top:3px }
+#libraryRows .afqs-evidence textarea { width:100%; box-sizing:border-box }
+#libraryRows .afqs-foot, #libraryRows .afqs-bar, #libraryRows .afqs-filters, #libraryRows .afqs-actions,
+#libraryRows .afqs-extra form { display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px }
+#libraryRows .afqs-foot, #libraryRows .afqs-bar { justify-content:space-between; padding:0 0 10px }
+#libraryRows .afqs button { font-size:12.5px; white-space:normal; width:auto; padding:5px 10px!important; min-height:28px; margin:0 }
+#libraryRows .afqs-filters { gap:4px }
+#libraryRows .afqs-filters button { background:transparent!important; color:inherit; border-color:transparent!important }
+#libraryRows .afqs-filters button[aria-pressed=true] { background:rgba(94,210,162,.14)!important; border-color:rgba(94,210,162,.36)!important }
+#libraryRows .afqs-filters button:hover:not(:disabled) { text-decoration:underline }
+#libraryRows .afqs .afqs-help { margin:8px 0; display:block }
+#libraryRows .afqs .afqs-actions { margin:8px 0 12px; gap:6px }
+#libraryRows .afqs .afqs-actions .match-all { margin:0 auto 0 0; font-weight:400 }
+#libraryRows .afqs .afqs-actions button[data-apply-endpoints] { margin-top:0!important }
+#libraryRows .afqs .afqs-list { padding:0; list-style:none; margin:8px 0 }
+#libraryRows .afqs .afqs-list>li { margin:0; border-top:1px solid var(--line); padding:10px 0 }
+#libraryRows .afqs-line { display:grid; grid-template-columns:minmax(0,1fr) 6em 13em 5.5em; align-items:center; gap:6px 12px; font-size:13px }
+#libraryRows .afqs-line label { display:flex; align-items:center; gap:5px; margin:0; font-weight:400; font-size:13px }
+#libraryRows .afqs-line button { justify-self:end }
+#libraryRows .afqs-address code { color:inherit; font-size:13px; white-space:normal; overflow-wrap:anywhere; word-break:normal }
+#libraryRows .afqs-address small, #libraryRows .afqs-extra>small { display:block; margin:3px 0 }
+#libraryRows .afqs-source { color:var(--muted); font-size:12px }
+#libraryRows .afqs [data-server-source=manual] .afqs-source { font-weight:600 }
+#libraryRows .afqs-extra { padding-top:8px }
+#libraryRows .afqs-extra form { margin:6px 0 }
+#libraryRows .afqs-extra input[type=text] { min-width:0; max-width:100%; flex:1 1 13em }
+@container (max-width:600px) {
+  #libraryRows .afqs-evidence dl { grid-template-columns:minmax(0,1fr) }
+  #libraryRows .afqs-evidence dl>div { display:grid; grid-template-columns:2fr 3fr; gap:8px; align-items:baseline }
+  #libraryRows .afqs-evidence dd { margin-top:0 }
+  #libraryRows .afqs-line { grid-template-columns:minmax(0,1fr) auto }
+  #libraryRows .afqs-source { justify-self:end }
+  #libraryRows .afqs-line label { flex-wrap:wrap }
+  #libraryRows .afqs button { padding:5px 7px!important }
+}
+
+/* Group policy controls */
+#rules #policies { container:afq-flowlist / inline-size; min-width:0 }
+#rules #policies .group-row { grid-template-columns:minmax(0,1.15fr) minmax(245px,2.25fr) minmax(96px,.88fr) minmax(95px,1fr) minmax(104px,1.12fr) minmax(70px,.65fr) 70px }
+#rules #policies .group-head>span,#rules #policies .group-head button.group-sort {
+  min-width:0; white-space:normal; overflow-wrap:normal; line-height:1.35; text-align:left
+}
+#rules #policies .group-head .afq-gfi,#rules #policies .group-head .tip { flex:none }
+#rules #policies .group-row>* { min-width:0; box-sizing:border-box }
+#rules #policies .group-row .match-on { overflow-wrap:anywhere; white-space:normal }
+#rules #policies .group-flows { white-space:normal }
+@container afq-flowlist (max-width:875px) {
+  #rules #policies .group-row { grid-template-columns:minmax(0,1.1fr) minmax(215px,1.7fr) minmax(0,1fr) minmax(0,1fr); gap:8px }
+  #rules #policies .group-row:not(.group-head) .group-name { grid-column:1; grid-row:1 }
+  #rules #policies .group-row .queue-cell { grid-column:2; grid-row:1/3 }
+  #rules #policies .group-row .match-on { grid-column:1; grid-row:2 }
+  #rules #policies .group-row .group-status { white-space:normal }
+  #rules #policies .group-head:not(.afq-gout) { display:flex; flex-wrap:wrap; gap:6px 18px }
+  #rules #policies .group-head>span:nth-child(5),#rules #policies .group-head>span:empty { display:none }
+  #rules #policies .group-row .match-on::before { content:"Match saved flows on"; display:block; color:var(--muted); font-size:12px }
+  #rules #policies .group-row .group-flows::before { content:"Saved flows · "; font-size:12px }
+  #rules #policies .group-row .group-cap::before { content:"Turns shaping on"; font-size:12px; display:block }
+  #rules #policies .group-row .group-cap { display:flex; gap:4px; align-items:flex-start; flex-direction:column }
+}
+@container afq-flowlist (max-width:640px) {
+  #rules #policies .group-row { grid-template-columns:repeat(2,minmax(0,1fr)); padding:12px 0 }
+  #rules #policies .group-row:not(.group-head) .group-name { grid-column:1; grid-row:1 }
+  #rules #policies .group-row .group-actions { grid-column:2; grid-row:1 }
+  #rules #policies .group-row .queue-cell { grid-column:1/-1; grid-row:2 }
+  #rules #policies .group-row .match-on { grid-column:1; grid-row:4 }
+  #rules #policies .group-row .group-flows { grid-column:2; grid-row:4 }
+  #rules #policies .group-row .group-status { overflow-wrap:anywhere; font-size:12px }
+  #rules #policies .group-row .group-queue-options>label { flex-basis:220px }
+  #rules #policies .group-row .group-queue-options select { width:100%; min-width:0; box-sizing:border-box }
+  #rules #policies .group-row .afq-match-panel { padding:10px; overflow-wrap:anywhere }
+}
+#policies .group-name .afq-policy-link,#rules .afq-dtable .afq-ex-toggle {
+  display:block; text-align:left; white-space:normal; overflow-wrap:anywhere;
+  font-size:12px; line-height:1.35; min-height:0; padding:3px 0!important; margin:0;
+  color:var(--mint); background:none!important; border:0!important; box-shadow:none!important
+}
+#policies .afq-match-panel {
+  grid-column:1/-1; min-width:0; padding:10px 14px; display:grid; gap:7px;
+  background:rgba(90,170,126,.08); border-radius:8px
+}
+#policies .afq-match-panel fieldset { min-width:0; margin:0; padding:0; border:0; display:flex; flex-wrap:wrap; gap:4px 15px }
+#policies .afq-match-panel label { display:flex; align-items:center; gap:6px; margin:0; padding:4px 0; font-size:13px; overflow-wrap:anywhere }
+#policies .afq-match-panel legend { font-size:13px; font-weight:600; padding:0; margin:0; border:none }
+#policies .afq-match-panel #matchChoices { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)) }
+#policies .afq-match-panel #matchChoices:disabled { display:none }
+#policies .afq-match-panel input { flex:none; margin:0; width:auto }
+#policies .afq-match-panel button { width:auto; margin:0 }
+#policies .afq-match-panel small { font-size:12px; color:var(--muted) }
+#policies .match-on[aria-expanded=true] { text-decoration:underline; text-underline-offset:3px }
+#rules .afq-dcard { container-type:inline-size }
+#rules .afq-dcard .afq-dtable { width:100%; min-width:0; table-layout:fixed }
+#rules .afq-dcard .afq-dtable th:first-child { width:17% }
+#rules .afq-dcard .afq-dtable th:nth-child(2) { width:15% }
+#rules .afq-dcard .afq-dtable th:nth-child(3) { width:46% }
+#rules .afq-dcard .afq-dtable th:nth-child(4) { width:auto }
+#rules .afq-dcard .afq-dtable th:last-child { width:90px; text-align:right }
+#rules .afq-dtable td { overflow-wrap:anywhere }
+#rules .afq-drow .afq-device-policy,#rules .afq-dhead { display:grid; grid-template-columns:minmax(255px,1.35fr) minmax(0,1fr); align-items:center; gap:5px 10px }
+#rules .afq-drow .afq-device-policy label { font-size:0; line-height:0; display:block; min-width:0 }
+#rules .afq-drow .afq-device-policy select,#deviceMembers .afq-device-policy select {
+  max-width:100%; width:100%; box-sizing:border-box; font-size:13px; line-height:1.35;
+  min-width:0; padding:5px 6px; height:auto; min-height:32px
+}
+#rules .afq-drow .afq-device-policy small,#rules [data-policy-actions] { grid-column:1/-1; font-size:12px; white-space:normal }
+#rules .afq-drow [data-policy-normal] { color:var(--muted); font-size:12.5px; padding-left:6px }
+#rules .afq-drow [data-policy-actions] button { width:auto; padding:4px 11px!important; font-size:12.5px }
+#rules .afq-ex-row>td { padding:10px 14px; background:rgba(91,185,135,.07) }
+#rules .afq-examples>div { display:grid; grid-template-columns:1fr 1.2fr 1.1fr .7fr; gap:4px 12px; padding:6px 0; font-size:13px; border-top:1px solid var(--line) }
+#rules .afq-examples>div:first-of-type { border:0; font-weight:600; font-size:12px; margin-top:4px }
+#rules .afq-examples>div>span:last-child { text-align:right }
+#rules .afq-examples small { font-size:12px; color:var(--muted) }
+#deviceMembers .afq-device-policy label { display:grid; gap:3px }
+#deviceMembers .afq-device-policy [data-policy-normal] { display:none }
+@container (max-width:935px) {
+  #rules .afq-dcard .afq-dtable th:nth-child(3) { width:274px }
+  #rules .afq-drow .afq-device-policy,#rules .afq-dhead { grid-template-columns:minmax(0,1fr) }
+  #rules .afq-dhead span:nth-child(2),#rules .afq-drow [data-policy-normal] { display:none }
+  #rules .afq-drow .afq-device-policy [data-policy-destination] { font-size:12px; color:var(--muted); line-height:1.6 }
+}
+@container (max-width:746px) {
+  #rules .afq-dcard .afq-dtable:not([hidden]),#rules .afq-dtable tbody { display:block }
+  #rules .afq-dcard .afq-dtable thead,#rules .afq-dcard .afq-dtable tr { display:block }
+  #rules .afq-dcard .afq-dtable th:not(:first-child) { display:none }
+  #rules .afq-dcard .afq-dtable th:first-child { display:block; width:100% }
+  #rules .afq-dcard .afq-dtable td { display:block; padding:4px 0; border:0; width:auto }
+  #rules .afq-dcard .afq-dtable tr:not(.group-head) { padding:8px; border-bottom:1px solid var(--line) }
+  #rules .afq-dcard .afq-dtable tr:is(.afq-drow,.afq-dkid) { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center }
+  #rules .afq-dcard .afq-dtable tr td:not(.afq-dact):not(:first-child) { grid-column:1/-1 }
+  #rules .afq-dcard .afq-dtable tr td.afq-dact { grid-column:2; grid-row:1 }
+  #rules .afq-dcard .afq-dtable tr.afq-dfoot td { grid-column:1/-1 }
+  #rules .afq-drow .afq-device-policy { min-width:0; grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr)) }
+  #rules .afq-drow .afq-device-policy label { font-size:12px; color:var(--muted); line-height:1.6 }
+  #rules .afq-examples>div { grid-template-columns:minmax(0,1fr) minmax(0,1fr) }
+  #rules .afq-examples>div:first-of-type { display:none }
+  #rules .afq-examples>div>span:nth-child(2) { grid-column:1; grid-row:2; font-size:12px; color:var(--muted) }
+  #rules .afq-examples>div>span:nth-child(3) { grid-column:2; grid-row:1; text-align:right }
+  #rules .afq-examples>div>span:last-child { font-size:12px }
+  #rules .afq-examples>div>span:last-child::before { content:"Shaping · " }
+}
+@media(max-width:480px){
+  #rules .afq-dcard,#rules .afq-gcard { margin-inline:-12px; padding:12px 8px; min-width:0 }
+  #rules .afq-dcard .afq-dtable tr:not(.group-head) { padding:8px 3px }
+  #rules .afq-ghd input[type=search] { max-width:100%; min-width:0 }
+}
+@media(max-width:350px){
+  #rules .afq-drow .afq-device-policy select { font-size:12px; padding-inline:3px }
+}
+
+
+/* Starter device examples */
+/* Blink retains a print media query whenever a hidden table header returns
+   to screen layout with its default break avoidance. Keep print rules intact. */
+@media screen { .afq-app thead { break-inside:auto } }
+#rules .afq-dtable .afq-drow td:first-child b,#rules .afq-examples>div>span { overflow-wrap:anywhere; min-width:0 }
+#rules .afq-examples small { display:block; line-height:1.45; margin-bottom:4px }
+#rules .afq-examples>div>span:first-child { font-weight:600 }
+
+/* Port restrictions editor */
+#dialog:has(#portRows){width:min(740px,94vw);box-sizing:border-box}
+#dialog #portRanges{table-layout:fixed;color:inherit;width:100%;margin:12px 0 4px;border:0;border-collapse:collapse;white-space:normal;--port-gap:10px}
+#dialog #portRanges :is(th,td){box-sizing:border-box;text-align:left;vertical-align:bottom;border:0;padding:0 var(--port-gap) 8px 0;white-space:normal}
+#dialog #portRanges th{color:var(--muted);font-size:14px;line-height:1.3;padding-bottom:6px}
+#dialog #portProtocol{width:calc(6.25rem + var(--port-gap))}
+#dialog #portLabel{width:33%}
+#dialog #portRanges :is(th,td):last-child{width:36px;padding-right:0}
+#dialog #portRows :is(input,select,button){box-sizing:border-box;display:block;width:100%;min-width:0;height:36px;margin:0}
+#dialog #portRows button.group-delete{display:grid;place-items:center;padding:0}
+#dialog #portRows button.group-delete:hover{border-color:#d9534f;color:#d9534f}
+@media(max-width:40rem){
+  #dialog:has(#portRows){padding:16px}
+  #dialog #portRanges{--port-gap:6px}
+  #dialog #portProtocol{width:76px}
+  #dialog #portRanges th{font-size:13px}
+  #dialog #portRows :is(input,select){padding-inline:5px}
+}
+@media(max-width:25rem){
+  #dialog:has(#portRows){padding-inline:12px}
+  #dialog #portRanges{--port-gap:4px}
+  #dialog #portProtocol{width:64px}
+  #dialog #portRanges th{font-size:12px}
+  #dialog #portRows :is(input,select){font-size:13px;padding-inline:3px}
+}
+
+/* Flow Library · aligned evidence actions */
+#libraryRows .library-joins, #libraryRows .library-potential,
+#libraryRows [data-afq-chap="rec"] { min-width:0; container-type:inline-size }
+#libraryRows .library-stamp { white-space:nowrap; font-variant-numeric:tabular-nums; font-size:12.5px }
+#libraryRows .library-actions, #libraryRows .library-recording {
+  display:flex; align-items:center; justify-content:flex-end; gap:10px
+}
+#libraryRows .library-recording { justify-content:space-between; overflow-wrap:anywhere }
+#libraryRows button.library-trash, #dialog button.library-trash {
+  display:inline-grid; place-items:center; padding:0!important; width:32px; min-width:32px;
+  height:32px; margin:0; color:inherit; background:transparent; border:1px solid var(--line); border-radius:7px
+}
+#libraryRows button.library-trash:is(:hover,:focus-visible), #dialog button.library-trash:is(:hover,:focus-visible) {
+  color:#d9534f; border-color:currentColor
+}
+#dialog .library-target code, #libraryRows .library-join code, #libraryRows .library-candidate code {
+  overflow-wrap:anywhere; white-space:normal; word-break:normal; color:inherit; font-size:12px
+}
+#libraryRows .library-join, #libraryRows .library-candidate {
+  display:grid; gap:6px 12px; align-items:center; font-size:13px; overflow-wrap:anywhere
+}
+#libraryRows .library-join { grid-template-columns:minmax(0,1fr) minmax(85px,14%) minmax(100px,16%) 130px 116px }
+#libraryRows .library-origin { display:contents }
+#libraryRows .join-list { list-style:none; margin:0; padding:0 }
+#libraryRows .library-origin small, #libraryRows .library-candidate small { display:block; color:var(--muted); font-size:12px }
+#libraryRows .library-candidate { grid-template-columns:minmax(0,1fr) 58px 68px 152px 146px }
+#libraryRows .library-candidate>:nth-child(2), #libraryRows .library-candidate>:nth-child(3) { text-align:right; font-variant-numeric:tabular-nums }
+#libraryRows .library-candidate>:nth-child(4) { text-align:center }
+#libraryRows .library-candidate .library-actions button { font-size:12.5px; padding:5px 10px!important }
+#libraryRows .library-candidate [data-add-potential] { background:var(--mint); color:#163222 }
+#libraryRows .library-narrow, #libraryRows .afqs-local { display:none }
+#libraryRows .library-columns { padding:7px 0; font-size:12px; color:var(--muted) }
+#libraryRows .library-potential ul { list-style:none; margin:0; padding:0 }
+#libraryRows .library-potential .potential-head { display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end }
+#libraryRows .library-potential .potential-head button { width:auto }
+.afq-app.afq-console #libraryRows .afq-bchap ul.potential-servers>li.library-candidate,
+.afq-app.afq-console #libraryRows .afq-bchap ul.join-list>li.library-join,
+#libraryRows .library-potential ul>li.library-candidate, #libraryRows .library-joins .join-list li.library-join {
+  display:grid; gap:6px 12px; padding:8px 0; border:0; border-top:1px solid var(--line); font-size:13px
+}
+#libraryRows .afqs .afqs-line { grid-template-columns:minmax(0,1fr) 70px 130px 116px }
+#libraryRows .afqs-line label { min-height:32px; justify-content:center; cursor:pointer }
+#libraryRows .afqs-line label input { margin:0 }
+#libraryRows .afqs-line.library-columns span:last-child { text-align:center }
+#libraryRows .afqs .afqs-list { margin-top:0 }
+#libraryRows .afqs .library-actions { justify-self:end }
+#libraryRows .afqs .afqs-help { margin:6px 0 }
+#libraryRows .afqs .afqs-actions { margin:6px 0 }
+/* Keep table actions inside the chapter even when the left navigation is visible. */
+#libraryRows .afq-bchaps, #libraryRows .afq-btoc { min-width:0 }
+.afq-app.afq-console #libraryRows .afq-bchap .afq-btable { display:table; table-layout:auto; width:100% }
+.afq-app.afq-console #libraryRows .afq-bchap .afq-btable :is(td,th) { padding:8px 5px; font-size:13px }
+.afq-app.afq-console #libraryRows .afq-bchap .afq-btable :is(td,th):first-child { padding-left:0 }
+.afq-app.afq-console #libraryRows .afq-bchap .afq-btable :is(td,th):last-child { padding-right:0 }
+.afq-app.afq-console #libraryRows .afq-bchap .afq-btable td:nth-child(2) { white-space:normal; overflow-wrap:anywhere }
+.afq-app.afq-console #libraryRows .afq-bchap .afq-btable td:first-child { white-space:normal }
+#libraryRows .afq-brec small { white-space:nowrap; padding-left:5px }
+@container (max-width:680px) {
+  .afq-app.afq-console #libraryRows .afq-bchap .afq-btable,
+  .afq-app.afq-console #libraryRows .afq-bchap .afq-btable tbody { display:block; overflow:visible }
+  #libraryRows .afq-btable thead { display:none }
+  #libraryRows .afq-btable .afq-brec { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px; align-items:center; padding:9px 0; border-top:1px solid var(--line) }
+  .afq-app.afq-console #libraryRows .afq-bchap .afq-btable tr.afq-brec td { padding:0; border:none; white-space:normal; overflow-wrap:anywhere }
+  #libraryRows .afq-brec td:first-child, #libraryRows .afq-brec td:nth-child(2), #libraryRows .afq-brec td.afq-bact { grid-column:1/-1 }
+  #libraryRows .afq-brec .library-narrow { display:inline; color:var(--muted) }
+  #libraryRows .afq-brec small { display:inline; padding-left:6px }
+  #libraryRows .library-potential .library-columns { display:none }
+  #libraryRows .library-potential ul>li.library-candidate { grid-template-columns:minmax(0,1fr) auto; gap:5px 10px }
+  #libraryRows .library-candidate>:first-child, #libraryRows .library-candidate>:nth-child(4), #libraryRows .library-candidate .library-actions { grid-column:1/-1; text-align:left }
+  #libraryRows .library-candidate>:nth-child(2) { text-align:left }
+  #libraryRows .library-candidate .library-narrow { display:inline; color:var(--muted) }
+}
+@container (min-width:430px) and (max-width:680px) {
+  #libraryRows .afq-btable .afq-brec { grid-template-columns:minmax(0,1fr) auto auto }
+  #libraryRows .afq-brec td:first-child, #libraryRows .afq-brec td:nth-child(2) { grid-column:1/3 }
+  #libraryRows .afq-brec td:nth-child(3) { grid-column:1 }
+  #libraryRows .afq-brec td.afq-bact { grid-column:3; grid-row:1/4 }
+  #libraryRows .library-potential ul>li.library-candidate { grid-template-columns:minmax(0,1fr) auto auto }
+  #libraryRows .library-candidate>:first-child, #libraryRows .library-candidate>:nth-child(4) { grid-column:1/3 }
+  #libraryRows .library-candidate .library-actions { grid-column:3; grid-row:1/4 }
+}
+@container (max-width:580px) {
+  #libraryRows .library-joins .library-columns, #libraryRows .afqs .library-columns { display:none }
+  #libraryRows .library-joins .library-join { grid-template-columns:minmax(0,1fr) auto }
+  #libraryRows .library-join .library-origin { grid-column:1; display:flex; align-items:center; flex-wrap:wrap; gap:2px 10px; color:var(--muted); font-size:12px }
+  #libraryRows .library-join .library-trash { grid-column:2; grid-row:1/3 }
+  #libraryRows .afqs .afqs-line { grid-template-columns:minmax(0,1fr) auto }
+  #libraryRows .afqs .afqs-line label { justify-content:flex-start; flex-wrap:nowrap }
+  #libraryRows .afqs-source { justify-self:end }
+  #libraryRows .afqs .afqs-local { display:inline }
+}
+@container (max-width:270px) {
+  #libraryRows .afqs .afqs-line label, #libraryRows .afqs .library-actions { grid-column:1/-1 }
+}
+@media (max-width:900px) {
+  .afq-app.afq-console #libraryRows .afq-bbody { grid-template-columns:minmax(0,1fr) }
+}
+@media (max-width:580px) {
+  #library .heading>div, #library .heading .backup-actions { min-width:0; flex-wrap:wrap; max-width:100% }
+  #libraryRows .profile-row .profile-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; height:auto; gap:6px }
+  #libraryRows .profile-row .profile-actions .flow-state { margin:0 auto 0 0; flex-shrink:0 }
+  .afq-app.afq-console #libraryRows>article.afq-book>.profile-actions { padding-top:5px }
+  .afq-app.afq-console #libraryRows .afq-book .afq-bbody { padding:12px; gap:10px }
+  .afq-app.afq-console #libraryRows .afq-btoc { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px }
+  .afq-app.afq-console #libraryRows .afq-btoc .afq-btoc-h { display:none }
+  .afq-app.afq-console #libraryRows .afq-btoc button { white-space:normal; overflow-wrap:anywhere; padding:5px!important; gap:4px }
+  #dialog:has(#ruleNets,#potentialMatch,#inspectFlow,.afq-recdlg,.library-target) { width:94vw; box-sizing:border-box; padding:12px }
+  #dialog:has(#ruleNets,#potentialMatch,#inspectFlow,.afq-recdlg,.library-target) #content { min-width:0; overflow-wrap:anywhere }
+  #dialog:has(#ruleNets,#potentialMatch,#inspectFlow) label:has(.tip) { position:relative }
+  #dialog:has(#ruleNets,#potentialMatch,#inspectFlow) label .tip { position:static }
+  #dialog:has(#ruleNets,#potentialMatch,#inspectFlow) label .tip::after { box-sizing:border-box; width:100%; max-width:100% }
+  #dialog:has(#ruleNets,#potentialMatch,#inspectFlow) :is(input,textarea,select) { min-width:0; max-width:100%; box-sizing:border-box }
+  .afq-app.afq-console #dialog .afq-recdlg dl { grid-template-columns:minmax(0,1fr) }
+}
+@media (max-width:450px) {
+  #libraryRows .profile-row .profile-actions .flow-state { flex-basis:100%; width:100% }
+  #libraryRows .profile-row .profile-actions .flow-state button { flex:1 1 auto; white-space:nowrap; padding-inline:4px!important }
+}
+
+/* Center each page inside main, leaving room for the Console sidebar.
+   Keep the wider Connections table and Classic's manual Widen table control. */
+.afq-app main > :is(#rules, #library, #health),
+.afq-app #monitor > :is(.heading, .game-sim, .metrics, .tiers, .chart, .connections) {
+  margin-inline: auto;
+}
+.afq-app #monitor > :is(.heading, .game-sim) {
+  max-width: 1200px;
+}
+/* Console resets the inline margin from Classic's widened table with !important. */
+.afq-app.afq-console #monitor > article.connections {
+  margin-inline: auto !important;
+}
+.afq-app:not(.afq-console) main > :is(#rules, #library, #health, #monitor, nav[aria-label=Dashboard], #afqModeNote) {
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+/* Entry choices sit above the existing evidence chapters. */
+.afq-app #libraryRows .afq-entries{padding:12px 16px;border-top:1px solid var(--line);min-width:0}
+.afq-app #libraryRows .afq-entry-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.afq-app #libraryRows .afq-entry-row strong{margin-right:6px}
+.afq-app #libraryRows .afq-entry-row button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.afq-app #libraryRows .afq-entry-row button[aria-pressed=true]{border-color:var(--mint);box-shadow:inset 0 -2px var(--mint);font-weight:700}
+.afq-app #libraryRows .afq-entry-row [data-entry-action=remove]{margin-left:auto}
+.afq-app #libraryRows .afq-entries small{display:block;margin-top:6px;opacity:.82;line-height:1.4}
+.afq-app .afq-entry-label{display:block;overflow-wrap:anywhere;font-weight:600}
+.afq-app #entryForm label{display:grid;gap:5px;margin-block:12px}
+.afq-app #entryForm input{width:100%;box-sizing:border-box}
+@media(max-width:600px){
+ .afq-app #libraryRows .afq-entries{padding:10px}
+ .afq-app #libraryRows .afq-entry-row strong{flex-basis:100%}
+}
+
+.afq-app #dpReview .dp-review-head{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;justify-content:space-between}
+.afq-app #dpReview .dp-review-head label{margin:0;font-weight:600}
+.afq-app #dpReview .dp-results-wrap{max-height:28rem;overflow:auto;margin-block:12px;border-block:1px solid var(--line)}
+.afq-app #dpReview .dp-results{border-collapse:collapse;width:100%;font-size:inherit;table-layout:fixed}
+.afq-app #dpReview .dp-results :is(td,th){text-align:left;padding:9px 8px;vertical-align:middle;white-space:normal;overflow-wrap:anywhere}
+.afq-app #dpReview .dp-results :is(td,th):nth-child(3){width:28%}
+.afq-app #dpReview .dp-results :is(td,th):nth-child(4){width:15%}
+.afq-app #dpReview .dp-results :is(td,th):last-child{width:6rem;text-align:right}
+.afq-app #dpReview .dp-results th{position:sticky;top:0;background:var(--panel,#192526);z-index:1}
+.afq-app #dpReview .dp-results td{border-top:1px solid var(--line)}
+.afq-app #dpReview .dp-results small{display:block;opacity:.8;font-size:.9em;line-height:1.4}
+.afq-app #dpReview .dp-results tr[aria-selected="true"]{background:color-mix(in srgb,var(--mint) 11%,transparent);box-shadow:inset 3px 0 var(--mint)}
+.afq-app #dpReview .dp-results [data-kind="known"] strong::before{content:"✓ ";color:var(--mint)}
+.afq-app #dpReview .dp-results [data-kind="star"] strong::before{content:"★ ";color:#d6a33d}
+.afq-app #dpReview #dpEditor{scroll-margin-top:2rem}
+@media(max-width:950px){
+.afq-app #dpReview .dp-results thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.afq-app #dpReview .dp-results :is(table,tbody),.afq-app #dpReview .dp-results{display:block;width:100%}
+.afq-app #dpReview .dp-results tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:10px 9px;border-top:1px solid var(--line)}
+.afq-app #dpReview .dp-results tr td:nth-child(n){display:block;grid-column:1;width:auto;padding:0;border:0}
+.afq-app #dpReview .dp-results tr td:last-child{grid-column:2;grid-row:1 / span 2}
+.afq-app #dpReview .dp-results tr td:nth-child(4)::before{content:"Packets ↑ / ↓   "}
+}
+#dialog:has(#inspectFlow) label > :is(input[type=text],select) {
+  display:block; width:100%; min-width:0; box-sizing:border-box; margin:5px 0 0;
+}
+
+#libraryRows .library-joins .afqs-actions { margin:6px 0; gap:6px }
+#libraryRows .library-joins .match-all { margin:0 auto 0 0; font-weight:400 }
+#libraryRows .library-joins .afqs-actions button { margin:0!important; min-height:28px; font-size:12.5px; padding:5px 10px!important; width:auto }
+#libraryRows .library-join .join-match { display:flex; align-items:center; justify-content:center; gap:5px; min-height:32px; margin:0; font-size:13px; font-weight:400; cursor:pointer }
+#libraryRows .join-match input { margin:0 }
+#libraryRows .library-join .library-trash { justify-self:end }
+#libraryRows .library-join .join-heading { text-align:center }
+#libraryRows .library-join code { min-width:0; overflow-wrap:anywhere }
+@container (max-width:580px) {
+  #libraryRows .library-join .join-match { grid-column:1; grid-row:3; justify-content:flex-start }
+  #libraryRows .library-join .join-match .afqs-local { display:inline }
+  #libraryRows .library-joins .match-all { flex-basis:100% }
+  #libraryRows .library-joins .library-join .library-trash { grid-row:3 }
+  #libraryRows .library-join code, #libraryRows .library-join .library-origin { grid-column:1/-1 }
+}
+#libraryRows .library-joins .afqs-help { margin:6px 0; display:block }
+
+/* Only present when a saved opening can match two eligible profiles. */
+#library .afq-overlap[hidden]{display:none!important}
+#library .afq-overlap{margin:12px 0;padding:10px 14px;border:1px solid var(--line);border-inline-start:3px solid #cf9e49;border-radius:7px;overflow-wrap:anywhere}
+#library .afq-overlap>summary{font-weight:600;cursor:pointer}
+#library .afq-overlap>p{margin:8px 0;font-size:.92em}
+#library .afq-overlap>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:.9em}
+#library .afq-overlap>div>button{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+#libraryRows .afq-overlap-tag{display:inline-block;margin-inline-start:8px;padding:2px 6px;background:#cf9e4925;color:inherit;font-size:12px;font-weight:500;line-height:1.4;border:1px solid #cf9e4980;border-radius:5px;vertical-align:middle;white-space:nowrap}
+#libraryRows .library-join:focus{outline:2px solid #cf9e49;outline-offset:-2px;border-radius:5px}
+#libraryRows .library-origin>.afq-shared-with{display:block;overflow-wrap:anywhere;color:inherit;font-size:.86em;font-weight:600}
+
+/* Dashboard consistency */
+:where(.afq-app,body) {
+  --afq-field: 34px;
+  --afq-gap: 12px;
+  --afq-label: 5px;
+}
+:is(#monitor,#library,#dpi,#rules,#health) .heading {
+  gap:var(--afq-gap); flex-wrap:wrap; align-items:center;
+}
+:is(#monitor,#library,#dpi,#rules,#health) .heading > div:first-child {min-width:0}
+:is(#monitor,#library,#dpi,#rules,#health) .heading h1 {
+  font-size:clamp(26px,2.4vw,34px); line-height:1.2; letter-spacing:-.035em;
+}
+:is(#monitor,#library,#dpi,#rules,#health) .heading p {line-height:1.5; margin-top:5px}
+:is(#monitor,#library,#dpi,#rules,#health) .heading button,
+:is(#monitor,#library,#dpi,#rules,#health) .connection-filters:not(#sessions) :is(select,input:not([type=checkbox],[type=radio]),button:not(.tip)),
+#monitor .sectionhead button,#monitor #afqLiveView,#rules .afq-row select,
+#dpi .dp-fields :is(select,input:not([type=checkbox],[type=radio],[type=range])) {
+  box-sizing:border-box; min-height:var(--afq-field); margin-block:0; border-radius:6px;
+  font-size:14px; line-height:20px; max-width:100%;
+}
+:is(#monitor,#library,#dpi,#rules,#health) :is(button,summary,select,input,a):focus-visible {
+  outline:2px solid var(--mint,currentColor);outline-offset:2px;
+}
+#monitor .connection-filters:not(#sessions),#library .connection-filters {
+  display:flex;flex-wrap:wrap;align-items:end;gap:var(--afq-gap);margin-block:14px;
+}
+:is(#monitor,#library) .connection-filters:not(#sessions) > label,
+#monitor #afqActivityField > label,#monitor .connection-filters #routerControls > label {
+  display:flex;flex-direction:column;gap:var(--afq-label);min-width:0;
+  margin:0;line-height:18px;font-size:13px;font-weight:500;align-items:stretch;
+}
+:is(#monitor,#library) .connection-filters:not(#sessions) > label > :is(select,input:not([type=checkbox])),
+#monitor #afqActivityField select,#monitor .connection-filters #routerControls > label > select {
+  width:100%; min-width:0; max-width:none; margin:0;
+}
+#monitor .connection-filters:not(.history-filters,#sessions)>label {flex:1 1 164px}
+#monitor .connection-filters>.conn-search {flex-basis:210px}
+#monitor .connection-filters #afqActivityField {flex:1 1 212px;align-items:end;flex-wrap:nowrap;min-width:0}
+#monitor #afqActivityField > label {flex:1}
+:is(.afq-app.afq-console,body) #monitor .connection-filters .interest-filter {
+  min-width:0; max-width:100%;margin:0;box-sizing:border-box;
+  flex:0 1 440px;display:flex;align-items:end;gap:10px;flex-wrap:wrap;
+}
+:is(.afq-app.afq-console,body) #monitor .connection-filters .interest-filter > select {flex:1 1 135px;min-width:0;max-width:none;width:auto}
+:is(.afq-app.afq-console,body) #monitor .connection-filters .interest-filter label {display:flex;align-items:center;gap:6px;margin:0;font-size:13px}
+:is(.afq-app.afq-console,body) #monitor .connection-filters .interest-filter label input {width:72px;min-width:0;margin:0}
+:is(.afq-app.afq-console,body) #monitor .connection-filters .interest-filter legend {font-size:13px;line-height:18px;font-weight:500}
+#monitor .connection-filters .reset-filters,#library .connection-filters .reset-filters {align-self:end;margin:0}
+#monitor #historyBody {container-type:inline-size}
+#monitor #historyBody .connection-filters.history-filters {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));
+  align-items:end;
+}
+@container (min-width:1080px) {
+  #monitor #historyBody .connection-filters.history-filters {
+    grid-template-columns:minmax(194px,1.25fr) repeat(3,minmax(125px,1fr)) minmax(153px,1fr) minmax(150px,1fr) auto;
+  }
+}
+#monitor .history-filters button.reset-filters {width:100%}
+.afq-app.afq-console #rules .afq-ghd :is(#groupSearch,.afq-dsearch,button),
+.afq-app.afq-console .afq-dcard .afq-ghd :is(.afq-dsearch,button) {
+  margin:0;min-height:var(--afq-field);border-radius:6px;box-sizing:border-box;
+  font-size:14px;line-height:20px;padding-block:5px;
+}
+.afq-app.afq-console .afq-ghd :is(#groupSearch,.afq-dsearch) {width:min(280px,100%);min-width:0}
+#monitor .connections .columns-disclosure {padding-block:5px}
+#monitor .connections #matchCount {font-variant-numeric:tabular-nums}
+.afq-app.afq-own #connectionTable tbody td,
+.afq-app.afq-own #connectionTable tbody td button:not(.primary) {color:inherit}
+.afq-app.afq-own #connectionTable {color:#edf2ef}
+/* Keep the Analyze Flow glyph black independently of the table text. */
+#connectionTable button.analyze-peer > span {color:#000}
+#library .heading .backup-actions {display:flex;gap:8px;flex-wrap:wrap;margin:0;align-items:center}
+#library > .connection-filters > label {flex:0 1 210px}
+#library > .connection-filters > label:has(#librarySearch) {flex:1 1 240px;max-width:380px}
+#library #libraryCount {margin:0;display:flex;align-items:center;min-height:var(--afq-field);font-size:13px}
+#library #afqApplications {border-color:var(--line);border-radius:10px}
+#library #libraryRows .profile-row .profile-actions {align-items:center;gap:8px}
+#library #libraryRows .profile-actions .flow-state button {min-height:32px;box-sizing:border-box;margin:0}
+.afq-app.afq-console #library #libraryRows>article.afq-book>.profile-actions {top:0;height:62px;padding-block:0}
+.afq-app.afq-console #library #libraryRows>article.afq-book>details>summary {padding-right:388px}
+@media(max-width:1000px) {
+  .afq-app.afq-console #library #libraryRows>article.afq-book>.profile-actions {position:static;height:auto;padding:0 14px 12px}
+  .afq-app.afq-console #library #libraryRows>article.afq-book>details>summary {padding-right:14px}
+}
+@media(max-width:700px) {
+  :where(.afq-app,body) {--afq-field:38px;--afq-gap:10px}
+  .afq-app.afq-console>main {padding-inline:14px}
+  .afq-app.afq-console>aside.afq-side {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;padding:12px 14px}
+  .afq-app.afq-console>.afq-side :is(.afq-brand,.afq-fs,.afq-side-foot) {grid-column:1/-1}
+  .afq-app.afq-console>aside.afq-side button:is(.afq-side-link,.afq-side-analyze) {width:100%;margin:0;text-align:left;min-height:36px;padding:6px 9px}
+  .afq-app.afq-console>header {padding:10px 14px;gap:8px;justify-content:space-between}
+  .afq-app.afq-console>header>.afq-theme {margin:0;justify-content:space-between;flex:1 1 180px}
+  .afq-app.afq-console>header>#demoLabel:not([hidden]) {max-width:100%}
+  .afq-app.afq-console>header>#afqModeWrap {width:100%;justify-content:flex-end}
+  #monitor .connection-filters:not(#sessions)>label,#monitor .connection-filters #afqActivityField,
+  #library > .connection-filters > label,#library > .connection-filters > label:has(#librarySearch) {flex:1 1 100%;max-width:none}
+  :is(.afq-app.afq-console,body) #monitor .connection-filters .interest-filter > select {flex-basis:100%;width:100%}
+  :is(.afq-app.afq-console,body) #monitor .connection-filters .interest-filter label {flex:1;min-width:0}
+  :is(.afq-app.afq-console,body) #monitor .connection-filters .interest-filter label input {flex:1;width:100%}
+  #library .heading .backup-actions {width:100%;display:grid;grid-template-columns:1fr 1fr}
+  #library .heading .backup-actions button,#library .heading #newManualFlow {width:100%;white-space:normal;padding-inline:6px}
+  #library .heading #newManualFlow {min-height:var(--afq-field)}
+}
+#library #libraryRows .profile-row .profile-actions .flow-state {margin-right:4px}
+@media(max-width:900px) {
+  #library #libraryRows .profile-row>details>summary {padding:12px 14px}
+  #library #libraryRows .profile-row>.profile-actions {position:static;height:auto;padding:0 14px 12px;flex-wrap:wrap}
+  #library #libraryRows .profile-row>.profile-actions .flow-state {margin-right:auto}
+  #rules #wanEditor .wan-direction {max-width:100%;margin-right:0;grid-template-columns:minmax(0,1fr)}
+  #rules #wanEditor .wan-direction label {min-width:0}
+  #rules #wanEditor .wan-direction input[type=number] {min-width:0;max-width:100%}
+  #rules #advancedWan .wan-options :is(label,select) {min-width:0;max-width:100%;box-sizing:border-box}
+}
+@media(max-width:700px) {
+  .afq-app.afq-console .afq-ghd :is(#groupSearch,.afq-dsearch) {width:100%}
+  #library .heading .backup-actions button {height:100%}
+  #library #newManualFlow {width:100%;order:0}
+  #library>.connection-filters>#newManualFlow {order:-1}
+  #library #libraryRows .profile-row>.profile-actions .flow-state {max-width:100%}
+}
+/* Keep field labels clear of their inputs when the settings card narrows. */
+#rules #advancedWan .wan-options {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));
+  gap:12px 20px;align-items:start;
+}
+#rules #advancedWan .wan-options label {
+  display:flex;flex-wrap:wrap;gap:6px;min-width:0;align-items:center;
+}
+#rules #advancedWan .wan-options select {
+  width:100%;min-width:0;box-sizing:border-box;min-height:var(--afq-field);margin:0;
+}
+#rules #advancedWan .wan-options input[type=number] {min-height:var(--afq-field);margin:0}
+@media(max-width:700px) {
+  .afq-app.afq-console #rules #wanEditor fieldset.engine-choice,
+  .afq-app.afq-console #rules #wanEditor .rate-control>fieldset.rate-choice {grid-template-columns:minmax(0,1fr)}
+  .afq-app.afq-console #rules .afq-row:not([hidden]):has(>.afq-r :is(input[type=number],select,.afq-seg,.afq-picker)),
+  .afq-app.afq-console #rules #wanEditor>.afq-row:not([hidden]) {
+    flex-direction:column;align-items:stretch;gap:6px;
+  }
+  .afq-app.afq-console #rules .afq-row>.afq-r {max-width:100%;min-width:0;justify-content:flex-start}
+  .afq-app.afq-console #rules .afq-row>.afq-r :is(select,input[type=number]) {max-width:100%;min-height:var(--afq-field)}
+  .afq-app.afq-console #rules .afq-row>.afq-r .afq-unit {margin-right:0}
+}
+
+/* Shared page and dialog typography. Keep small icon controls and switches independent. */
+:where(.afq-app,body) {
+  --afq-title:clamp(25px,2.4vw,34px);
+  --afq-section:18px;
+  --afq-body:14px;
+  --afq-caption:13px;
+  --afq-card-pad:clamp(14px,1.55vw,22px);
+  --afq-radius:12px;
+}
+:is(#monitor,#library,#rules,#health,#dpi) > .heading {
+  margin-block:22px 18px;
+}
+:is(#monitor,#library,#rules,#health,#dpi) > .heading h1 {font-size:var(--afq-title)}
+:is(#monitor,#library,#rules,#health,#dpi) > .heading p {
+  font-size:var(--afq-body);line-height:1.5;max-width:80ch;overflow-wrap:anywhere;
+}
+:is(#monitor,#library,#rules,#health,#dpi) :is(.sectionhead,.live-heading,.dp-heading,.heading) h2,
+#health .health-card>h2,#monitor #afqLivePanel h2 {
+  font-size:var(--afq-section);line-height:1.35;letter-spacing:-.025em;font-weight:650;
+}
+#monitor :is(.sectionhead,.live-heading),#rules .sectionhead,#dpi .dp-heading {
+  gap:10px;align-items:center;flex-wrap:wrap;
+}
+#monitor :is(.connections,.tiers,.chart),#monitor .metrics article,
+#monitor #afqLivePanel,#rules article.setting,#health article.health-card,
+#dpi .dp-card,#library #libraryRows>article.profile-row {
+  border-radius:var(--afq-radius);
+}
+#monitor :is(.connections,.tiers,.chart),#monitor #afqLivePanel,
+#health article.health-card,#dpi section.dp-card {padding:var(--afq-card-pad)}
+#monitor #afqSummary,#monitor #afqSummaryLeft,#monitor .metrics {gap:14px}
+#monitor #afqSummary {margin-bottom:14px}
+
+/* Queue identity is independent of lane utilization and warning state. */
+#monitor [data-queue-tone="latency"] {--lane:#46cd91;--ink:#96f5c4;--shade:#153e30;--paper:#daf7e6;--dark-ink:#105339}
+#monitor [data-queue-tone="video"] {--lane:#b38bfa;--ink:#dec8ff;--shade:#392e52;--paper:#ede3ff;--dark-ink:#552e8b}
+#monitor [data-queue-tone="buffered"] {--lane:#ebca4e;--ink:#ffe47b;--shade:#443b1c;--paper:#fff3bc;--dark-ink:#645000}
+#monitor [data-queue-tone="standard"] {--lane:#69aafa;--ink:#b1d8ff;--shade:#203c55;--paper:#dfedff;--dark-ink:#174e84}
+#monitor [data-queue-tone="bulk"] {--lane:#f49851;--ink:#ffc28d;--shade:#4a301f;--paper:#ffe6d1;--dark-ink:#843907}
+#monitor .pill.queue-pill {
+  display:inline-block;box-sizing:border-box;max-width:100%;margin:0;padding:3px 9px;
+  font-family:inherit;font-size:14px;font-weight:500;line-height:18px;
+  border:0;border-radius:12px;white-space:normal;overflow-wrap:anywhere;text-align:center;
+  color:var(--ink,#d4dfda);background:var(--shade,#293432);
+}
+.afq-app:not(.afq-own) #monitor .pill.queue-pill {
+  color:var(--dark-ink,#39434c);background:var(--paper,#e7ebee);
+}
+#monitor .pill.queue-pill.not-applied {opacity:1;font-style:italic;outline:1px dashed currentColor;outline-offset:-1px}
+#monitor .tier-row[data-queue-tone]:not([data-queue-tone="neutral"]) .tier-label>span:first-child::before {
+  content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--lane);
+}
+#monitor .tier-row[data-queue-tone]:not(.near,.over,[data-queue-tone="neutral"]) .tier-bar span {background:var(--lane)}
+#monitor .metrics article {padding:16px var(--afq-card-pad)}
+#monitor .metrics article strong,#monitor .live-row time {font-variant-numeric:tabular-nums}
+#rules :is(.afq-row .afq-l>b,.turn-on-auto>label),#health .health-card label,
+#dpi .dp-fields label {font-size:var(--afq-body);line-height:1.45}
+#rules .afq-row .afq-l>.afq-sub,#monitor .metrics small,
+#health .health-card small,#dpi .dp-tip {font-size:var(--afq-caption);line-height:1.45}
+:is(#monitor,#library,#rules,#dpi,#health) :is(.heading,.sectionhead,.afq-row,.connection-filters,.dp-fields,.dp-controls,.afq-ghd) select,
+:is(#rules,#dpi,#health) :is(.afq-row,.dp-fields,.dp-controls,.health-card) input:is([type=number],[type=text],[type=search]),
+:is(#rules,#dpi,#health) :is(.dp-row,.afq-ghd,.health-card,.afq-row) > button:not(.tip,.group-delete) {
+  font-size:var(--afq-body);line-height:20px;min-height:var(--afq-field);
+  border-radius:6px;box-sizing:border-box;
+}
+:is(#monitor,#library,#rules,#dpi,#health) select:not([multiple]) {text-overflow:ellipsis}
+:is(#monitor,#library,#rules,#health,#dpi) :is(.heading,.sectionhead,.afq-ghd,.dp-row) button {
+  font-size:var(--afq-body);font-weight:550;line-height:20px;min-height:var(--afq-field);
+}
+:is(#dialog,#lanCpuControls,#afqActivityDialog,[popover]) {
+  --afq-pad:clamp(16px,3vw,22px);
+  border-radius:var(--afq-radius);box-sizing:border-box;
+  font-size:15px;line-height:1.5;overflow-wrap:anywhere;
+  overscroll-behavior:contain;
+}
+dialog:is(#dialog,#afqActivityDialog),#dialog:has(#ruleNets,#potentialMatch,.afq-recdlg,.library-target) {
+  padding:var(--afq-pad);max-width:calc(100vw - 24px);max-height:90dvh;
+  scroll-padding-block:62px var(--afq-pad);
+}
+dialog:is(#dialog,#lanCpuControls,#afqActivityDialog)::backdrop {background:rgba(5,12,14,.73)}
+#dialog .dialog-nav {
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 0 12px;margin:0 0 16px;border-bottom:1px solid var(--line);
+}
+#dialog .dialog-nav .close {
+  display:inline-grid;place-items:center;min-width:var(--afq-field);height:var(--afq-field);
+  padding:0;font-size:21px;line-height:1;margin:0 0 0 auto;
+}
+#dialog .dialog-nav .flow-back {margin:0}
+#dialog #content {min-width:0}
+#dialog #content h2,#lanCpuControls #lanCpuTitle,#afqActivityDialog #afqTuneTitle {
+  font-size:20px;line-height:1.3;letter-spacing:-.025em;text-transform:none;
+  color:inherit;font-weight:650;margin:0 0 12px;
+}
+#lanCpuControls #lanCpuTitle {margin-bottom:0}
+#dialog #content h3 {font-size:16px;line-height:1.35;margin:18px 0 8px}
+:is(#dialog,#lanCpuControls,#afqActivityDialog) p {
+  margin:10px 0;font-size:var(--afq-body);line-height:1.5;
+}
+:is(#dialog,#lanCpuControls,#afqActivityDialog) p:empty {margin:0}
+:is(#dialog,#lanCpuControls,#afqActivityDialog) small {font-size:var(--afq-caption);line-height:1.45}
+:is(#dialog,#lanCpuControls,#afqActivityDialog) label:has(> :is(select,textarea,input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=file]))) {
+  display:block;min-width:0;line-height:1.4;font-size:var(--afq-body);font-weight:500;
+}
+#dialog #content label:has(> :is(select,textarea,input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=file]))) {margin:14px 0}
+:is(#dialog,#lanCpuControls,#afqActivityDialog) label > :is(select,textarea,input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=file])) {
+  display:block;box-sizing:border-box;min-width:0;width:100%;max-width:100%;
+  margin:var(--afq-label) 0 0;padding:6px 10px;border-radius:6px;
+  min-height:var(--afq-field);font:inherit;font-weight:400;line-height:20px;
+}
+:is(#dialog,#lanCpuControls,#afqActivityDialog) textarea {resize:vertical;min-height:76px}
+:is(#dialog,#lanCpuControls,#afqActivityDialog) label:has(> input:is([type=checkbox],[type=radio])) {
+  line-height:1.5;font-size:var(--afq-body);margin:10px 0;
+}
+:is(#dialog,#lanCpuControls,#afqActivityDialog) label > input:is([type=checkbox],[type=radio]) {
+  margin:0 6px 0 0;vertical-align:middle;
+}
+:is(#dialog,#lanCpuControls,#afqActivityDialog) :is(button,input,select,textarea,summary):focus-visible,
+:is(#valuePicker,#devicePanel) :is(button,input):focus-visible {
+  outline:2px solid var(--mint,currentColor);outline-offset:2px;
+}
+:is(#dialog,#lanCpuControls,#afqActivityDialog,#valuePicker,#devicePanel) button:not(.tip,.close,.library-trash,.group-delete,[role=radio]) {
+  min-height:var(--afq-field);font-size:var(--afq-body);line-height:20px;
+  padding:6px 12px;box-sizing:border-box;max-width:100%;border-radius:6px;
+  white-space:normal;overflow-wrap:anywhere;font-weight:550;
+}
+#dialog #content .afq-dialog-actions,#afqActivityDialog form .actions {
+  display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;
+  gap:8px;padding-top:14px;margin-top:18px;border-top:1px solid var(--line);
+}
+#dialog #content .afq-dialog-actions button,#afqActivityDialog form .actions button {margin:0}
+#dialog #content :is(#confirmRemoval,#confirmDelete,#deleteGroup,#deleteDeviceGroup) {
+  color:#ffb5ac;background:#452625;border:1px solid #a75550;
+}
+#dialog #content :is(#confirmRemoval,#confirmDelete,#deleteGroup,#deleteDeviceGroup):enabled:hover {
+  background:#65312e;color:white;
+}
+#dialog #content dl {
+  display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+  gap:8px 16px;font-size:var(--afq-body);line-height:1.45;
+}
+#dialog #content :is(dd,dt) {min-width:0;margin:0;overflow-wrap:anywhere}
+#dialog #content dd {font-variant-numeric:tabular-nums}
+.afq-app.afq-own :is(#dialog,#health,#rules,#dpi,#library) :is(table,td,caption) {color:inherit}
+#dialog #content table {max-width:100%;font-size:var(--afq-body);font-variant-numeric:tabular-nums}
+#dialog #content caption {text-align:left;padding-block:6px;font-weight:600}
+#dialog #content details>summary {cursor:pointer;line-height:1.45}
+#dialog #content details {margin-block:12px}
+#dialog #content :is(form,p,dl,details):last-child {margin-bottom:0}
+:is(#devicePanel,#valuePicker) {padding:16px;max-width:calc(100vw - 20px);max-height:85dvh;overflow:auto}
+@media(max-width:520px) {
+  #dialog #content dl {grid-template-columns:minmax(0,1fr);gap:2px}
+  #dialog #content dd:not(:last-child) {margin-bottom:8px}
+  #dialog #content dt {font-size:var(--afq-caption)}
+  #afqActivityDialog form .actions #afqPreset {flex-basis:100%}
+  #afqActivityDialog form .actions button:not(#afqPreset) {flex:1}
+  #dialog #content .afq-dialog-actions>button {flex:1 1 auto}
+  #dialog #setup > button {display:block;width:100%;margin:8px 0 0}
+  #dialog #content #portRanges {width:100%}
+}
+/* Keep controls inside custom editors independent of the host theme's form defaults. */
+dialog[open]:is(#dialog,#lanCpuControls,#afqActivityDialog) {
+  /* Includes inline spacing on the steering editor and legacy mobile overrides. */
+  padding:var(--afq-pad)!important;scroll-padding-block:64px var(--afq-pad);
+}
+#dialog #content :is(#inspectSave,#saveManual):not([hidden]) {display:block;margin:16px 0 0 auto}
+#dialog #content [hidden],#afqActivityDialog [hidden],#lanCpuControls [hidden] {display:none!important}
+@media (max-width:520px) {
+  #dialog #content :is(#inspectSave,#saveManual) {width:100%}
+  #dialog #content #portRanges thead {
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+  }
+  #dialog #content #portRanges,#dialog #content #portRows {display:block;width:100%}
+  #dialog #content #portRows tr {
+    display:grid;align-items:end;gap:10px;grid-template-columns:minmax(0,1fr) var(--afq-field);
+    padding:12px 0;border-block-start:1px solid var(--line);
+  }
+  #dialog #content #portRows tr td {display:block;width:auto;min-width:0;padding:0}
+  #dialog #content #portRows tr td:nth-child(2),#dialog #content #portRows tr td:nth-child(3) {grid-column:1/-1}
+  #dialog #content #portRows tr td:last-child {grid-column:2;grid-row:1}
+  #dialog #content #portRows td::before {
+    display:block;font-size:var(--afq-caption);line-height:18px;color:var(--muted);margin-bottom:var(--afq-label);
+  }
+  #dialog #content #portRows td:first-child::before {content:"Protocol"}
+  #dialog #content #portRows td:nth-child(2)::before {content:"Remote ports"}
+  #dialog #content #portRows td:nth-child(3)::before {content:"Label (optional)"}
+  #dialog #content #portRows :is(input,select,button) {height:var(--afq-field);font-size:var(--afq-body)}
+  #dialog #content #portRows :is(input,select) {padding-inline:10px}
+}
+
+#health .health-switch {
+  display:grid;grid-template-columns:auto minmax(140px,200px) auto minmax(150px,200px) auto 1fr;
+  align-items:end;gap:10px;
+}
+#health .health-switch label:first-child {align-self:center}
+#health .health-switch .health-every {display:grid;gap:var(--afq-label)}
+#health .health-every select {width:100%;height:var(--afq-field)}
+#health .health-switch .tip {margin:0 0 8px}
+#health .health-switch .save-state:empty {display:none}
+#health :is(.health-cpu-row,.health-cpu-head) {grid-template-columns:48px repeat(2,minmax(0,1fr))}
+#health .health-cpu-row>span:not(:first-child) {display:flex;align-items:center;gap:6px;white-space:nowrap}
+#health .health-cpu-row .health-bar {flex:0 1 140px;margin:0}
+@media(max-width:1000px) {
+  #health .health-switch {grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto}
+  #health .health-switch :is(label:first-child,.save-state) {grid-column:1/-1}
+}
+@media(max-width:540px) {
+  #health .health-switch {grid-template-columns:minmax(0,1fr) auto}
+  #health :is(.health-cpu-row,.health-cpu-head) {grid-template-columns:34px repeat(2,minmax(0,1fr));gap:6px}
+  #health .health-cpu-row>span:not(:first-child) {flex-direction:column-reverse;align-items:start;gap:3px}
+  #health .health-cpu-row .health-bar {flex:none;width:100%}
+}
+
+/* Live connections polish. Keep table geometry and column preferences in connection-stats.js. */
+#monitor .connections {
+  --conn-rule:var(--line, #35443f);
+  --conn-muted:var(--muted, inherit);
+  --conn-accent:var(--mint, #58dca4);
+}
+#monitor .connections .sectionhead {align-items:center;gap:10px;flex-wrap:wrap}
+#monitor .connections .connection-heading {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#monitor .connections #matchCount {font-size:12px;color:var(--conn-muted);line-height:1.5}
+#monitor .connections .connection-filters:not(#sessions) {
+  gap:10px 12px;margin:12px 0 10px;padding:12px 0 0;
+  border-top:1px solid var(--conn-rule);
+}
+#monitor .connections .connection-filters:not(#sessions) :is(label,legend) {
+  font-size:12px;line-height:17px;font-weight:500;color:var(--conn-muted);
+}
+#monitor .connections .connection-filters:not(#sessions) :is(select,input:not([type=checkbox]),#afqTune,#clearFilters) {
+  font-size:13px;line-height:19px;min-height:32px;border-radius:6px;
+}
+#monitor .connections .connection-filters:not(#sessions) .conn-search {flex-grow:1.35}
+#monitor .connections .connection-filters:not(#sessions) #routerControls {gap:10px}
+#monitor .connections details:has(#statColumns)>summary {
+  font-size:13px;line-height:1.5;font-weight:500;padding-block:4px;
+}
+#monitor .connections #connectionTable :is(th,td) {
+  border-color:var(--conn-rule);vertical-align:middle;font-variant-numeric:tabular-nums;
+}
+#monitor .connections #connectionTable thead th {
+  padding-block:9px;color:var(--conn-muted);font-weight:550;font-size:12px;
+}
+#monitor .connections #connectionTable thead button[data-sort] {
+  font:inherit;color:inherit;letter-spacing:0;
+}
+#monitor .connections #connectionTable thead th[aria-sort] {color:var(--conn-accent)}
+#monitor .connections #connectionTable tbody td {font-size:13px;line-height:1.4;padding-block:9px}
+#monitor .connections #connectionTable tbody td button:is(.inspect,.analyze-peer) {
+  font-size:12px;line-height:1.4;border-radius:6px;
+}
+#monitor .connections #connectionTable tbody td .pill.queue-pill {
+  font-size:12px;font-weight:550;line-height:16px;padding:2px 7px;border-radius:6px;
+}
+/* Details is sticky. A translucent cell here would tint underlying cells twice. */
+.afq-app.afq-own #monitor .connections {--conn-surface:var(--panel)}
+.afq-app:not(.afq-own) #monitor .connections {--conn-surface:var(--afq-solid,var(--afq-bg,Canvas))}
+#monitor .connections #connectionTable tbody tr:is(:hover,:focus-within)>td {
+  background-color:color-mix(in srgb,var(--conn-accent) 7%,var(--conn-surface));
+  box-shadow:none;
+}
+.afq-app:not(.afq-own) #monitor .connections {
+  --conn-muted:inherit;--conn-accent:currentColor;--conn-rule:color-mix(in srgb,currentColor 16%,transparent);
+}
+@media(pointer:coarse) {
+  #monitor .connections .connection-filters:not(#sessions) :is(select,input:not([type=checkbox]),#afqTune,#clearFilters) {
+    min-height:44px;font-size:16px;
+  }
+  #monitor .connections #connectionTable tbody td button.inspect {min-height:40px}
+}
+
+/* Traffic history · browser-side controls and canvas */
+#monitor .afq-history {
+  --hist-down:#60deb0;--hist-up:#78bdff;--hist-rule:var(--line,#364440);
+  --hist-fill:rgba(128,145,139,.11);--hist-soft:var(--muted,inherit)
+}
+.afq-app:not(.afq-own) #monitor .afq-history {
+  --hist-down:#14815f;--hist-up:#216ebe;--hist-soft:inherit;
+  --hist-rule:color-mix(in srgb,currentColor 18%,transparent)
+}
+#monitor .afq-history [hidden]{display:none!important}
+#monitor .afq-history :is(.sectionhead,.hist-toolbar,.hist-actions,.hist-readings,#histChips,.hist-caption,#histBy,#histDirections){
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;margin:0
+}
+#monitor .afq-history :is(.sectionhead,.hist-toolbar,.hist-caption){justify-content:space-between}
+#monitor .afq-history :is(button,select){font-size:13px;margin:0;min-width:0;max-width:100%;box-sizing:border-box}
+#monitor .afq-history .hist-actions :is(select,button),#monitor .afq-history #histFilters :is(select,button),#monitor .afq-history #histBy select {
+  min-height:32px;height:auto;padding:5px 9px;border-radius:6px;line-height:20px
+}
+#monitor .afq-history #histFilters {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,156px),1fr));gap:10px;align-items:end;
+  background:var(--hist-fill);padding:12px;border-radius:8px;margin:14px 0 0
+}
+@container (min-width:710px){#monitor .afq-history #histFilters{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#monitor .afq-history #histFilters label{display:grid;margin:0;gap:5px;min-width:0}
+#monitor .afq-history #histFilters select{width:100%}
+#monitor .afq-history :is(label,small,#histTime,#histAxis,#histScale,#historyNote){font-size:12px;color:var(--hist-soft);font-weight:400}
+#monitor .afq-history #histChips:not(:empty){margin-top:10px}
+#monitor .afq-history #historyBody .hist-toolbar{margin:12px 0 16px;border-bottom:1px solid var(--hist-rule);padding-bottom:12px}
+#monitor .afq-history #histDirections{border-radius:8px;padding:3px;gap:2px;background:var(--hist-fill)}
+#monitor .afq-history #histDirections button{background:transparent;border:0;padding:5px 9px;line-height:19px;border-radius:6px}
+#monitor .afq-history #histChips button{white-space:normal;overflow-wrap:anywhere}
+#monitor .afq-history :is(#histChips button,#histDirections button[aria-pressed=true],#histToggleFilters[aria-expanded=true]){
+  background:color-mix(in srgb,var(--hist-down) 14%,transparent);color:var(--hist-down);font-weight:600
+}
+#monitor .afq-history .hist-layout{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(240px,1fr);gap:22px;font-variant-numeric:tabular-nums}
+#monitor .afq-history .hist-layout>div{min-width:0}
+#monitor .afq-history .hist-side{border-left:1px solid var(--hist-rule);padding-left:18px}
+#monitor .afq-history #historyBody .hist-readings{gap:10px 24px;font-size:13px;font-weight:600}
+#monitor .afq-history #histDown{color:var(--hist-down)}
+#monitor .afq-history #histUp{color:var(--hist-up)}
+#monitor .afq-history .hist-readings strong{display:block;font-size:21px;letter-spacing:-.5px;line-height:1.45}
+#monitor .afq-history #histTime{margin-left:auto}
+#monitor .afq-history .hist-plot{position:relative;margin:16px 3px 0 42px}
+#monitor .afq-history #plot{display:block;width:100%;height:207px;cursor:crosshair;touch-action:pan-y;border:none;background:none;padding:0;margin:0}
+#monitor .afq-history #histGuide{position:absolute;top:0;bottom:0;border-left:1px dashed currentColor;opacity:.72;pointer-events:none}
+#monitor .afq-history #histScale span{position:absolute;right:calc(100% + 7px);transform:translateY(-50%)}
+#monitor .afq-history #histAxis{position:relative;height:1.5em;margin:8px 3px 0 42px}
+#monitor .afq-history #histAxis span{position:absolute;white-space:nowrap;transform:translateX(-50%)}
+#monitor .afq-history #histAxis span:first-child{transform:none}
+#monitor .afq-history #histAxis span:last-child{transform:translateX(-100%)}
+#monitor .afq-history #shareTitle{margin:0;font-weight:600;font-size:15px}
+#monitor .afq-history #shareList{display:block;max-height:250px;overflow:auto;scrollbar-width:thin;margin:6px 0;padding:0}
+#monitor .afq-history #shareList .hist-item{display:block;font-size:13px;line-height:18px;padding:8px 3px;width:100%;border:none;background:none;color:inherit;white-space:normal;text-align:left;box-sizing:border-box;height:auto}
+#monitor .afq-history #shareList button.hist-item:is(:hover,[aria-pressed=true]){background:var(--hist-fill)}
+#monitor .afq-history .hist-caption>span{overflow-wrap:anywhere;min-width:0}
+#monitor .afq-history .hist-caption b{font-weight:550;white-space:nowrap}
+#monitor .afq-history .hist-rail{display:flex;overflow:hidden;border-radius:5px;height:5px;background:var(--hist-fill);margin-top:6px}
+#monitor .afq-history #shareList .hist-rail i{display:block;height:100%;flex:none;margin:0;border:0;border-radius:0;background:var(--hist-down)}
+#monitor .afq-history #shareList .hist-rail i+i{background:var(--hist-up)}
+#monitor .afq-history :is(.hist-total,#historyNote){margin:10px 0 0;padding-top:10px;border-top:1px solid var(--hist-rule)}
+@container (max-width:680px){
+  #monitor .afq-history .hist-layout{grid-template-columns:minmax(0,1fr)}
+  #monitor .afq-history .hist-side{border:0;border-top:1px solid var(--hist-rule);padding:12px 0 0}
+  #monitor .afq-history #histAxis span:nth-child(even){display:none}
+  #monitor .afq-history #plot{height:156px}
+  #monitor .afq-history .hist-readings strong{font-size:17px}
+}
+@media(pointer:coarse){#monitor .afq-history :is(button,select){min-height:44px}#monitor .afq-history select{font-size:16px}}
+
+/* Direction colors are independent of queue assignment, warnings and sort order. */
+:root,.afq-app {
+  --afq-download:#60deb0;
+  --afq-upload:#78bdff;
+}
+.afq-app:not(.afq-own) {
+  --afq-download:#14815f;
+  --afq-upload:#216ebe;
+}
+#monitor .afq-history {--hist-down:var(--afq-download);--hist-up:var(--afq-upload)}
+:is(#monitor,#health,#rules,#dpi,#dialog,.afq-app) [data-afq-direction="down"],
+#rules #lineForm label:has(#lineDown) {color:var(--afq-download)}
+:is(#monitor,#health,#rules,#dpi,#dialog,.afq-app) [data-afq-direction="up"],
+#rules #lineForm label:has(#lineUp) {color:var(--afq-upload)}
+#monitor .line-use [data-afq-direction] :is(.line-number,.line-unit) {color:inherit}
+#monitor .line-col .tier-row:not(.near,.over) .tier-bar[aria-label^="Download"] span {background:var(--afq-download)}
+#monitor .line-col .tier-row:not(.near,.over) .tier-bar[aria-label^="Upload"] span {background:var(--afq-upload)}
+#monitor #histDirections button[data-dir="up"][aria-pressed=true] {color:var(--afq-upload);background:color-mix(in srgb,var(--afq-upload) 14%,transparent)}
+#monitor #histDirections button[data-dir="down"][aria-pressed=true] {color:var(--afq-download)}
+#monitor #connectionTable .afq-dir {font-weight:650}
+#rules .afq-fr[data-afq-direction],#rules .afq-unit[data-afq-direction] {font-weight:600}
+#monitor #histRecovery:not([hidden]) {display:block;margin-top:6px;font-size:12px;line-height:1.4}
+
+/* Flow monitor mini trends */
+#monitor #afqSummary #afqSummaryLeft {container:afq-left / inline-size}
+#monitor #afqSummary #afqSummaryLeft .metrics {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.1fr);
+  width:100%;max-width:none;margin:0;gap:14px;align-items:stretch
+}
+#monitor #afqSummary #afqSummaryLeft .metrics article {
+  grid-column:auto;display:grid;grid-template-columns:auto minmax(0,1fr);
+  grid-template-rows:auto 1fr auto;gap:9px 12px;align-items:center;
+  min-width:0;margin:0;padding:16px var(--afq-card-pad,16px);box-sizing:border-box
+}
+#monitor #afqSummary #afqSummaryLeft .metrics article>label,#monitor .metrics article>small,#monitor .metrics #cap {grid-column:1/-1;margin:0}
+#monitor #afqSummary #afqSummaryLeft .metrics article>label {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 7px;font-size:14px;font-weight:600;line-height:1.35;color:inherit;text-transform:none;letter-spacing:normal}
+#monitor .metrics .metric-mode {color:var(--muted);font-size:12px;font-weight:400}
+#monitor .metrics :is(#count,#low,#cap) {font-size:32px;letter-spacing:-.035em;line-height:1.15;margin:0;color:inherit;font-weight:650}
+#monitor .metrics .metric-trend {display:block;width:100%;max-width:160px;justify-self:end;color:var(--mint,#328664);min-width:0}
+#monitor .metrics .metric-trend svg {display:block;width:100%;height:34px}
+#monitor .metrics [hidden] {display:none!important}
+#monitor .metrics #cap {font-size:24px;min-height:37px;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+#monitor .metrics #cap .shaping-dot {width:9px;height:9px;flex:none}
+#monitor .metrics #cap.idle .shaping-dot {background:#da9c23;box-shadow:0 0 0 3px #da9c2324}
+#monitor .metrics #cap .tip {margin-left:auto;letter-spacing:normal}
+#monitor .metrics :is(#activeScope,#lowScope,#trigger) {align-self:end;border-top:1px solid var(--line);padding-top:9px;font-size:13px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+#monitor .metrics #trigger [data-afq-direction] {white-space:nowrap;font-weight:600;margin-right:4px}
+@container afq-left (max-width:770px) {
+  #monitor #afqSummary #afqSummaryLeft .metrics article {padding:13px;gap:8px}
+}
+@container afq-left (max-width:635px) {
+  #monitor #afqSummary #afqSummaryLeft .metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #monitor #afqSummary #afqSummaryLeft .metrics article:last-child {grid-column:1/-1}
+}
+@container afq-left (max-width:419px) {
+  #monitor #afqSummary #afqSummaryLeft .metrics article {padding:10px;gap:7px}
+  #monitor .metrics article:not(:last-child)>label {min-height:36px;align-items:flex-start;font-size:13px}
+  #monitor .metrics :is(#count,#low) {font-size:26px}
+  #monitor .metrics .metric-trend svg {height:27px}
+}
+@container afq-left (max-width:265px) {
+  #monitor #afqSummary #afqSummaryLeft .metrics {grid-template-columns:minmax(0,1fr)}
+}
+
+/* One quiet control for both mini graphs. */
+#monitor > .heading {display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-bottom:7px}
+#monitor > .heading > div:first-child {min-width:0;max-width:100%}
+#monitor > .heading #metricTrendToggle {
+  display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap;
+  width:auto;min-width:0;height:auto;min-height:32px;margin:0;padding:4px 7px 4px 0;
+  border:none;border-radius:5px;box-shadow:none;background:transparent;
+  font-size:13px;font-weight:500;color:var(--muted);cursor:pointer
+}
+#monitor #metricTrendToggle[aria-pressed=true] .trend-off {display:none}
+#monitor #metricTrendToggle[aria-pressed=true] svg {color:var(--mint)}
+#monitor > .heading #metricTrendToggle:is(:hover,:focus-visible) {color:var(--mint);background:color-mix(in srgb,currentColor 9%,transparent)}
+#monitor > .heading #metricTrendToggle:focus-visible {outline:2px solid currentColor;outline-offset:1px}
+@media(pointer:coarse){#monitor > .heading #metricTrendToggle {min-height:44px}}
+@media(max-width:350px){#monitor > .heading h1 {font-size:21px}}

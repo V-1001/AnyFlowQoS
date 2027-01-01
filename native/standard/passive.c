@@ -1,0 +1,255 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// One explicit LAN selection, passive counters only. No packet injection API.
+#include "worker.h"
+#include "native_store.h"
+#include <pcap/pcap.h>
+#include <dlfcn.h>
+#include <errno.h>
+#include <poll.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <unistd.h>
+#include <sys/resource.h>
+#include <sys/time.h>
+#include "passive_scope.h"
+
+
+#define CHECK(x) do{if(!(x)){fprintf(stderr,"Worker check %d\n",__LINE__);return 1;}}while(0)
+#define API(n) __typeof__(&pcap_##n) n##_fn=dlsym(lib,"pcap_" #n); CHECK(n##_fn)
+static struct memory openings;
+#ifdef LAB_COMPARE
+#ifdef AFQ_LIVE_LABELS
+#include "live_label.h"
+static void note_label(const struct packet *p,const struct worker *w){
+    const char *hint=worker_early_label(w);
+    live_label(&openings,p,hint?hint:worker_direct_label(w),p->ms,hint!=NULL);
+}
+#else
+// Only metadata for this private, temporary session. One line per final label.
+static void note_label(const struct packet *p,const struct worker *w){
+    const char *name=worker_direct_label(w);
+    if(!name||!*name||p->transport!=17||strlen(name)>127||
+       strspn(name,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-")!=strlen(name))return;
+    int up=!memcmp(p->src.ip,openings.devices,4);
+    const struct endpoint *a=up?&p->src:&p->dst,*b=up?&p->dst:&p->src;
+    FILE *out=fopen("labels","a");
+    if(!out)return;
+    fprintf(out,"%u %u.%u.%u.%u:%u %s %llu\n",a->port,b->ip[0],b->ip[1],b->ip[2],b->ip[3],
+        b->port,name,(unsigned long long)(p->ms/1000));
+    fclose(out);
+}
+#endif
+#endif
+#ifdef ROUTER_NF
+struct nf_consumer { int any; struct worker *worker; };
+static void nf_packet(const struct packet *p,void *ctx){
+    struct nf_consumer *c=ctx;
+    if(scope_misses||!selected_pair(&openings,p))return;
+    if(c->any)remember(p,&openings);
+    if(c->worker){
+        worker_packet(p,c->worker);
+        note_label(p,c->worker);
+    }
+}
+int log_enable_ct(int);
+#endif
+#if defined(GUEST_NF) || defined(ROUTER_NF)
+#include <sys/prctl.h>
+int log_batch(unsigned,unsigned);
+int log_drain(int,observer,void *,struct capture_stats *,uint64_t);
+#endif
+static volatile sig_atomic_t stop;
+static void finish(int sig){(void)sig; stop=1;}
+static uint64_t mono(void){
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC,&t);
+    return t.tv_sec*1000ULL+t.tv_nsec/1000000;
+}
+static void metrics(pcap_t *pc, int (*stats)(pcap_t *,struct pcap_stat *), struct capture_stats *s){
+    struct pcap_stat ps={0};
+    struct rusage ru;
+    getrusage(RUSAGE_SELF,&ru);
+    long long us=(ru.ru_utime.tv_sec+ru.ru_stime.tv_sec)*1000000LL+ru.ru_utime.tv_usec+ru.ru_stime.tv_usec;
+    long long drops=!pc||stats(pc,&ps)?-1:(long long)ps.ps_drop;
+    printf("SAMPLE %llu %lld %ld %u %u %lld %u\n",(unsigned long long)mono(),us,ru.ru_maxrss,s->frames,s->accepted,drops,openings.count);
+    FILE *f=fopen("/proc/stat","r");
+    char line[512],cpu[24];
+    if(!f)return;
+    while(fgets(line,sizeof(line),f)){
+        unsigned long long u,n,k,i,w,h,q,b;
+        if(sscanf(line,"%23s %llu %llu %llu %llu %llu %llu %llu %llu",cpu,&u,&n,&k,&i,&w,&h,&q,&b)!=9)break;
+        if(!strncmp(cpu,"cpu",3)&&cpu[3])printf("CORE %s %llu %llu\n",cpu,u+n+k+h+q+b,i+w);
+    }
+    fclose(f);
+    fflush(stdout);
+}
+uint32_t lan_network, lan_mask, lan_router;
+const char *lan_device;
+int main(int argc,char **argv){
+    lan_device=getenv("AFQ_LAN");
+    const char *addr=getenv("AFQ_ROUTER"), *bits=getenv("AFQ_BITS");
+    CHECK(lan_device && *lan_device && addr && bits && inet_pton(AF_INET,addr,&lan_router)==1);
+    int prefix=atoi(bits);
+    CHECK(prefix>=8 && prefix<=30);
+    lan_mask=htonl(UINT32_MAX << (32-prefix));
+    lan_network=lan_router & lan_mask;
+    CHECK(getenv("AFQ_SCOPE_MACS") && *getenv("AFQ_SCOPE_MACS"));
+    CHECK(argc==8);
+    int seconds=atoi(argv[1]),instant=!strcmp(argv[2],"immediate");
+    int any=!strcmp(argv[3],"anyflow")||!strcmp(argv[3],"both");
+    int nd=!strcmp(argv[3],"ndpi")||!strcmp(argv[3],"both");
+    struct limits limits={atoi(argv[4]),atoi(argv[5]),atoi(argv[6]),0};
+    int copy=!strcmp(argv[2],"copy"),bpf=0,nf=0;
+#ifdef ROUTER_NF
+    nf=!strcmp(argv[2],"nf");
+    // Managed sessions pass verified device bindings, or an explicit LAN.
+    CHECK(nf);
+#endif
+
+
+    const char *recording=getenv("AFQ_DISCOVERY");
+    int deep=recording && !strcmp(recording,"1") && (instant || !strcmp(argv[2],"buffered"));
+    CHECK((any||nd)&&(instant||copy||bpf||nf||!strcmp(argv[2],"buffered"))&&seconds>0&&seconds<=(deep?600:480));
+#ifdef FIELD_WINDOW
+    CHECK(limits.packets==8&&limits.deadline_ms==2000&&limits.max_flows==512&&seconds<=180);
+#else
+    CHECK(limits.max_flows<=64);
+    if(deep){
+        limits.packets=64;
+        limits.deadline_ms=10000;
+#ifdef AFQ_DEEP
+        openings.discovery=1;
+#endif
+    }else CHECK(limits.packets<=16&&limits.deadline_ms<=5000);
+#endif
+    const char *scope=getenv("AFQ_SCOPE_MACS");
+    if(!strcmp(argv[7],"lan")){
+        // A dynamically assigned LAN address joins automatically.
+        // Never infer this mode from an empty list or a missing MAC.
+        CHECK(scope&&!strcmp(scope,"lan")&&(nf||copy||instant||!strcmp(argv[2],"buffered")));
+        openings.whole_lan=1;
+    }else{
+        CHECK(select_ips(&openings,argv[7])==0);
+        CHECK(scope_init(&openings,scope) && scope_current());
+    }
+    alarm(seconds+15);
+    signal(SIGTERM,finish);signal(SIGINT,finish);signal(SIGHUP,finish);
+    struct brain *brain=nd?brain_open():NULL;
+    CHECK(!nd||brain);
+    struct worker *worker=nd?worker_new(brain,limits):NULL;
+#ifdef AFQ_SELECTIVE
+    const char *automatic=getenv("AFQ_SELECTIVE");
+    if(nf && automatic && !strcmp(automatic,"1"))worker_selective(worker);
+#endif
+    CHECK(!nd||worker);
+    pcap_t *pc=NULL;
+    struct pollfd fd[2]={{-1,POLLIN,0},{0,POLLIN,0}};
+#ifdef ROUTER_NF
+    __typeof__(&pcap_stats) stats_fn=NULL;
+    struct nf_consumer consumer={any,worker};
+    fd[0].fd=log_batch(4,2);
+    CHECK(fd[0].fd>=0 && !log_enable_ct(fd[0].fd));
+#else
+    void *lib=dlopen("libpcap.so.1",RTLD_NOW|RTLD_LOCAL);
+    CHECK(lib);
+    API(create);API(set_snaplen);API(set_timeout);API(set_promisc);API(activate);
+    API(compile);API(setfilter);API(freecode);API(datalink);API(setnonblock);
+    API(get_selectable_fd);API(next_ex);API(stats);API(close);
+    char error[PCAP_ERRBUF_SIZE],filter[2*70*DEVICE_LIMIT+720],sources[70*DEVICE_LIMIT],destinations[70*DEVICE_LIMIT];
+    CHECK(scope_filter(sources,sizeof(sources),"src",argv[7],copy));
+    CHECK(scope_filter(destinations,sizeof(destinations),"dst",argv[7],copy));
+
+    {
+    pc=create_fn(copy?"afqfp0":lan_device,error);
+    CHECK(pc&&set_snaplen_fn(pc,deep?DISCOVERY_PREFIX:LIVE_PREFIX)==0&&set_timeout_fn(pc,100)==0&&set_promisc_fn(pc,0)==0);
+    if(instant){API(set_immediate_mode);CHECK(!set_immediate_mode_fn(pc,1));}
+    CHECK(activate_fn(pc)==0&&datalink_fn(pc)==DLT_EN10MB);
+    // Exclude only the remote end. The selected PC itself uses private space.
+#define SKIP_NETS(D) D " net 0.0.0.0/8 or " D " net 10.0.0.0/8 or " D " net 127.0.0.0/8 or " D " net 169.254.0.0/16 or " D " net 172.16.0.0/12 or " D " net 192.168.0.0/16 or " D " net 224.0.0.0/3"
+    int flen=snprintf(filter,sizeof(filter),
+        "ip and (udp or tcp) and not tcp port 22 and "
+        "(((%s) and not (dst port 53 or dst port 123 or " SKIP_NETS("dst") ")) or "
+        "((%s) and not (src port 53 or src port 123 or " SKIP_NETS("src") ")))",sources,destinations);
+    CHECK(flen>0&&(size_t)flen<sizeof(filter));
+    struct bpf_program prog;
+    CHECK(!compile_fn(pc,&prog,filter,1,PCAP_NETMASK_UNKNOWN)&&!setfilter_fn(pc,&prog));
+    freecode_fn(&prog);
+    CHECK(!setnonblock_fn(pc,1,error));
+    fd[0].fd=get_selectable_fd_fn(pc);
+    }
+    CHECK(fd[0].fd>=0);
+
+#endif
+    struct capture_stats s={0};
+    unsigned prefixes=0;
+    uint64_t start=mono(),next=start,heartbeat=start;
+    puts("READY");
+
+    unsigned frame_limit=deep?UINT32_MAX:1000000u;
+    while(!stop&&s.frames<frame_limit){
+        uint64_t now=mono();
+        if(now-start>=1000ULL*seconds||now-heartbeat>6500)break;
+        if(now>=next){
+            if(!scope_current()){puts("SCOPE_CHANGED");break;}
+            metrics(pc,stats_fn,&s);next=now+1000;
+#if defined(ROUTER_NF) && defined(AFQ_DEEP)
+            if(any && openings.dirty){
+                struct timeval tv;gettimeofday(&tv,NULL);
+                extern int publish_fields(struct memory *,uint64_t);
+                if(publish_fields(&openings,tv.tv_sec*1000ULL+tv.tv_usec/1000))
+                    fprintf(stderr,"Field summary unavailable\n");
+            }
+#endif
+            if(worker){struct timeval t;gettimeofday(&t,NULL);worker_tick(worker,t.tv_sec*1000ULL+t.tv_usec/1000);}
+        }
+        int rc=poll(fd,2,250);
+        if(rc<0&&errno==EINTR)continue;
+        CHECK(rc>=0&&!(fd[0].revents&(POLLERR|POLLHUP|POLLNVAL)));
+        if(fd[1].revents){
+            char cmd[32];ssize_t n=read(0,cmd,sizeof(cmd));
+            if(n<=0||memchr(cmd,'!',n))break;
+            heartbeat=mono();
+        }
+        if(!(fd[0].revents&POLLIN))continue;
+#ifdef ROUTER_NF
+        CHECK(log_drain(fd[0].fd,nf_packet,&consumer,&s,0)>=0);
+#else
+
+        for(int j=0;j<128&&s.frames<frame_limit;j++){
+            struct pcap_pkthdr *hdr;const unsigned char *data;
+            int r=next_ex_fn(pc,&hdr,&data);CHECK(r>=0);
+            if(!r)break;
+            if(scope_misses)continue;
+            struct packet p={.frame=++s.frames,.wire=hdr->len,.ms=hdr->ts.tv_sec*1000ULL+hdr->ts.tv_usec/1000};
+            static unsigned char scratch[DISCOVERY_PREFIX];
+            int status=deep?decode_discovery(data,hdr->caplen,&p,scratch):decode_live(data,hdr->caplen,&p,scratch);
+            if(status!=1){if(status==-2)s.truncated++;else s.unsupported++;continue;}
+            if(!selected_pair(&openings,&p))continue;
+            if(p.original_payload)prefixes++;
+            s.accepted++;
+            if(any)remember(&p,&openings);
+            if(worker)worker_packet(&p,worker);
+#ifdef LAB_COMPARE
+            if(worker)note_label(&p,worker);
+#endif
+        }
+#endif
+    }
+    metrics(pc,stats_fn,&s);
+#ifdef ROUTER_NF
+    close(fd[0].fd);
+#else
+    if(pc)close_fn(pc);else close(fd[0].fd);
+    dlclose(lib);
+#endif
+    printf("PREFIX %u\n",prefixes);
+    if(worker){worker_end(worker,0,&s,1);brain_close(brain);}
+    if(any){
+        FILE *out=fopen("prefix.json","wx");
+        CHECK(out&&snapshot(out,&openings,time(NULL))==0&&!fclose(out));
+    }
+    puts(s.frames>=frame_limit?"END limit":stop?"END signal":mono()-start>=1000ULL*seconds?"END duration":"END stopped");
+    return 0;
+}

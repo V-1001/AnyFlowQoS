@@ -1,0 +1,8 @@
+{
+	"admin/network/anyflowqos": {
+		"title": "AnyFlowQoS",
+		"order": 60,
+		"action": { "type": "view", "path": "anyflowqos/overview" },
+		"depends": { "acl": [ "luci-app-anyflowqos" ] }
+	}
+}

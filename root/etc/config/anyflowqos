@@ -1,0 +1,48 @@
+# AnyFlowQoS settings. Written by the AnyFlowQoS page through rpcd (ubus call anyflowqos set_config), or by hand:
+#   uci set anyflowqos.global.rate_up=850000; uci commit anyflowqos   (procd reloads the service)
+config global 'global'
+	# off | monitor | active. New installs start Off so they never fight another QoS (SQM, qosify, QoSmate).
+	option mode 'off'
+	option enabled '1'
+	option tag '1'
+	option hostname_recognition '0'
+	option health '1'
+	option wan_if 'eth0'
+	option lan_if 'br-lan'
+	option ifb 'ifb-afq'
+	option rate_down '900000'
+	option rate_up '900000'
+	option shape_down '1'
+	option shape_up '1'
+	option framing 'noatm'
+	option ack_filter '0'
+	option multi_queue '0'
+	option rtt 'internet'
+	option overhead '44'
+	option mpu '84'
+	option when 'always'
+	# Shaping engine: cake | light (HTB + fq_codel) | hybrid (HFSC Game/Voice lanes + CAKE). Lane sizes in kbit/s.
+	option engine 'cake'
+	option hold '120'
+
+config group
+	option name 'Gaming'
+	option queue 'Gaming'
+	option shape '1'
+
+config group
+	option name 'Voice'
+	option queue 'Voice'
+	option shape '1'
+
+config group
+	option name 'Streaming'
+	option queue 'Video'
+
+config group
+	option name 'Everything else'
+	option queue 'Best effort'
+
+config group
+	option name 'Downloads'
+	option queue 'Bulk'

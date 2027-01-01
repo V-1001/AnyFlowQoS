@@ -1,0 +1,510 @@
+<header><div class="brand"><span class="mark" aria-hidden="true">∿</span> AnyFlow<span>QoS</span></div><span class="demo" id="demoLabel">Simulated network</span><div class="afq-theme" id="afqThemeWrap" hidden><small>Theme</small> <div class="afq-seg afq-seg-sm" id="afqTheme" role="radiogroup" aria-label="Page theme"><button type="button" role="radio" data-theme="luci" class="float-tip" data-tip="LuCI: follow your LuCI theme&#39;s colors (light or dark).">LuCI</button><button type="button" role="radio" data-theme="afq" class="float-tip" data-tip="AnyFlowQoS: our own dark look. It stays the same with any LuCI theme, so use it if your theme makes this page hard to read.">AnyFlowQoS</button></div></div><div class="afq-mode-wrap" id="afqModeWrap" hidden><small id="afqModeSave" role="status" class="save-state"></small><span class="afq-mode-warn float-tip" tabindex="0" role="note" aria-label="One QoS at a time" data-tip="Use one QoS plugin at a time. Before choosing Active, turn off SQM, qosify, QoSmate or any other QoS, or they will interfere. Monitor only is safe alongside them.">⚠</span><div class="afq-mode" id="afqMode" role="radiogroup" aria-label="AnyFlowQoS mode"><button type="button" role="radio" data-mode="off" data-tip="Off: stops everything AnyFlowQoS runs on the router (shaping, tagging, recognition and history). Your flows, library and settings are kept.">Off</button><button type="button" role="radio" data-mode="monitor" data-tip="Monitor only: removes everything that touches traffic (CAKE shaping, the download shaper and tagging) and keeps the read-only views: connections and history. Use it next to QoSmate, qosify or SQM.">Monitor only</button><button type="button" role="radio" data-mode="active" data-tip="Active: AnyFlowQoS shapes, tags and recognizes traffic by your policies.">Active</button></div></div></header>
+<main>
+<p id="afqModeNote" class="afq-mode-note" hidden></p><nav aria-label="Dashboard"><button data-view="monitor" aria-current="page">Flow monitor</button><button data-view="rules">QoS settings</button><button data-view="library">Flow library</button><button data-view="dpi">DPI &amp; recognition</button><button data-view="hardware">Hardware settings</button><button data-view="health" hidden>Health</button><button type="button" class="primary analyze-tab" id="analyze">Analyze flow</button></nav>
+<section id="monitor">
+<div class="heading"><div><h1>Flow monitor</h1><p>Analyze flow and summary cards follow the selected connection source.</p></div></div>
+<details class="game-sim"><summary>Simulate connections</summary><div class="connection-filters" id="sessions"></div><label><input id="downloadOpen" type="checkbox" checked> Steam download connection open</label></details>
+<div class="metrics"><article><label>Active connections</label><strong id="count"></strong><small id="activeScope"></small></article><article><label>Low latency flows</label><strong id="low"></strong><small id="lowScope"></small></article><article><label id="wanLabel">WAN shaping</label><strong id="cap"></strong><small id="trigger"></small><small id="wanRefresh" role="status" hidden></small></article></div>
+<article class="tiers" id="tierCard"><div class="tier-heading"><h2>CAKE tier use <small>· diffserv4</small> <span class="tip float-tip" tabindex="0" role="note" aria-label="tier help" data-tip="CAKE diffserv4 splits traffic into four tiers by DSCP mark. Each tier keeps its priority only while it uses less than its share of your WAN speed: Voice (Low latency) 25%, Video 50%, Best effort 100%, Bulk 6.25%. Over its share a tier is not cut off, but it loses its priority, so everything in it, your game included, waits like normal traffic. The shares come from the router's [[shaping rates|shapingRates]].">?</span></h2><small id="tierBadge" class="tier-badge-slot"></small><div class="tier-description"><small id="tierBase"></small> <small id="tierRefresh" role="status" hidden></small></div></div>
+<div class="tier-grid" id="tierGrid"></div><p id="tierNote" class="option-note"></p></article>
+<article class="chart"><div class="sectionhead"><h2>Traffic history</h2><div><button id="refreshHistory" type="button" title="Reload recorded traffic">Refresh history</button> <button id="toggleHistory" aria-controls="historyBody">Hide history</button></div></div>
+<div id="historyBody"><div class="connection-filters history-filters">
+<label><span class="label-tip float-tip" tabindex="0" data-tip="The graph shows speed in Mbps. Transferred shows recorded download and upload bytes for the selected range. Device history continues while enabled in AnyFlowQoS. Application and flow details use observed connections. Router: the router keeps WAN traffic, usage by tier (see [[CAKE tier use|tierCard]]) and shaping on/off in memory for 10 minutes (every 2 s) and 24 hours (per minute). Shaded areas = not shaping.">Range</span><select id="histRange"><option value="60">Last 60 s · live</option><option value="600">Last 10 min · this page</option><option value="r10">Last 10 min · router</option><option value="r24">Last 24 h · router</option></select></label><label>Device<select id="histDevice"><option value="">All devices</option></select></label>
+<label>Flow group<select id="histGroup"><option value="">All flow groups</option></select></label>
+<label>Queue<select id="histQueue"><option value="">All queues</option></select></label>
+<label>Activity<select id="histActivity"><option value="active">Active</option><option value="all">All connections</option></select></label>
+<label>Breakdown by<select id="histSplit"><option value="group">Flow group</option><option value="device">Device</option><option value="queue">Queue</option><option value="name" selected>Application</option><option value="networkOwner">Network owner</option></select></label>
+<button type="button" id="resetHistoryFilters" class="reset-filters" disabled>Reset filters</button></div>
+<p id="historyNote" class="option-note"></p><div class="traffic-panels"><div><h3>Bandwidth over time</h3><small id="rateScale"></small><div class="legend"><span>Download</span><span>Upload</span></div>
+<canvas id="plot" role="img" aria-label="Download and upload bandwidth over the selected range"></canvas><div class="axis"><span id="histAxisStart">60 seconds ago</span><span>Now</span></div></div>
+<div><h3 id="shareTitle">Who used your connection</h3><small id="shareScope">Download + upload</small><div class="share-panel"><div id="shareRing" aria-hidden="true"><b id="shareTotal"></b></div><div id="shareList"></div></div></div></div></div></article>
+<article class="connections"><div class="sectionhead"><div class="connection-heading"><h2>Connections <span class="tip float-tip" tabindex="0" role="note" aria-label="How to read this table" data-tip="Inspect shows one connection in detail; Show lists an application's connections. Connections with 0 Interest are hidden until you change the Interest filter. Totals add up the connections shown that had traffic recently; Interest on a group is its highest connection. Queue and flow group come from your flow groups. DSCP is the priority tag on each connection. A dash means unavailable.">?</span></h2><button type="button" id="expandConnections" aria-controls="connectionTable"><span aria-hidden="true">↔</span> Compact view</button></div><label id="sourceLabel" hidden>Connection source <select id="monitorSource"><option value="pc">This PC · live</option><option value="router">This router · live</option><option value="demo">Simulated network</option></select> <span class="tip float-tip" tabindex="0" role="note" aria-label="connection source help" data-tip="This PC: packets seen on this PC's Ethernet adapter, grouped by program, with DSCP marks. This router: every LAN device's connections from the router's connection table (conntrack), read over SSH once a second by tools\router_bridge.py, grouped by application like the PC view (change it with View). Read-only: nothing on the router is changed. Simulated network: demo data.">?</span></label><span id="routerControls" class="router-controls" hidden> <label title="WAN shows connections beyond the monitored LAN. LAN shows local IPv4 connections the router sees, including connections to its LAN address.">Network <select id="connectionNetwork"><option value="WAN" selected>WAN only</option><option value="LAN">LAN only</option><option value="all">All</option></select></label> <div id="devicePanel" popover="auto" aria-labelledby="devicePanelTitle"><strong id="devicePanelTitle">Filter Device</strong><div><button type="button" id="deviceSelectAll">All devices (including new)</button> <button type="button" id="deviceClearAll">Clear selection</button></div><div id="deviceChoices" role="group" aria-label="Devices shown in Connections"></div><button type="button" class="primary" popovertarget="devicePanel" popovertargetaction="hide">Done</button></div> <button type="button" id="recentHostnames" hidden>Recently seen hostnames</button> <label>View <select id="routerGroupBy"><option value="app">By application</option><option value="app-device">Application + device</option><option value="device">By device</option><option value="none">No grouping</option></select></label> <label>How found <select id="foundDetail"><option value="detailed">Detailed</option><option value="simple">Simple</option><option value="off">Off</option></select></label> <span class="tip float-tip" tabindex="0" role="note" aria-label="device and view help" data-tip="Device column filter: select any combination of LAN devices (named from the router&#39;s DHCP list, or its LAN IP). Selections stay checked across refreshes and apply in every view. View, By application: connections grouped under the saved flow they match (MapleStory), else the server&#39;s network owner (Cloudflare, Inc.), else the server address; Show lists each connection with its device. By device: each LAN device with its connections underneath. No grouping: one row per connection, so every column, Device included, sorts across all connections. How found: a chip next to each connection the router identified, saying how (Match endpoint, Server rule, Join signature, Flow match with its score, Auto). Detailed shows the evidence when you point at the chip, and a grey Near chip for connections that came close; Simple shows the chip only; Off hides the chips. Inspect always lists the evidence.">?</span></span></div>
+<div id="pcView" hidden><small id="pcStatus" role="status"></small>
+
+</div>
+<div><small id="matchCount" role="status"></small>
+<div id="ownerList" class="owner-line" hidden><small><span id="ownerListInfo"></span> · <button type="button" class="owner-btn" id="ownerListToggle" aria-expanded="false" aria-controls="ownerListPanel">Update…</button> <span id="ownerListStatus" role="status"></span></small><div id="ownerListPanel" class="owner-panel" hidden><small class="owner-warning">Downloads a new copy of the worldwide network owner list when one is available. If you are gaming or on a call, wait for a quieter moment; CAKE gives this transfer Bulk priority when AnyFlowQoS is shaping.</small> <button type="button" id="ownerListUpdate">Update network owners</button> <progress id="ownerListProgress" aria-label="Owner list download progress" hidden></progress></div></div><div class="connection-filters">
+<label class="conn-search"><span>Search <span class="tip float-tip" tabindex="0" role="note" aria-label="search help" data-tip="Type part of an IP address, a port, an application, a device or a network owner. Spaces separate words, and every word must match. Search also shows connections the Interest filter would hide.">?</span></span><input id="connSearch" type="search" placeholder="IP, port, app or device" autocomplete="off" spellcheck="false"></label>
+<label>Traffic counters<select id="counterDirection"><option value="both">Both directions</option><option value="down">Download to device</option><option value="up">Upload from device</option></select></label>
+<label>Bytes, packets and PPS over<select id="counterWindow"><option value="10">Last 10 seconds</option><option value="30">Last 30 seconds</option><option value="60" selected>Last 60 seconds</option><option value="300">Last 5 minutes</option></select></label>
+<fieldset class="interest-filter"><legend>Interest (0–100)</legend><select id="interestFilter" aria-label="Interest preset"><option value="all">Show all</option><option value="1">Above 0</option><option value="20">20 or more</option><option value="60">60 or more (looks like a game or call)</option><option value="custom">Custom range</option></select>
+<label>From <input id="interestMin" type="number" min="0" max="100" step="1" placeholder="0"></label><label>To <input id="interestMax" type="number" min="0" max="100" step="1" placeholder="100"></label><small id="interestError" role="status" class="field-error"></small></fieldset>
+<button type="button" id="clearFilters" class="reset-filters" disabled>Reset filters</button>
+</div>
+<div id="valuePicker" popover="auto" aria-labelledby="valueTitle"><strong id="valueTitle"></strong>
+<div><button type="button" id="pickAll">Select all</button> <button type="button" id="pickNone">Clear selection</button></div>
+<div id="valueChoices"></div><button type="button" class="primary" id="applyValues">Apply filter</button> <button type="button" id="cancelValues">Cancel</button></div>
+<details><summary class="columns-disclosure">Columns and scoring</summary><fieldset id="statColumns"><legend>Visible columns</legend></fieldset><p class="column-help"><small>Drag a column header to move it. Drag the edge of a header to change its width, or double-click the edge to fit it again.</small> <button type="button" id="resetColumns">Reset column order and widths</button></p><p>Interest (0–100) highlights likely games and calls first. Active streams and downloads earn up to 45 points by transfer rate. Quiet web connections earn at most 5. Hover a score to see what contributed. Priority (0–100) is the other side: what AnyFlowQoS already does with the connection, Low latency queue 60, saved flow 20, small steady two-way traffic up to 20. High Interest with low Priority is a game or call that is not prioritized yet. Either column can be hidden here. A connection marked “looks like a game or call” has high Interest but is not in Low latency yet: Inspect it and use Analyze this flow to save it. Inspect a connection for its breakdown. Bytes and packets cover the selected window or the time since the connection opened, whichever is shorter. DSCP is the tag on the traffic (on the router: the tag the router uses for CAKE).</p></details>
+<div class="scroll"><table id="connectionTable"><colgroup id="connectionCols"></colgroup><thead><tr id="connectionHead"></tr></thead><tbody id="rows"></tbody></table></div></div></article>
+</section>
+<section id="rules" hidden><div class="heading"><div><h1>QoS settings</h1><p>Set up top to bottom. Each part keeps its own options together.</p></div></div>
+<p id="routerSync" class="router-sync" role="status" hidden></p><div id="policyFeedback" hidden><progress aria-label="Saving"></progress><span id="policyStatus" role="status"></span></div>
+<details class="save-notes"><summary>How settings are applied</summary><p>Mode switches, FlowSense timing, and individual flow-group controls apply when selected. Shaping rates, advanced detection settings, and endpoint selections wait for their Apply button. Use Discard to clear a draft.</p><p>Saving… stays visible while the router saves your changes. Applied to router confirms the policy is loaded. Saved to library confirms a library edit.</p></details>
+<h2 class="policy-step"><span>1</span> Turn it on (or off)</h2><p id="offloadNote" class="line-warn" role="note" hidden></p>
+<article class="setting turn-on" id="turnOn"><div id="routerShaping" class="router-marking" hidden><h3 class="sub-head">Shaping on the router <span class="tip float-tip" tabindex="0" role="note" aria-label="router shaping help" data-tip="These are the router&#39;s own settings (saved on the router, kept across reboots). The [[rate|shapingRates]] is what CAKE shapes to: set it a little below your real line speed, about 90–95%, so the queue forms in the router where CAKE can prioritize. The [[line speed|lineDown]] above is only the reference for the page&#39;s bars.">?</span></h3><p class="rs-switches"><input type="checkbox" id="rsEnabled" hidden><label><input type="checkbox" id="rsShape"> <span class="label-tip float-tip" tabindex="0" data-tip="Full QoS: AnyFlowQoS tags your traffic (your [[flow groups|policies]] and [[Auto-prioritize|auto]]) and CAKE shapes your line to the [[shaping rates|shapingRates]] so tagged traffic goes first, as set in [[When to shape|whenSeg]]. Unticked: no shaping, full speed.">QoS and shaping</span></label><label><input type="checkbox" id="rsTag"> <span class="label-tip float-tip" tabindex="0" data-tip="Tag only (no shaping) is for when another device shapes, for example SQM or your ISP router: AnyFlowQoS adds the priority tags, the other device does the shaping.">No QoS, tag traffic only</span></label></p><p class="turn-on-note">Pick one. Untick both and AnyFlowQoS leaves all traffic alone.</p><p hidden><small id="rsPolicy"></small></p><p><small id="rsStatus" role="status" class="save-state"></small></p></div><div class="turn-on-auto" id="autoArticle"><label><input type="checkbox" id="auto" aria-describedby="autoSave"> Auto-prioritize games and calls</label><span id="autoSave" class="save-state"></span>
+<p class="turn-on-note">Looks for game- and call-like patterns in unknown UDP traffic. Choose a destination for Auto matches in Advanced settings. Saved flows use their flow group settings.</p>
+<p class="auto-shape-row"><label><input type="checkbox" id="autoShapeOn"> <span class="label-tip float-tip" tabindex="0" data-tip="Let matching games and calls start [[FlowSense|whenSeg]]. After the last trigger ends, the [[timer|shapeHold]] controls how long shaping stays on. With this off, matches can still get Low latency.">Can start FlowSense shaping</span></label> <span id="autoShapeSave" role="status" class="save-state"></span></p>
+<details class="advanced" id="autoAdvanced"><summary>Advanced auto-prioritize settings <span class="tip float-tip" tabindex="0" role="note" aria-label="About advanced auto-prioritize settings" data-tip="Packet size and web traffic settings apply to low latency. Choose devices, skip VPN tunnels, or exclude addresses and ports for Low latency. Bulk has its own settings.">?</span></summary>
+<section class="auto-group"><h3>Low latency detection <small>unrecognized traffic only</small></h3>
+<div class="auto-limits"><label>Low latency at or below (bytes) <span class="tip" tabindex="0" role="note" aria-label="Sets the largest average packet size that qualifies for Low latency. The Downloads limit and the 1.5 Mbps cap take priority." data-tip="Sets the largest average packet size that qualifies for Low latency. The [[Downloads limit|bulkInput]] and the 1.5 Mbps cap take priority.">?</span> <input id="thresholdInput" type="number" min="64" max="1500" step="1" required></label>
+
+</div>
+<div id="autoRouting">
+<label>Destination <select id="autoDestination"><option value="automatic">Automatic</option><option value="gaming">Gaming</option><option value="voice">Voice</option></select></label>
+<label>Automatic fallback <select id="autoFallback"><option value="voice">Voice</option><option value="gaming">Gaming</option></select></label>
+<label><input type="checkbox" id="autoReassess"> Reassess changing traffic</label>
+<small>Automatic estimates the lane from packet rates and sizes. Reassessment waits six seconds before switching lanes.</small>
+</div>
+<label class="mirror-option"><input type="checkbox" id="autoMirror"> Also check download packet size <span class="tip float-tip" tabindex="0" role="note" aria-label="A small average upload packet size can qualify the connection for Low latency. Turn this on to let small download packets qualify it too. The Downloads limit still takes priority." data-tip="A small average upload packet size can qualify the connection for Low latency. Turn this on to let small download packets qualify it too. The [[Downloads limit|bulkInput]] still takes priority.">?</span> <small>(Downloads still wins)</small></label>
+<fieldset class="auto-devices" id="autoDevices"><legend>Auto-prioritize on</legend>
+<label><input type="radio" name="autoDeviceMode" value="all"> All devices</label>
+<label><input type="radio" name="autoDeviceMode" value="include"> Only selected devices or groups</label>
+<div id="autoDeviceChoices" class="auto-device-choices"></div>
+<p id="autoDeviceWarn" class="line-warn" role="status" hidden>No devices match this selection.</p>
+<p class="option-note"><button type="button" class="profile-link" data-goto="manageDevices">Manage device groups</button></p></fieldset>
+<p class="auto-actions"><button id="recommendSize">Recommend from my Flow library</button> <button id="resetThreshold">Restore low latency defaults</button></p>
+<details class="inline-help"><summary>How these limits work</summary><p>For unknown UDP connections, the router compares the average upload packet size with the Low latency limit. With Also check download packet size enabled, either direction can qualify the connection. Auto admits two-way UDP at 30 packets/s or more, up to 1.5 Mbps in each direction, after three of four qualifying samples. Automatic uses Gaming for fast game-like exchanges, Voice for balanced small packets near 50 packets/s each way, and your fallback for uncertain traffic. With reassessment on, an admitted connection above 1.5 Mbps moves to Video after six sustained seconds. Fixed destinations keep the selected lane. If a lane is disabled, Auto tries Voice, Gaming, then Best effort. After ten seconds without a qualifying sample, the Auto boost expires. A saved flow can take over with its own queue.</p></details></section>
+
+<section class="auto-group"><h3>Skip during Auto-prioritize</h3><p class="option-note">Skip these ports when checking unknown traffic. Saved flows still follow their flow group settings.</p>
+<label><input type="checkbox" id="autoSkipWeb"> Web traffic <small>(UDP 443 and 80: browsers, YouTube. Kept out of Low latency only: a big download can still go to Downloads)</small></label>
+<label><input type="checkbox" id="autoSkipVpn"> VPN tunnels <small>(WireGuard 51820, OpenVPN 1194, IPsec 500 and 4500, L2TP 1701 and PPTP 1723)</small></label>
+<p id="vpnNote" class="option-note"></p></section>
+<section class="auto-group"><h3>Never auto-prioritize</h3>
+<details id="autoNeverPicker" class="detector-exclusion-picker"><summary>Exclude devices and groups · <span id="autoNeverCount">None selected</span></summary>
+<fieldset id="autoNeverFields" class="auto-devices" aria-label="Excluded devices and groups"><div id="autoNeverChoices" class="auto-device-choices"></div></fieldset>
+<label id="autoExcludeLabel" for="autoExclude">IP addresses and ports</label>
+<p class="option-note">One entry per line. Enter a device or server IP, network range, port, or IP and port together (for example <code>203.0.113.5 1194</code>).</p>
+<textarea id="autoExclude" rows="3" aria-label="Never auto-prioritize by IP address or port"></textarea>
+<p id="excludeError" role="status" class="field-error"></p></details>
+</section>
+</details><p id="bulkSwitchRow"><label><input id="bulkDetect" type="checkbox" aria-describedby="bulkSave"> Detect bulk transfers</label> <span id="bulkSave" class="save-state" role="status"></span></p>
+<details class="advanced" id="bulkAdvanced"><summary>Advanced Bulk detection settings</summary><section class="auto-group"><div class="auto-limits"><label>Transfer rate above (Mbps, 0 = off) <span class="tip" tabindex="0" role="note" aria-label="Sustained upload or download above this rate qualifies for Bulk. It goes back when it slows down. Set to 0 to turn this off." data-tip="Sustained upload or download above this rate qualifies for Bulk. It goes back when it slows down. Set to 0 to turn this off.">?</span> <input id="bulkInput" type="number" min="0" max="100000" step="1" required></label></div><p class="option-note">Parallel detection combines active connections from one device to the same service port and IPv4 /24, in the same direction and protocol. Choose which devices and endpoints qualify for Bulk below.</p><button type="button" id="resetBulk">Restore bulk threshold default</button></section><section class="auto-group" id="bulkTransferOptions"><label>Protocols <select id="bulkProtocol"><option value="both">TCP and UDP</option><option value="tcp">TCP only</option><option value="udp">UDP only</option></select></label>
+<label><input id="bulkParallel" type="checkbox"> Detect parallel transfers</label>
+<label>Minimum parallel connections <input type="number" required min="2" max="64" step="1" id="bulkConnections"></label>
+<label>Minimum bytes per parallel connection <input type="number" required min="1" max="1000000000" step="1" id="bulkMinBytes"></label>
+<label>Seconds above threshold <input type="number" required min="2" max="300" step="1" id="bulkEnter"></label>
+<label>Seconds before release <input type="number" required min="2" max="600" step="1" id="bulkRelease"></label>
+</section><fieldset class="auto-devices" id="bulkDevices"><legend>Detect bulk transfers on</legend>
+<label><input type="radio" name="bulkDeviceMode" value="all"> All devices</label>
+<label><input type="radio" name="bulkDeviceMode" value="include"> Only selected devices or groups</label>
+<div id="bulkDeviceChoices" class="auto-device-choices"></div>
+<p id="bulkDeviceWarn" class="line-warn" role="status" hidden>No devices match this selection.</p>
+<p class="option-note"><button type="button" class="profile-link" data-goto="manageDevices">Manage device groups</button></p></fieldset>
+<section class="auto-group"><label><input type="checkbox" id="bulkSkipVpn"> Skip VPN tunnels <small>(WireGuard 51820, OpenVPN 1194, IPsec 500 and 4500, L2TP 1701 and PPTP 1723)</small></label></section>
+<section class="auto-group"><h3>Exclude from Bulk detection</h3>
+<details id="bulkNeverPicker" class="detector-exclusion-picker"><summary>Exclude devices and groups · <span id="bulkNeverCount">None selected</span></summary>
+<fieldset id="bulkNeverFields" class="auto-devices" aria-label="Excluded devices and groups"><div id="bulkNeverChoices" class="auto-device-choices"></div></fieldset>
+<label id="bulkExcludeLabel" for="bulkExclude">IP addresses and ports</label>
+<p class="option-note">One entry per line. Enter a device or server IP, network range, port, or IP and port together (for example <code>203.0.113.5 1194</code>).</p>
+<textarea id="bulkExclude" rows="3" aria-label="Exclude from Bulk detection by IP address or port"></textarea><p id="bulkExcludeError" role="status" class="field-error"></p></details></section></details>
+<p id="hostnameSwitchRow"><label><input id="rsHostname" type="checkbox" disabled> Lightweight hostname recognition</label> <small id="rsHostnameStatus" role="status"></small><br><small id="rsHostnameHelp">The router reads visible TLS SNI during the opening handshake of each new connection. If playback is already connected, the next connection is the next chance to see the hostname. A recent, unambiguous DNS answer from the same device can also identify the hostname.</small></p>
+<p id="hostnameMemoryRow"><label>Remember hostname for reconnects <select id="hostnameMemory"><option value="0">Off</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select></label><br><small id="hostnameMemoryHelp">Applies to all saved hostname flows. A reconnect to the same server IP, port and protocol from the same device can reuse the last confirmed match. Inspect labels it as inferred.</small></p>
+<p class="auto-actions"><button id="applyThreshold" class="primary" disabled>Apply detection settings</button> <button id="discardDetection" disabled>Discard</button> <span id="thresholdSave" role="status" class="save-state"></span></p><p id="autoNoDevices" class="line-warn" role="status" hidden>⚠ Auto-prioritize is on, but its selection matches no devices. Change this under Advanced settings › Auto-prioritize on.</p><p id="autoShapeStatus" class="group-status"></p></div></article>
+<h2 class="policy-step qos-dep"><span>2</span> Shape your speeds</h2>
+<article class="setting qos-dep" id="wanEditor"><div class="speed-ref" id="speedRef"><div class="line-block" id="lineSpeed"><h3 class="sub-head">Line speed <span class="tip float-tip" tabindex="0" role="note" aria-label="line speed help" data-tip="The best result you get from your own wired speed tests with [[shaping|rsShape]] off. It is not a limit and changes nothing on the router. AnyFlowQoS uses it as the reference in [[CAKE tier use|tierCard]] when nothing is being shaped.">?</span></h3>
+<p>Run your own wired speed tests and enter the best result you get. Optional, for reference only.</p>
+<form id="lineForm" class="line-speed"><label>Download (Mbps) <input type="number" id="lineDown" min="0.1" step="0.1" placeholder="e.g. 932"></label>
+<label>Upload (Mbps) <input type="number" id="lineUp" min="0.1" step="0.1" placeholder="e.g. 925"></label>
+<button class="primary" id="saveLine" disabled>Save line speed</button><span id="lineSave" role="status" class="save-state"></span></form></div></div><h3 class="sub-head" id="engineHead" tabindex="-1">Shaping engine <span class="tip float-tip" tabindex="0" role="note" aria-label="shaping engine help" data-tip="How the router shapes. CAKE is one smart queue that sorts traffic into tiers. fq_codel is lighter on the router's processor. Hybrid gives Low latency (Games) and Low latency (Voice) separate lanes. CAKE and fq_codel each combine both low latency queues into one class. Your flow groups, tags and rates stay the same with every engine.">?</span></h3><fieldset class="rate-choice engine-choice" id="engineChoice"><legend>Engine</legend><label class="rate-option"><input type="radio" name="enginePick" value="cake"> <span><strong>CAKE</strong> <em class="rate-badge">recommended</em><small>One smart queue for everything, with the Voice, Video, Best effort and Bulk tiers your flow groups pick (both low latency queues use the Voice tier). Works with multi-queue CAKE. Best for most routers.</small></span></label><label class="rate-option"><input type="radio" name="enginePick" value="light"> <span><strong>fq_codel · light</strong><small>Uses less of the router's processor. HTB holds your rates and fq_codel keeps queues short, in three classes: Low latency, Normal and Bulk. For weaker routers (such as a GL.iNet Flint 2) when CAKE can't keep up with your speed.</small></span></label><label class="rate-option"><input type="radio" name="enginePick" value="hybrid"> <span><strong>Hybrid · HFSC + CAKE + fq_codel</strong> <em class="rate-badge">gaming</em><small>Low latency (Games) and Low latency (Voice) each have a sustained rate you can set for download and upload. Apps’ own voice marks also use Low latency (Voice). Both low latency lanes and Bulk use fq_codel. Video and Best effort use CAKE. When both are busy, Video gets twice the share of Best effort. Either can borrow unused bandwidth.</small></span></label><div id="hybridLanes" class="hybrid-lanes" hidden><p class="lanes-title">Lane sizes <small>(Mbps, each direction)</small></p><div class="lane-grid"><span></span><span>Download</span><span>Upload</span><span>Low latency (Games)</span><div class="advisor-field" data-direction="Download"><input type="number" id="gameDown" min="0.1" max="10000" aria-describedby="laneLimits laneError" step="0.001" aria-label="Low latency (Games) download in Mbps"><small aria-hidden="true">Mbps</small><span id="gameDownAdvice" hidden><button type="button" data-advisor-rate="static_kbps" disabled>Fixed</button><button type="button" data-advisor-rate="adaptive_kbps" disabled>Adaptive</button></span></div><div class="advisor-field" data-direction="Upload"><input type="number" id="gameUp" min="0.1" max="10000" aria-describedby="laneLimits laneError" step="0.001" aria-label="Low latency (Games) upload in Mbps"><small aria-hidden="true">Mbps</small><span id="gameUpAdvice" hidden><button type="button" data-advisor-rate="static_kbps" disabled>Fixed</button><button type="button" data-advisor-rate="adaptive_kbps" disabled>Adaptive</button></span></div><span>Low latency (Voice)</span><div class="advisor-field" data-direction="Download"><input type="number" id="voiceDown" min="0.1" max="10000" aria-describedby="laneLimits laneError" step="0.001" aria-label="Low latency (Voice) download in Mbps"><small aria-hidden="true">Mbps</small><span id="voiceDownAdvice" hidden><button type="button" data-advisor-rate="static_kbps" disabled>Fixed</button><button type="button" data-advisor-rate="adaptive_kbps" disabled>Adaptive</button></span></div><div class="advisor-field" data-direction="Upload"><input type="number" id="voiceUp" min="0.1" max="10000" aria-describedby="laneLimits laneError" step="0.001" aria-label="Low latency (Voice) upload in Mbps"><small aria-hidden="true">Mbps</small><span id="voiceUpAdvice" hidden><button type="button" data-advisor-rate="static_kbps" disabled>Fixed</button><button type="button" data-advisor-rate="adaptive_kbps" disabled>Adaptive</button></span></div></div><small id="laneLimits">Enter 0.1–10,000 Mbps per lane. Enabled Games and Voice lanes together can use up to 50% of each direction’s shaping rate.</small><p id="laneError" class="field-error" role="status" hidden></p><p id="laneGroups" class="lane-groups"></p><small id="laneHelp">Set each sustained rate above the traffic you expect in that lane. Together, the two low latency rates can use up to half of each direction’s shaping rate. A game uses well under 1 Mbps per player, so 10 Mbps leaves lots of room.</small><section id="laneAdvisor" hidden aria-labelledby="advisorTitle">
+<label id="advisorTitle"><input id="lane_advisor" type="checkbox" aria-label="Collect seven days of HFSC lane history"> HFSC Lane Advisor</label>
+<details id="advisorDetails"><summary>How rates are calculated</summary>
+<p id="advisorSummary"></p><p>Fixed uses the 99th percentile of sustained demand in active 30-second windows. Adaptive uses the 95th and estimates coverage with your padding, hold and maximum. Rates below 0.1 Mbps round up to 0.1.</p>
+<div id="advisorRows"></div>
+<p>The router collects up to seven days in RAM with this page closed. A reboot clears history. Choose a rate beside a lane field, then save your shaping changes.</p></details>
+</section><section id="adaptiveLaneSettings" hidden>
+<p class="lanes-title">Adaptive HFSC LaneRate</p>
+<label><input id="lane_adaptive" aria-label="Adaptive HFSC LaneRate" type="checkbox"> Adjust lane rates to measured traffic</label>
+<small>The lane sizes above are your saved baselines. Gaming and Voice track upload and download separately. Two consecutive samples at 70% of baseline activate padding on the baseline. Above baseline, padding follows demand. Each guarantee follows the highest padded demand confirmed within the peak hold window. Games and Voice together can use up to half the shaping rate.</small>
+<div id="adaptiveLaneOptions">
+<div class="lane-grid"><span>Adjust lane</span><span>Max download (Mbps)</span><span>Max upload (Mbps)</span><label><input type="checkbox" id="lane_adaptive_game" aria-label="Adjust Games lane"> Games</label><input type="number" min="0.1" max="10000" step="0.001" id="lane_max_game_down" aria-label="Games maximum download in Mbps"><input type="number" min="0.1" max="10000" step="0.001" id="lane_max_game_up" aria-label="Games maximum upload in Mbps"><label><input type="checkbox" id="lane_adaptive_voice" aria-label="Adjust Voice lane"> Voice</label><input type="number" min="0.1" max="10000" step="0.001" id="lane_max_voice_down" aria-label="Voice maximum download in Mbps"><input type="number" min="0.1" max="10000" step="0.001" id="lane_max_voice_up" aria-label="Voice maximum upload in Mbps"></div><label>Padding (%) <input type="number" min="0" max="100" step="1" id="lane_padding" aria-label="Padding percent"></label>
+<label>Peak hold window <select id="lane_hold" aria-label="Peak hold window"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="120">120 seconds</option></select></label>
+</div><p id="effectiveLaneRates" class="hint"></p></section></div><small class="rate-choice-note">Picking an engine changes nothing yet: it is applied when you select <b>Apply shaping changes</b> below. Switching rebuilds the shaper, which drops anything queued at that moment (a fraction of a second), so don't switch in the middle of a match.</small></fieldset><h3 class="sub-head" id="shapingRates" tabindex="-1">Shaping rates</h3><div class="rate-control"><fieldset class="rate-choice"><legend>WAN rate control</legend><select id="rateMode" hidden style="display:none" aria-hidden="true" tabindex="-1"><option value="fixed">Fixed CAKE</option><option value="adaptive">Adaptive CAKE</option></select><label class="rate-option"><input type="radio" name="rateModePick" value="fixed"> <span><strong>Fixed CAKE</strong><small>Shapes to the rates you enter below, all the time it shapes. Steady and predictable. Best for stable lines such as fiber or cable.</small></span></label><label class="rate-option"><input type="radio" name="rateModePick" value="adaptive"> <span><strong>Adaptive CAKE</strong> <span class="adaptive-sub">· cake-autorate</span> <em class="rate-badge">advanced</em><small>Moves the rate between a minimum and maximum you set, based on measured delay, while shaping is on. For lines whose speed changes (LTE/5G, Starlink, busy DSL or cable). It pings a few public servers several times a second while it runs. On stable fiber a well-set fixed rate is usually just as good.</small></span></label><small class="rate-choice-note">Picking an option changes nothing yet: it is only applied when you select <b>Apply shaping changes</b> below.</small></fieldset>
+<label><input type="checkbox" id="multiQueue" aria-describedby="mqHelp mqEffective"> Multi-queue CAKE (cake_mq)</label>
+<small id="mqEffective" hidden></small>
+<p id="rateHelp"></p></div><div class="wan-direction"><label><input type="checkbox" id="shape_down"> Shape download</label> <label id="downLabel"><input type="number" id="downKbps" aria-label="Download rate in kbit/s" min="1000" max="10000000" step="1" required> kbit/s</label></div>
+<div class="wan-direction"><label><input type="checkbox" id="shape_up"> Shape upload</label> <label id="upLabel"><input type="number" id="upKbps" aria-label="Upload rate in kbit/s" min="1000" max="10000000" step="1" required> kbit/s</label></div>
+<div id="adaptiveSettings" hidden><p>Set shaping limits for each direction in kbit/s (900000 = 900 Mbps). These limits cap traffic. They do not reserve bandwidth or guarantee an ISP speed. Turn adjustment off to keep that direction’s fixed limit.</p><div id="adaptiveDirections"></div></div>
+<p id="ratePreview"></p>
+<details id="advancedWan" class="advanced rate-advanced"><summary>Advanced shaping settings</summary><p class="adv-caution"><strong>Most connections never need these.</strong> AnyFlowQoS starts on safe defaults (Fiber profile: overhead 44, minimum packet 84, RTT Internet, ACK filter off). Change them only if you know your connection needs it, then test latency under load. <button type="button" class="profile-link" id="advDefaults">Restore safe defaults</button> <small>(you still choose Apply shaping changes)</small></p>
+<h3 class="sub-head">Shaping interface</h3><p id="wanInterface">Waiting for OpenWrt WAN information…</p>
+<h3 class="sub-head">Link-layer compensation</h3><p>Account for the extra bytes your internet connection carries with each packet.</p>
+<div class="wan-options"><label>Connection profile <select id="linkProfile"><option value="custom">Current settings (custom)</option><option value="fiber">Fiber (GPON / XGS-PON)</option><option value="fiberPppoe">Fiber with PPPoE</option><option value="docsis">Cable (DOCSIS)</option><option value="ethernet">Ethernet</option><option value="vlan">Ethernet with one VLAN</option><option value="pppoePtm">VDSL2 · PPPoE over PTM</option><option value="pppoeAtm">ADSL · PPPoE LLC over ATM</option></select></label>
+<label>Framing <select id="framing"><option value="noatm">No ATM or PTM</option><option value="ptm">PTM</option><option value="atm">ATM</option></select></label></div>
+<div class="wan-options"><label>Overhead <input id="overhead" type="number" min="0" max="256" step="1" required> bytes</label>
+<label>Minimum packet size <input id="mpu" type="number" min="0" max="256" step="1" required> bytes</label></div>
+<div class="wan-options"><label>Upload ACK filtering <select id="ack_filter"><option value="off">Off</option><option value="on">On</option></select></label>
+<label>CAKE RTT preset <select id="rtt"><option value="internet">Internet (100 ms)</option><option value="regional">Regional (30 ms)</option><option value="metro">Metro (10 ms)</option><option value="satellite">Satellite (1 s)</option></select></label></div>
+<small>ACK filtering can help when upload capacity is limited. RTT tunes how CAKE manages its queues.</small></details>
+<details><summary>How should I choose my rates?</summary><p>Run several wired speed tests with shaping off and other traffic quiet. Measure download and upload separately. For Fixed CAKE, start around 90% of a speed you consistently reach in each direction, then test latency under load and tune. For Adaptive CAKE, use repeatable results from good conditions to choose each Maximum. A limit above the available speed can let a queue build upstream of the shaper.</p></details>
+<div class="wan-actions"><button type="button" class="primary" id="applyWan" disabled>Apply shaping changes</button><button type="button" id="discardWan" disabled>Discard changes</button></div><small id="wanSave" role="status">Edit the rates, then apply your changes together.</small></article>
+<h2 class="policy-step qos-dep"><span>3</span> When to shape</h2>
+<article class="setting qos-dep" id="whenCard"><div class="when-row"><div class="afq-seg" id="whenSeg" tabindex="-1" role="radiogroup" aria-label="When to shape"><button type="button" role="radio" data-when="needed">FlowSense</button><button type="button" role="radio" data-when="always">Always</button></div> <span class="tip float-tip" tabindex="0" role="note" aria-label="when to shape help" data-tip="FlowSense applies your [[shaping rates|shapingRates]] when the router detects traffic in your [[trigger list|shapeTriggers]]. Always applies those rates all the time.">?</span><select id="shapeWhen" hidden><option value="needed">FlowSense</option><option value="always">Always</option><option value="mark">Mark only</option></select> <small id="whenSave" role="status" class="save-state"></small></div><p class="when-summary" id="whenSummary"><span class="label-tip float-tip" tabindex="0" data-tip="A [[flow group|policies]] appears here when Turns shaping on is enabled for that group. Auto-prioritized games and calls can also start shaping if you enable [[Can turn shaping on|autoShapeOn]] under [[Auto-prioritize|auto]]." id="whenSummaryLabel">Traffic that starts shaping</span>: <small id="shapeTriggers"></small></p><label id="holdLabel">Keep shaping after traffic ends <select id="shapeHold"><option value="0">Stop right away</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="600">10 minutes</option></select> <span class="tip float-tip" tabindex="0" role="note" aria-label="Keep shaping after traffic ends help" data-tip="The timer starts when the last flow that triggered shaping ends. If another matching flow appears before the timer expires, shaping stays on. This covers brief gaps, like a game changing servers.">?</span></label><p id="markNote" class="option-note" hidden></p></article>
+<article class="chart" id="autoratePanel" hidden><div class="sectionhead"><h2>Autorate monitor</h2><span class="demo">Simulated data</span></div>
+<p id="autorateStatus"></p>
+<details id="autorateHistory"><summary>Show rolling history</summary>
+<div id="autoratePlots"></div>
+</details></article>
+
+<h2 class="policy-step"><span>4</span> Flow groups</h2>
+<section class="group-list" aria-labelledby="groupListTitle"><div class="sectionhead"><h2 id="groupListTitle" class="visually-hidden">Flow groups</h2><div><button type="button" id="manageDevices">Manage device groups</button> <button type="button" id="addGroup">Add flow group</button></div></div><p class="option-note">Flow groups match on all devices by default. To limit a group to specific devices, start with <button type="button" class="profile-link" data-goto="manageDevices">Manage device groups</button>, then select those groups under <strong>Match on</strong>.</p><div id="routerFollow" class="router-follow" hidden><label><input type="checkbox" id="rsRecognize"> <span class="label-tip float-tip" tabindex="0" data-tip="When a saved flow (like MapleStory) shows up on a server it wasn&#39;t saved with, AnyFlowQoS still recognizes it and gives it its [[flow group|policies]]&#39;s queue. It then also counts as active for [[FlowSense|whenSeg]] shaping. It doesn&#39;t affect [[Auto-prioritize|auto]], which handles traffic you haven&#39;t saved. Off: only the exact saved servers are recognized.">Follow saved flows to new servers</span></label> <small id="rsFollowStatus" role="status" class="save-state"></small><br><label><input type="checkbox" id="rsFirstPkt"> <span class="label-tip float-tip" tabindex="0" data-tip="Optional, for a deeper look. The router keeps the first 8 packets each way (first 64 bytes of each) of every new two-way UDP connection, in RAM only (2 MB at most), for as long as the connection lasts plus 2 minutes. Analyze flow can then add how a game or call starts to a saved flow. Nothing is written to disk or sent anywhere; turning this off deletes it. Needs tcpdump-mini, kmod-dummy and kmod-nft-dup-inet.">First-packet inspection (UDP joins)</span></label> <small id="rsFirstPktStatus" role="status" class="save-state"></small><br><label class="sub-option"><input type="checkbox" id="rsFirstPktLimit"> <span class="label-tip float-tip" tabindex="0" data-tip="Keep first packets only for chosen devices: the device groups [[Auto-prioritize|autoDevices]] is limited to, and the device groups your flow groups match on. Cameras and smart-home devices then cost nothing here. With no device groups chosen anywhere, all devices are kept.">Only for chosen devices</span></label> <small id="rsFirstPktLimitStatus" role="status" class="save-state"></small></div><div class="connection-filters group-tools" id="groupTools" hidden><label>Search flow groups<input id="groupSearch" type="search" placeholder="Name"></label><label>Queue<select id="groupQueueFilter"><option value="">All queues</option></select></label><label>Turns shaping on<select id="groupShapeFilter"><option value="">Any</option><option value="yes">Yes</option><option value="no">No</option></select></label><label>Status<select id="groupStatusFilter"><option value="">Any status</option></select></label><button type="button" id="groupFiltersReset" class="reset-filters">Reset filters</button></div><div class="group-trigger-tools"><strong>Shaping triggers</strong> <button type="button" id="enableGroupTriggers">Enable all groups</button> <button type="button" id="disableGroupTriggers">Disable all groups</button> <small id="groupTriggerSave" class="save-state" role="status"></small></div><p id="queueMigrationNote" class="queue-migration" role="status" hidden></p><p id="groupCount" class="group-count"></p><div id="policies" tabindex="-1"></div><div id="routerMarking" class="router-marking" hidden><h3 class="sub-head">On the router</h3><p><button type="button" class="primary" id="applyRouter" disabled>Apply to router</button> <span id="applyStatus" role="status"></span> <span class="tip float-tip" tabindex="0" role="note" aria-label="apply to router help" data-tip="Sends your saved flows to the router so it marks their packets for CAKE: Low latency (Games) = VA and Low latency (Voice) = EF (both use the Voice tier), Video = AF41, Bulk = CS1. Best effort is left alone. It uses each flow&#39;s Match endpoints and server rules, only for traffic from your LAN to the internet, and only ever raises a mark (Bulk only applies to unmarked traffic). The router copies the mark onto the download too. A router restart clears it; apply again afterwards.">?</span></p><p><label><input type="checkbox" id="liveMarking" checked> Also mark connections recognized right now</label> <span class="tip float-tip" tabindex="0" role="note" aria-label="live marking help" data-tip="Games change servers and channels, so saved endpoints are not enough. While this page is open, connections it recognizes as a saved flow (for example MapleStory on a new channel) are sent to the router as well. Each one expires after 5 minutes unless the page sees it again.">?</span> <small id="liveStatus" role="status"></small></p><details id="routerRules"><summary>Router rules</summary><div id="routerRulesBody"><p>Loading…</p></div></details></div></section>
+
+</section>
+<section id="library" hidden><div class="heading"><div><h1>Flow library</h1><p>Each saved flow uses fingerprints to recognize matching connections across devices. Expand a flow to see its recordings and servers.</p></div></div><div class="connection-filters"><label>Search flows<input id="librarySearch" type="search" placeholder="Flow, application or category"></label><button type="button" id="newManualFlow" class="primary">Create flow</button>
+<label>Flow group<select id="libraryGroup"><option value="">All flow groups</option></select></label>
+<button id="resetLibrary" class="reset-filters" type="button">Reset filters</button><small id="libraryCount" role="status"></small></div>
+<details id="afqApplications">
+<summary>nDPI library <small id="afqAppSummary"></small></summary>
+<p>A confirmed application can assign a lane when you save a matching flow in Recently seen activity. “Seen with” means both Brains recognized at least one of the same connections.</p>
+<div class="connection-filters">
+<label>Show<select id="afqAppScope"><option value="all">All applications</option><option value="extra" id="afqListOnly" hidden>Library updates</option><option value="seen">Observed in test</option><option value="linked">Seen with a saved flow</option></select></label>
+<button type="button" id="afqAppRefresh">Refresh test results</button>
+<small id="afqAppCount" role="status"></small>
+</div>
+<small id="afqListDate"></small><small id="afqAppSource"></small>
+<div id="afqAppList"></div>
+<button id="afqAppMore" type="button" hidden>Show more</button>
+</details>
+<style>
+.afq-app #afqApplications{margin:12px 0 16px;padding:12px 14px;border:1px solid currentColor;border-radius:8px;overflow-wrap:anywhere}
+.afq-app #afqApplications summary{cursor:pointer;font-weight:600}
+.afq-app #afqApplications small{font-weight:400;opacity:.82}
+.afq-app #afqApplications .connection-filters{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:12px 0}
+.afq-app #afqAppList{max-height:320px;overflow:auto;margin-top:10px}
+.afq-app #afqAppList>div{display:grid;grid-template-columns:minmax(120px,1fr) 1fr 2fr;gap:10px;padding:9px 4px;border-top:1px solid #8294ac40}
+.afq-app #afqAppList button{margin:2px 5px}
+.afq-app .afq-dpi-label{display:block;white-space:normal;overflow-wrap:anywhere;font-weight:500}
+@media(max-width:600px){.afq-app #afqAppList>div{grid-template-columns:1fr 1fr;gap:5px}.afq-app #afqAppList>div span:last-child{grid-column:1/-1}}
+</style>
+
+<p id="noLibraryMatches" hidden>No saved flows match these filters.</p><div id="libraryRows"></div></section>
+<section id="dpi" hidden aria-labelledby="dpTitle">
+ <dialog id="dpHybridPrompt" aria-labelledby="dpHybridTitle" aria-describedby="dpHybridBody dpHybridEffect">
+  <h2 id="dpHybridTitle">Switch to Hybrid?</h2>
+  <p id="dpHybridBody">nDPI is installed and verified. Hybrid combines AnyFlowDPI’s saved flow matches with nDPI’s application detection to help identify more connections.</p>
+  <p id="dpHybridEffect"></p>
+  <div class="dp-row dp-controls">
+   <button id="dpKeepAnyFlow" type="button" autofocus>Keep AnyFlowDPI</button>
+   <button id="dpUseHybrid" class="primary" type="button">Switch to Hybrid</button>
+  </div>
+ </dialog>
+ <div id="dpHybridFeedback" role="status" aria-live="polite"></div>
+<style>
+.afq-app #dpi{max-width:1160px;margin:0 auto;line-height:1.5}
+#dpi .dp-row,#dpi .dp-lamps{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#dpi .dp-row h2{margin:0 auto 0 0}
+#dpi .dp-panel{border:1px solid var(--line,#87989b55);border-radius:13px;padding:18px;margin:14px 0;background:var(--panel,transparent)}
+#dpi .dp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:15px;margin:12px 0}
+#dpi label,#dpi select,#dpi small{display:block}
+#dpi label{font-weight:600}
+#dpi select{width:100%;max-width:100%;height:auto;min-height:36px;margin:5px 0}
+#dpi small{font-weight:400;font-size:12px;color:var(--muted,inherit)}
+#dpi .dp-lamps{gap:9px 22px;font-size:13px;margin-top:12px}
+#dpi .dp-lamps span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#82949a77}
+#dpi .dp-lamps span.on:before{background:#3dd394;box-shadow:0 0 7px #3dd39480}
+#dpi .dp-lamps span.warn:before{background:#de9b42}
+#dpi .dp-note{color:var(--muted,inherit);margin:6px 0 0}
+#dpi button{min-height:34px;padding:5px 14px;border-radius:8px}
+#dpi button:disabled{opacity:.5;cursor:default}
+#dpi .dp-scroll{overflow:auto}
+#dpi table{width:100%;font-size:13px;color:inherit}
+#dpi td,#dpi th{padding:7px;white-space:nowrap;text-align:left}
+#dpi [hidden]{display:none!important}
+#dpi [role=alert]{color:#df8737}
+#dpi .dp-value{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+#dpi .dp-stock{border-left:3px solid var(--line,#87989b55)}
+#dpi .dp-stock[data-ready="true"]{border-left-color:#3dd394}
+#dpi summary{cursor:pointer;font-weight:600;padding:5px 0}
+#dpi .dp-stats{display:flex;gap:12px 36px;flex-wrap:wrap;margin:14px 0 8px}
+#dpi .dp-stats>div:last-child{flex:1 1 200px}
+#dpi .dp-stock small{overflow-wrap:anywhere}
+#dpLivePanel .dp-live-box{overflow:auto;max-height:480px;margin-top:8px}
+#dpi #dpLiveTable{width:100%;border-collapse:collapse;table-layout:fixed}
+#dpLiveTable th:first-child{width:27%}
+#dpi #dpLiveTable :is(th,td){white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid var(--line,#87989b55);vertical-align:middle;padding:10px 7px}
+#dpi #dpLiveTable th{font-size:12px;color:var(--muted,inherit)}
+#dpLiveInfo{font-variant-numeric:tabular-nums}
+@media(max-width:780px){
+  #dpi #dpLiveTable,#dpi #dpLiveTable tbody{display:block}
+  #dpLiveTable thead{display:none}
+  #dpi #dpLiveTable tr{display:block;border-top:1px solid var(--line,#87989b55);padding:8px 0}
+  #dpi #dpLiveTable td{display:block;padding:4px 0;border:0}
+  #dpi #dpLiveTable td[data-field]{display:grid;grid-template-columns:37% minmax(0,1fr);gap:7px}
+  #dpLiveTable td[data-field]::before{content:attr(data-field);color:var(--muted,inherit);font-size:12px}
+}
+#dpi .dp-device{display:flex;align-items:center;gap:9px;overflow-wrap:anywhere}
+#dpi .dp-device input{flex:none;margin:0;width:17px;height:17px}
+#dpi .dp-device small{display:block}
+#dpDevices{max-height:255px;overflow:auto;grid-template-columns:repeat(auto-fit,minmax(min(232px,100%),1fr))}
+</style>
+<style>
+#dpListConfirm[hidden]{display:none!important}
+#dpi #dpListCheck{white-space:normal;max-width:100%;height:auto}
+#dpi .dp-card{padding:16px 20px}
+#dpi .dp-heading,#dpi .dp-summary{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+#dpi .dp-heading h2{font-size:18px;line-height:1.4;margin:0}
+#dpi > .heading{flex-wrap:wrap}
+#dpi > .heading > .dp-row{margin-inline-start:auto}
+#dpi .dp-status{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
+#dpi .dp-status:before{content:"";width:8px;height:8px;border-radius:50%;background:#82949a77}
+#dpi .dp-status.on:before{background:#30c58e;box-shadow:0 0 6px #30c58e50}
+#dpi .dp-right{margin-inline-start:auto}
+#dpi .dp-card summary{cursor:pointer;font-weight:600;list-style:revert;list-style-position:inside;display:list-item}
+#dpi #dpStockLights{border-top:1px solid var(--line,#87989b55);padding-top:12px;margin-top:12px}
+#dpi #dpStockLights span{white-space:nowrap}
+#dpi #dpLivePanel{border-top:0;margin:0}
+#dpi #dpLivePanel summary{font-size:15px;padding:0}
+#dpi #dpLivePanel summary small{display:inline;margin-left:8px}
+#dpi #dpLivePanel[open] summary{margin-bottom:10px}
+#dpi #dpLivePanel[open] .dp-summary{margin-bottom:6px}
+#dpi .dp-card label.dp-device{display:flex;gap:8px;align-items:center;margin:0}
+#dpi .dp-device input{margin:0;flex:none}
+#dpi .dp-card #dpResumeRow{margin-inline-start:auto}
+#dpi .dp-card .dp-inline{flex:1 1 210px}
+#dpi .dp-tip{margin-top:6px}
+#dpi #dpRecordReport{padding-top:12px}
+#dpi .dp-card progress{display:block;width:100%;height:7px;margin:12px 0;accent-color:#219d75}
+#dpi #dpRecordingSummary,#dpi #dpRecordHint,#dpi #dpScopeHint,#dpi .dp-value{overflow-wrap:anywhere}
+#dpi #dpError:empty,#dpi small:empty,#dpi #dpNote:empty{display:none}
+#dpi .dp-fields{display:grid;gap:12px 16px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;margin:12px 0}
+#dpi .dp-fields label,#dpi .dp-fields select{min-width:0;margin-bottom:0}
+#dpi .dp-fields small{margin-top:5px}
+#dpi #dpPick{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.85fr);align-items:end}
+#dpi .dp-fields select:disabled{opacity:1;color:var(--muted,inherit)}
+#dpi #dpResumeHint{flex:1 0 100%;text-align:right;margin:-4px 0 0}
+#dpi #dpResumeHint:empty,#dpi #dpDevices label[hidden],#dpi #dpGroupSection[hidden],#dpi #dpGroupFilter[hidden]{display:none}
+#dpi #dpGroupSection{margin-top:14px;border-bottom:1px solid var(--line)}
+#dpi #dpGroups{gap:10px}
+#dpi #dpGroups label{min-width:0;font-weight:500}
+#dpi #dpGroupFilter{width:auto;max-width:100%;min-width:0}
+@media(max-width:700px){#dpi #dpResumeHint{text-align:left}}
+#dpi #dpScope{margin-top:10px;border:1px solid var(--line,#87989b55);border-radius:8px;padding:4px 12px}
+#dpi #dpScope .dp-row{margin-top:6px}
+#dpi #dpDevices{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}
+#dpi #dpDevices label{min-width:0;font-weight:500}
+#dpi #dpDevices small{overflow-wrap:anywhere}
+#dpi #dpScopeHint{flex:1 1 180px}
+#dpi .dp-controls{border-top:1px solid var(--line,#87989b55);padding-top:12px}
+#dpi #dpDiagnostics summary{font-size:14px}
+#dpi #dpDiagnostics{container-type:inline-size}
+#dpi #dpDiagnostics .dp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@container (min-width:900px){#dpi #dpDiagnostics .dp-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container (max-width:470px){#dpi #dpDiagnostics .dp-grid{grid-template-columns:minmax(0,1fr)}}
+
+#dpi #dpSaveBar{margin-top:10px}
+#dpi #dpEverydayHint,#dpi #dpChangeMessage:not(:empty),#dpi #dpLimitsSave{margin-top:7px}
+#dpi #dpNote,#dpi #dpLimitsNote{flex:1 1 240px}
+#dpi #dpHybridPrompt{box-sizing:border-box;width:min(440px,92vw);padding:22px;border:1px solid var(--line);border-radius:14px;line-height:1.5}
+#dpi #dpHybridPrompt::backdrop{background:#09121699}
+#dpi #dpHybridPrompt h2{margin:0 0 10px}
+#dpi #dpHybridPrompt .dp-row{justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:18px}
+#dpi #dpChangeMessage[data-error=true]{color:#df8737}
+#dpi #dpDiagnostics[open] summary{margin-bottom:8px}
+@media(max-width:960px){
+ #dpi #dpPick{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+ #dpi .dp-card{padding:14px}
+ #dpi .dp-right{margin-inline-start:0}
+ #dpi .dp-heading{gap:8px 12px}
+ #dpi .dp-heading h2{font-size:16px}
+ #dpi .dp-controls small{flex-basis:100%}
+ #dpi .dp-fields{grid-template-columns:minmax(0,1fr)}
+ #dpi #dpPick label:first-child,#dpi #dpPick label:last-child{grid-column:1/-1}
+ #dpi #dpStockLights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;font-size:12px}
+ #dpi #dpStockLights span{white-space:normal;overflow-wrap:anywhere}
+ #dpi #dpLivePanel summary small{display:block;margin:3px 0 0}
+ #dpi .dp-card #dpResumeRow{margin-inline-start:0}
+}
+@media(max-width:480px){
+ #dpi #dpPick{grid-template-columns:minmax(0,1fr)}
+ #dpi #dpResumeRow{flex-basis:100%}
+ #dpi #dpStock{padding:13px}
+}
+</style>
+<div class="heading">
+ <div><h1 id="dpTitle">DPI &amp; recognition</h1><p>AnyFlowDPI recognizes saved flows. Hybrid adds application names from nDPI.</p></div>
+ <div class="dp-row"><small id="dpChecked"></small><button id="dpRefresh" type="button">Refresh</button></div>
+</div>
+<div id="dpError" role="alert"></div>
+
+<section id="dpStock" class="dp-panel dp-card dp-stock" aria-labelledby="dpStateTitle">
+ <div class="dp-heading">
+  <h2 id="dpStateTitle">AnyFlowQoS</h2>
+  <span class="dp-status" id="dpStockState">Checking…</span>
+  <span class="dp-status dp-right" id="dpDpiState">DPI</span>
+  <span class="dp-status" id="dpWan">WAN shaping</span>
+ </div>
+ <div class="dp-lamps" id="dpStockLights" role="group" aria-label="Component status"></div>
+</section>
+
+<details class="dp-panel dp-card" id="dpLivePanel">
+ <summary>Live connections <small id="dpStockCaption">nDPI only · Connections identified solely by saved Flows are hidden.</small></summary>
+ <div class="dp-summary">
+  <small class="dp-inline">Shows apps confirmed by nDPI with traffic in the last 10 seconds, even if a saved Flow also matches. For all traffic, see Flow Monitor → Connections.</small>
+  <button id="dpApplications" type="button">View nDPI library</button>
+ </div>
+ <small id="dpLiveInfo" role="status"></small>
+ <div class="dp-live-box">
+  <table id="dpLiveTable" aria-label="Applications identified by nDPI" hidden>
+   <thead><tr><th>Application</th><th>Device</th><th>Connection</th><th>Packets ↑ / ↓</th></tr></thead>
+   <tbody id="dpStockRows"></tbody>
+  </table>
+ </div>
+</details>
+
+<section class="dp-panel dp-card" id="dpEverydayCard" aria-labelledby="dpEverydayTitle">
+ <div class="dp-heading">
+  <h2 id="dpEverydayTitle">Everyday Eye and Brain</h2><span class="dp-status" id="dpStage">Checking…</span>
+  <label class="dp-device dp-right" id="dpResumeRow"><input type="checkbox" id="dpResume" aria-describedby="dpResumeHint" disabled>Start with router</label>
+  <button type="button" class="primary" id="dpFollow" disabled>Start recognition</button>
+  <button type="button" id="dpStop" aria-describedby="dpResumeHint" hidden>Stop recognition</button>
+  <small id="dpResumeHint"></small>
+ </div>
+ <div class="dp-fields">
+  <label>Everyday Eye<select id="dpEye"><option value="nf">NFLOG</option><option value="copy">Bounded libpcap</option></select><small id="dpEyeHint"></small></label>
+  <label>Brain<select id="dpBrain"><option value="anyflow">AnyFlowDPI</option><option value="both" disabled>Hybrid · AnyFlowDPI + nDPI</option></select><small id="dpBrainHint"></small></label>
+ </div>
+ <div id="dpEverydayScope" class="dp-row dp-controls">
+  <label class="dp-device"><input type="checkbox" id="dpUseList" aria-controls="dpScope" aria-describedby="dpScopeHint">Only watch selected devices</label>
+  <small id="dpScopeHint"></small>
+ </div>
+ <details id="dpScope" hidden>
+  <summary id="dpSelected">Select devices</summary>
+  <div id="dpGroupSection" hidden>
+   <strong>Device groups</strong>
+   <small>Select a group to check its current members. Later changes to the group won’t change the saved device list.</small>
+   <div class="dp-grid" id="dpGroups" role="group" aria-label="Device groups"></div>
+  </div>
+  <div class="dp-row" id="dpSelectActions"><select id="dpGroupFilter" aria-label="Filter devices by group" hidden></select><button type="button" id="dpAll">Select all listed</button><button type="button" id="dpNone">Clear selection</button><small>Up to 64 devices</small></div>
+  <div id="dpDevices" class="dp-grid" role="group" aria-label="Devices for Everyday recognition"></div>
+ </details>
+ <small id="dpEverydayHint"></small>
+ <small id="dpChangeMessage" role="status" aria-live="polite"></small>
+ <div class="dp-row" id="dpSaveBar" hidden>
+  <button type="button" class="primary" id="dpSave">Save settings</button><button type="button" id="dpUndo">Discard edits</button>
+  <small id="dpNote" role="status"></small>
+ </div>
+</section>
+
+<section class="dp-panel dp-card" id="dpDiscoveryCard" aria-labelledby="dpDiscoveryTitle">
+ <div class="dp-heading"><h2 id="dpDiscoveryTitle">Discovery Eye</h2><span class="dp-status" id="dpRecordStage">Checking…</span></div>
+ <small class="dp-tip">Close unrelated apps and pause all downloads, uploads and updates on the selected device. Start recording before the game, call or stream connects. The timer starts when you select Record.</small>
+ <div class="dp-fields" id="dpPick">
+  <label>Device to watch<select id="dpClient"><option value="">Choose a device…</option></select></label>
+  <label>Discovery Eye<select id="dpDiscovery"><option value="buffered">Buffered libpcap</option><option value="immediate">Immediate libpcap</option></select></label>
+  <label>Brain<select id="dpRecordBrain"><option value="anyflow">AnyFlowDPI</option><option value="both" disabled>Hybrid · AnyFlowDPI + nDPI</option></select></label>
+  <label>Duration<select id="dpRecordSeconds"><option value="30">30 seconds</option><option value="120" selected>2 minutes</option><option value="180">3 minutes</option><option value="300">5 minutes</option><option value="480">8 minutes</option><option value="600">10 minutes</option></select></label>
+ </div>
+ <div class="dp-row" id="dpRecordOptions">
+  <small class="dp-inline" id="dpRecordHint"></small>
+  <button type="button" id="dpRecord" class="primary" disabled>Record</button>
+ </div>
+ <div id="dpRecording" hidden>
+  <div class="dp-row"><strong class="dp-inline" id="dpRecordingSummary"></strong><button type="button" id="dpRecordStop">Stop recording</button></div>
+  <progress id="dpProgress" aria-label="Recording time" max="120" value="0"></progress>
+ </div>
+ <div id="dpRecordReport" hidden>
+  <div class="dp-row"><strong class="dp-inline" id="dpRecorded"></strong><button type="button" id="dpRecordClear">Clear recording</button></div>
+  <small id="dpRecordStats"></small>
+  <section id="dpReview" hidden>
+<h3>Review a connection</h3>
+<p id="dpEvidenceHelp"></p>
+<div id="dpEvidence" hidden>
+<div class="dp-review-head">
+  <label><input type="checkbox" id="dpHideKnown"> Hide already recognized</label>
+  <span id="dpResultCount" role="status"></span>
+</div>
+<small>Saved matches use your Flow Library. Stars are suggestions only. Reviewing a recording leaves priority unchanged.</small>
+<div class="dp-results-wrap">
+  <table class="dp-results">
+    <thead><tr><th>Recognition</th><th>Connection</th><th>Evidence</th><th>Packets ↑ / ↓</th><th>Review</th></tr></thead>
+    <tbody id="dpResults"></tbody>
+  </table>
+</div>
+<p id="dpEmpty" hidden>All results match saved Flows. Clear the filter to see them.</p>
+<label hidden>Connection<select id="dpConnection"></select></label>
+
+<div id="dpEditor" hidden>
+<p id="dpFacts"></p>
+<label>Save to<select id="dpDestination"></select></label>
+<div id="dpNew" hidden>
+<label>Flow name<input type="text" id="dpFlowName" maxlength="32" autocomplete="off"></label>
+<label>Flow group<select id="dpGroup"></select></label>
+</div>
+<label><input type="checkbox" id="dpJoin"> Join signature <small id="dpStrength"></small></label>
+<code id="dpSignature"></code>
+<label><input type="checkbox" id="dpEndpoint"> Remember this server and port <small id="dpServer"></small></label>
+<small>No unconditional server rule will be created. Shared servers can carry other applications.</small>
+<p id="dpEffect"></p>
+<label id="dpConfirmRow" hidden><input type="checkbox" id="dpConfirm"> I understand this evidence can affect priority for this active flow.</label>
+<div class="dp-row"><button type="button" class="primary" id="dpSaveEvidence" disabled>Save selected evidence</button>
+<button type="button" id="dpCancelEvidence">Cancel</button></div>
+</div></div>
+<p id="dpEvidenceStatus" role="status"></p>
+</section>
+<style>
+.afq-app #dpReview{padding:14px 0;margin:10px 0;border-block:1px solid #8294ac52;overflow-wrap:anywhere}
+.afq-app #dpReview label{display:block;margin:10px 0}
+.afq-app #dpReview select,.afq-app #dpReview input[type=text]{display:block;width:min(100%,38rem);margin:5px 0}
+.afq-app #dpReview input[type=checkbox]{width:auto;vertical-align:middle}
+.afq-app #dpReview code{display:block;white-space:normal;overflow-wrap:anywhere}
+.afq-app #dpReview [hidden]{display:none!important}
+</style>
+ </div>
+</section>
+
+<details id="dpDiagnostics" class="dp-panel dp-card">
+ <summary>Advanced · DPI settings</summary>
+ <small id="dpWorker">Everyday inspection stops when each engine finishes. Discovery has its own packet and time limits.</small>
+ <div class="dp-grid">
+  <label>Inspection profile<select id="dpPackets"></select><small>Packet counts include both directions. Adaptive profiles start at 8 packets per engine.</small></label>
+  <label>Everyday inspection window<select id="dpMs"></select><small>Adaptive profiles allow up to five seconds from the first packet.</small></label>
+  <label>Memory slots<select id="dpSlots"></select><small>Concurrent nDPI inspections. Discovery shares this memory setting.</small></label>
+  <label>Capture size<select id="dpCapture"><option value="0">Automatic</option><option value="2048">2,048 bytes</option><option value="4096">4,096 bytes</option></select><small id="dpCaptureHint"></small></label>
+ </div>
+ <small id="dpBudgetHint"></small>
+ <div id="dpLimitsSave" class="dp-row" hidden><button type="button" id="dpSaveLimits">Save settings</button><button type="button" id="dpUndoLimits">Discard edits</button><small id="dpLimitsNote"></small></div>
+</details>
+<section class="dp-panel dp-card" id="dpReleases" aria-labelledby="dpReleaseTitle" hidden>
+ <div class="dp-heading">
+  <h2 id="dpReleaseTitle">Optional nDPI engine</h2>
+  <strong id="dpVersion"></strong>
+  <button class="dp-right" id="dpCheckRelease" type="button">Check upstream version</button>
+ </div>
+ <small class="dp-tip" id="dpUpstream">Engine locked to nDPI 6.0. Checking GitHub only displays version information.</small>
+ <div class="dp-row dp-controls" style="margin-top:12px">
+  <div class="dp-inline"><strong id="dpTarget"></strong><small id="dpReleaseHint"></small></div>
+  <button id="dpSwitchRelease" type="button"></button>
+  <button id="dpOfferHybrid" type="button" hidden>Switch to Hybrid</button>
+ </div>
+ <label class="dp-tip" id="dpConsentRow"><input id="dpConsent" type="checkbox"> I use nDPI for personal use without direct or indirect revenue. <a href="https://github.com/ntop/nDPI/blob/6.0/README.license.md" target="_blank" rel="noopener noreferrer">nDPI terms</a></label>
+ <small id="dpReleaseResult" role="status" aria-live="polite"></small>
+ <div class="dp-row dp-controls" style="border-top:1px solid #8294ac40;margin-top:14px;padding-top:12px;align-items:center">
+  <div class="dp-inline"><strong id="dpListCount">nDPI library</strong><small id="dpListDate"></small></div>
+  <button id="dpListCheck" type="button" disabled>Check nDPI library</button>
+ </div>
+ <small id="dpListMessage" class="dp-tip" role="status" aria-live="polite">Checks ntop’s stable branch for application names and compatible hostname rules.</small>
+ <div class="dp-row" id="dpListConfirm" hidden>
+  <button type="button" class="primary" id="dpListApply">Update nDPI library</button>
+  <button type="button" id="dpListCancel">Cancel</button>
+ </div>
+
+ <details class="dp-tip">
+  <summary>What changed in 6.0</summary>
+  <small>24 new names, 1 removed. The community build is for projects that generate no direct or indirect revenue. Saved Flows and priority rules stay separate.</small>
+  <small>Added · DiscordCall, FreeFire, GithubActions, GithubCopilot, GithubPackages, Iris, JSON, Meshtastic, MessagePack, Nebula, NetMotion, Proton, ProtonCalendar, ProtonDocs, ProtonDrive, ProtonLumo, ProtonMail, ProtonMeet, ProtonPass, ProtonWallet, SimpleBinaryEncoding, Yggdrasil, YouTubeKids, libp2p</small>
+  <small>Removed · Zattoo</small>
+  <small><a href="https://github.com/ntop/nDPI/releases/tag/6.0" target="_blank" rel="noopener noreferrer">Release notes</a> · <a href="https://github.com/ntop/nDPI/blob/6.0/README.license.md" target="_blank" rel="noopener noreferrer">Licensing</a></small>
+ </details>
+</section>
+</section>
+
+<section id="hardware" hidden aria-labelledby="hardwareTitle">
+<div class="heading"><div><h1 id="hardwareTitle">Hardware settings</h1><p>Review network ports and choose which CPUs handle incoming traffic.</p></div></div>
+<article class="setting" id="steeringCard"></article>
+</section>
+<section id="health" hidden aria-label="Router health"></section>
+<footer><small>Network owner data from <a href="https://db-ip.com">DB-IP</a>, <a href="https://www.routeviews.org/">Route Views</a> and <a href="https://www.nro.net/">NRO</a>. Adapted under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</small></footer>
+</main>
+<dialog id="dialog"><form class="dialog-nav" method="dialog"><button id="dialogBack" class="flow-back" type="button">← Back</button><button class="close" aria-label="Close dialog">×</button></form><div id="content"></div></dialog>
+

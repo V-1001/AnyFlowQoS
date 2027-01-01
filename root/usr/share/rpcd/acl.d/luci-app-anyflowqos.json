@@ -1,0 +1,56 @@
+{
+  "luci-app-anyflowqos": {
+    "description": "Grant access to AnyFlowQoS status and settings",
+    "read": {
+      "ubus": {
+        "anyflowqos": [
+          "status",
+          "get_config",
+          "rows",
+          "recent_applications",
+          "recent_hostnames",
+          "rules",
+          "get_library",
+          "history",
+          "health",
+          "owners",
+          "joins",
+          "learned",
+          "hardware",
+          "adaptive_history"
+        ],
+        "anyflowqos.dpi": [
+          "status"
+        ],
+        "anyflowqos.cpu": [
+          "status"
+        ]
+      },
+      "uci": [
+        "anyflowqos"
+      ]
+    },
+    "write": {
+      "ubus": {
+        "anyflowqos": [
+          "set_config",
+          "apply",
+          "set_library",
+          "health_record",
+          "health_clear",
+          "observe",
+          "owners_update",
+          "learned_remove",
+          "learned_potential",
+          "learned_restore"
+        ],
+        "anyflowqos.dpi": [
+          "control"
+        ],
+        "anyflowqos.cpu": [
+          "apply"
+        ]
+      }
+    }
+  }
+}

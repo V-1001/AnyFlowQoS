@@ -1,0 +1,16 @@
+{
+  "format": "AFQ4-1",
+  "version": "2.3.2026061719",
+  "ranges": 411961,
+  "source": "DB-IP IP to ASN Lite + Route Views via @ip-location-db/asn (CC BY 4.0)",
+  "size": 7661015,
+  "sha256": "2a8db14669b357f22fd577dbaa355da92e8da41088c5812ec3d25152ec168ad0",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "notices": "../licenses/THIRD-PARTY.md",
+  "attribution": [
+    "DB-IP (https://db-ip.com)",
+    "Route Views (https://www.routeviews.org/)",
+    "Number Resource Organization (https://www.nro.net/)"
+  ],
+  "changes": "Normalized organization names and encoded IPv4 ranges for offline lookup."
+}

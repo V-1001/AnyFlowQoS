@@ -1,0 +1,361 @@
+#!/bin/sh /etc/rc.common
+# AnyFlowQoS: shaping (CAKE diffserv4 by default, or the Light / Hybrid engine) on upload + IFB download with ctinfo
+# DSCP copy, and saved-flow marking, from /etc/config/anyflowqos.
+# Order (same as tools/router/anyflowqos-shape.sh): upload root, IFB up + shaped, then the ingress redirect; marking last.
+START=99
+STOP=10
+USE_PROCD=1
+SHAPE=/usr/lib/anyflowqos/shape.sh
+
+# Adaptive on a tree engine: the class sizing rate (see BASE_UP / BASE_DOWN below). fixed-rate uci-min-key game voice
+tree_floor() {
+	local m f; m=$(uci -q get "anyflowqos.global.$2"); case "$m" in ''|*[!0-9]*) m=$(($1 / 2));; esac
+	case "$ENGINE" in hybrid|custom) f=$((2 * ($3 + $4))); [ "$m" -ge "$f" ] || m=$f;; esac
+	[ "$m" -le "$1" ] || m=$1
+	echo "$m"
+}
+# Saved-flow marking. The script is built every time but loaded only when it changed (or the chain is gone), so a
+# save that touches only rates, the engine or lanes keeps the live tags. A real change flushes them (see lib.uc) and
+# bumps /tmp/anyflowqos-flows-gen, which tells the running watcher to drop its tag bookkeeping.
+apply_flows() {
+	ucode /usr/lib/anyflowqos/flows.uc > /tmp/anyflowqos-flows.nft || return 1
+	if cmp -s /tmp/anyflowqos-flows.nft /tmp/anyflowqos-flows.applied && nft list chain inet anyflowqos mark_flows >/dev/null 2>&1; then
+		rm -f /tmp/anyflowqos-flows.nft; return 0
+	fi
+	nft -f /tmp/anyflowqos-flows.nft || return 1
+	mv /tmp/anyflowqos-flows.nft /tmp/anyflowqos-flows.applied
+	echo $(( $(cat /tmp/anyflowqos-flows-gen 2>/dev/null || echo 0) + 1 )) > /tmp/anyflowqos-flows-gen
+}
+
+# Publish confirmed class availability only while the observed configuration is
+# still current. rc.common uses this same procd lock for ordinary reloads.
+EXTRA_COMMANDS="${EXTRA_COMMANDS:-} refresh_group_routes"
+refresh_group_routes() {
+	procd_lock
+	local state=/tmp/anyflowqos-group-lanes pending=/tmp/anyflowqos-group-lanes.pending
+	[ -n "${1:-}" ] && [ "$(cat /tmp/anyflowqos-apply-seq 2>/dev/null)" = "$1" ] || return 1
+	[ -f "$pending" ] && [ ! -e /tmp/anyflowqos-conflict ] || return 1
+	config_load anyflowqos
+	local engine mode enabled when
+	config_get engine global engine cake
+	config_get mode global mode off
+	config_get_bool enabled global enabled 0
+	config_get when global when active
+	[ "$engine/$mode/$enabled" = custom/active/1 ] && [ "$when" != mark ] || return 1
+	if [ -f "$state.json" ]; then cp "$state.json" "$state.prev" || return 1; else rm -f "$state.prev"; fi
+	mv "$pending" "$state.json" || return 1
+	if ! apply_flows; then
+		if [ -f "$state.prev" ]; then mv "$state.prev" "$state.json"; else rm -f "$state.json"; fi
+		return 1
+	fi
+	rm -f "$state.prev"
+	printf '%s %s\n' "$(cut -d' ' -f1 /proc/uptime)" "$(cat /tmp/anyflowqos-flows-gen 2>/dev/null || echo 0)" > /tmp/anyflowqos-apply-seq.new &&
+		mv /tmp/anyflowqos-apply-seq.new /tmp/anyflowqos-apply-seq
+}
+
+# Keep the controller's demand history only across equivalent lane setups.
+# Include the resolved interfaces (including recreation under the same name).
+lane_identity() {
+	local key val dev
+	for dev in "$1" "$2"; do
+		printf '%s ' "$dev"
+		cat "/sys/class/net/$dev/ifindex" 2>/dev/null || echo missing
+	done
+	for key in mode enabled when engine custom_sched shape_up shape_down rate_up rate_down \
+		rate_mode ar_dl ar_ul ar_dl_min ar_ul_min custom_on_game custom_on_voice \
+		custom_on_video custom_on_buffer custom_on_bulk game_up game_down voice_up voice_down \
+		lane_adaptive lane_adaptive_game lane_adaptive_voice lane_padding lane_hold \
+		lane_max_game_up lane_max_game_down lane_max_voice_up lane_max_voice_down; do
+		config_get val global "$key"
+		printf '%s=%s\n' "$key" "$val"
+	done
+}
+
+apply() {
+	config_load anyflowqos
+	local enabled wan ifb up down shape_up shape_down
+	config_get_bool enabled global enabled 0
+	config_get wan global wan_if eth0
+	config_get ifb global ifb ifb-afq
+	# The devices in use: OpenWrt's WAN device and every LAN-side device (see lib.uc resolve_ifaces).
+	local ifs old_wan
+	old_wan=$(jsonfilter -i /tmp/anyflowqos-ifaces.json -e '@.wan' 2>/dev/null)
+	AFQ_LANS=br-lan
+	ifs=$(ucode /usr/lib/anyflowqos/ifaces.uc 2>/dev/null) && [ -n "${ifs%% *}" ] && { wan=${ifs%% *}; AFQ_LANS=${ifs#* }; }
+	AFQ_WAN=$wan
+	config_get MODE global mode off
+	if [ "$MODE" = monitor ] || [ "$MODE" = active ]; then
+		# An absent logical WAN must never select an arbitrary physical port.
+		local actual
+		actual=$(ucode /usr/lib/anyflowqos/dpi/scope.uc check lan 2>/dev/null) || actual=
+		if [ -z "$actual" ] || [ "$(echo "$actual" | cut -d' ' -f2)" != "$wan" ]; then
+			logger -t anyflowqos "No verified LAN/WAN pair. Check the network interfaces before enabling traffic control."
+			return 1
+		fi
+	fi
+	if [ -s /tmp/anyflowqos-lane-generation ] &&
+	   [ "$(lane_identity "$wan" "$ifb")" != "$(cat /tmp/anyflowqos-lane-inputs 2>/dev/null)" ]; then
+		rm -f /tmp/anyflowqos-lane-generation
+	fi
+	# The WAN moved to another device (PPPoE came up, another port): take our shaper off the old one first.
+	if [ -n "$old_wan" ] && [ "$old_wan" != "$wan" ] && [ -e "/sys/class/net/$old_wan" ]; then
+		sh /usr/lib/anyflowqos/autorate.sh stop >/dev/null 2>&1
+		DEV="$old_wan" IFB="$ifb" sh $SHAPE stop >/dev/null 2>&1
+		logger -t anyflowqos "WAN device changed from $old_wan to $wan"
+	fi
+	config_get up global rate_up 900000
+	config_get down global rate_down 900000
+	config_get OVERHEAD global overhead 44
+	config_get MPU global mpu 84
+	config_get FRAMING global framing noatm
+	config_get RTT global rtt internet
+	config_get_bool ACK_FILTER global ack_filter 0
+	config_get_bool MULTI_QUEUE global multi_queue 0
+	config_get_bool shape_up global shape_up 1
+	config_get_bool shape_down global shape_down 1
+	# Shaping engine: cake (default) | light (HTB + fq_codel) | hybrid (HFSC Game/Voice lanes + CAKE) | custom. Lane sizes in kbit/s.
+	config_get ENGINE global engine cake
+	config_get GAME_DOWN global game_down 10000
+	config_get GAME_UP global game_up 10000
+	config_get VOICE_DOWN global voice_down 3000
+	config_get VOICE_UP global voice_up 3000
+	# Custom engine: lane scheduler (hfsc | htb) and the queue in each lane (fq_codel | cake | fifo).
+	config_get CUSTOM_SCHED global custom_sched hfsc
+	config_get CQ_GAME global custom_q_game fq_codel
+	config_get CQ_VOICE global custom_q_voice fq_codel
+	config_get CQ_VIDEO global custom_q_video cake
+	config_get CQ_BUFFER global custom_q_buffer fq_codel
+	config_get_bool CUSTOM_ON_GAME global custom_on_game 1
+	config_get_bool CUSTOM_ON_VOICE global custom_on_voice 1
+	config_get_bool CUSTOM_ON_VIDEO global custom_on_video 1
+	config_get_bool CUSTOM_ON_BUFFER global custom_on_buffer 0
+	config_get_bool CUSTOM_ON_BULK global custom_on_bulk 1
+	if [ "$ENGINE" = custom ]; then
+		[ "$CUSTOM_ON_GAME" = 1 ] || { GAME_UP=0; GAME_DOWN=0; }
+		[ "$CUSTOM_ON_VOICE" = 1 ] || { VOICE_UP=0; VOICE_DOWN=0; }
+	fi
+	export CUSTOM_ON_GAME CUSTOM_ON_VOICE CUSTOM_ON_VIDEO CUSTOM_ON_BUFFER CUSTOM_ON_BULK CQ_BUFFER
+	config_get CQ_BE global custom_q_be cake
+	config_get CQ_BULK global custom_q_bulk fq_codel
+	BASE_UP="$up"; BASE_DOWN="$down"
+	# Adaptive rate on an HTB/HFSC tree (Light, Hybrid, Custom): the 1:1 total moves, so the classes inside are sized for
+	# the lowest rate it may reach: the adaptive minimum, at least twice Game + Voice (as autorate.sh keeps it), at most
+	# the fixed rate (used when Adaptive stops). Above that the classes borrow up to the total. CAKE needs none of this.
+	local rate_mode ar_dl ar_ul
+	config_get rate_mode global rate_mode fixed
+	if [ "$ENGINE" != cake ] && [ "$rate_mode" = adaptive ]; then
+		config_get_bool ar_dl global ar_dl 0
+		config_get_bool ar_ul global ar_ul 0
+		[ "$ar_dl" = 1 ] && BASE_DOWN=$(tree_floor "$down" ar_dl_min "$GAME_DOWN" "$VOICE_DOWN")
+		[ "$ar_ul" = 1 ] && BASE_UP=$(tree_floor "$up" ar_ul_min "$GAME_UP" "$VOICE_UP")
+	fi
+	export DEV="$wan" IFB="$ifb" OVERHEAD MPU FRAMING RTT ACK_FILTER MULTI_QUEUE ENGINE GAME_DOWN GAME_UP VOICE_DOWN VOICE_UP BASE_UP BASE_DOWN
+	export CUSTOM_SCHED CQ_GAME CQ_VOICE CQ_VIDEO CQ_BE CQ_BULK
+	config_get MODE global mode off
+	# Master switch: Off and Monitor only remove everything of ours that touches traffic (CAKE, IFB redirect, nft table).
+	if [ "$MODE" = off ] || [ "$MODE" = monitor ] || [ "$enabled" != 1 ]; then
+		sh /usr/lib/anyflowqos/autorate.sh stop >/dev/null 2>&1
+		sh /usr/lib/anyflowqos/firstpkt.sh down >/dev/null 2>&1
+		sh $SHAPE stop >/dev/null 2>&1
+		nft delete table inet anyflowqos 2>/dev/null
+		rm -f /tmp/anyflowqos-conflict /tmp/anyflowqos-external /tmp/anyflowqos-flows.applied /tmp/anyflowqos-store.nft
+		if [ "$MODE" = off ] || [ "$MODE" = monitor ]; then logger -t anyflowqos "mode $MODE: shaping and tagging removed"
+		else logger -t anyflowqos "disabled in config: shaping and tagging off"; fi
+		return 0
+	fi
+	local when
+	config_get when global when active
+	# Mark only: tags, no shaping of ours. Another shaper (SQM, the ISP router) may do the shaping, so it is not a conflict:
+	# it is reported as information (it must use diffserv4 and must not wash DSCP).
+	if [ "$when" = mark ]; then
+		sh $SHAPE owns-up && sh $SHAPE stop >/dev/null 2>&1
+		rm -f /tmp/anyflowqos-conflict
+		sh /usr/lib/anyflowqos/conflict.sh "$wan" "$ifb" > /tmp/anyflowqos-external
+		[ -s /tmp/anyflowqos-external ] || rm -f /tmp/anyflowqos-external
+		sh $SHAPE start-tag >/dev/null || { logger -t anyflowqos "mark only: tagging setup failed"; return 1; }
+		if apply_flows; then
+			logger -t anyflowqos "mark only: tagging loaded, no shaping"
+		else logger -t anyflowqos "mark only: flow marking NOT loaded"; return 1; fi
+		return 0
+	fi
+	rm -f /tmp/anyflowqos-external
+	# Leaving Mark only: take its ingress filter away before our download shaper adds its own.
+	[ -e "/sys/class/net/$ifb" ] || sh $SHAPE stop-tag >/dev/null 2>&1
+	# Conflict safety: never shape on top of another QoS (SQM, qosify, QoSmate or an unknown shaper on the WAN).
+	# Ours is removed only when it is really ours (our IFB exists); theirs is never touched.
+	local found
+	found=$(sh /usr/lib/anyflowqos/conflict.sh "$wan" "$ifb")
+	if [ -n "$found" ]; then
+		sh $SHAPE stop >/dev/null 2>&1
+		nft delete table inet anyflowqos 2>/dev/null
+		rm -f /tmp/anyflowqos-flows.applied /tmp/anyflowqos-store.nft
+		echo "$found" > /tmp/anyflowqos-conflict
+		logger -t anyflowqos "not shaping: other QoS found: $(echo "$found" | tr '\n' ';')"
+		return 0
+	fi
+	rm -f /tmp/anyflowqos-conflict
+	# FlowSense starts uncapped until the watcher observes a trigger, unless the watcher is shaping right now
+	# (/tmp/anyflowqos-flowsense-on): then a save keeps the cap instead of dropping it for a cycle.
+	# Keep both roots for tin accounting.
+	local capped=1
+	[ "$when" = active ] && [ ! -f /tmp/anyflowqos-flowsense-on ] && capped=0
+	up="${up}kbit"; down="${down}kbit"
+	[ "$shape_up" = 1 ] && [ "$capped" = 1 ] || up=unlimited
+	[ "$shape_down" = 1 ] && [ "$capped" = 1 ] || down=unlimited
+	sh $SHAPE start-up "$up" >/dev/null || { logger -t anyflowqos "upload CAKE failed"; return 1; }
+	sh $SHAPE start-down "$down" >/dev/null || {
+		sh $SHAPE stop >/dev/null 2>&1
+		logger -t anyflowqos "download CAKE failed; shaping removed"; return 1
+	}
+	if apply_flows; then
+		logger -t anyflowqos "applied: $ENGINE, up $up / down $down, saved-flow marking loaded"
+	else
+		logger -t anyflowqos "flow marking NOT loaded (invalid config?); shaping is on"
+		return 1
+	fi
+}
+
+# This instance owns only the optional one-second HFSC lane measurements.
+start_lane_controller() {
+	local adaptive game voice enabled when up down padding hold gu gd vu vd generation
+	config_get_bool adaptive global lane_adaptive 0
+	[ "$adaptive" = 1 ] && [ "$MODE" = active ] || return 0
+	case "$ENGINE:$CUSTOM_SCHED" in hybrid:*|custom:hfsc) ;; *) return 0;; esac
+	config_get_bool enabled global enabled 0
+	config_get when global when active
+	[ "$enabled" = 1 ] && [ "$when" != mark ] && [ ! -e /tmp/anyflowqos-conflict ] || return 0
+	config_get_bool game global lane_adaptive_game 1
+	config_get_bool voice global lane_adaptive_voice 1
+	if [ "$ENGINE" = custom ]; then
+		[ "$CUSTOM_ON_GAME" = 1 ] || game=0
+		[ "$CUSTOM_ON_VOICE" = 1 ] || voice=0
+	fi
+	config_get_bool up global shape_up 1
+	config_get_bool down global shape_down 1
+	[ "$game$voice" != 00 ] && [ "$up$down" != 00 ] || return 0
+	config_get padding global lane_padding 25
+	config_get hold global lane_hold 60
+	config_get gu global lane_max_game_up
+	config_get gd global lane_max_game_down
+	config_get vu global lane_max_voice_up
+	config_get vd global lane_max_voice_down
+	generation=$(cat /tmp/anyflowqos-lane-generation 2>/dev/null)
+	if [ -z "$generation" ]; then
+		generation="$(cut -d' ' -f1 /proc/uptime)-$$"
+		lane_identity "$DEV" "$IFB" > /tmp/anyflowqos-lane-inputs || return 1
+		printf '%s\n' "$generation" > /tmp/anyflowqos-lane-generation || return 1
+	fi
+	lane_started=1
+	procd_open_instance adaptive_lanes
+	procd_set_param command /usr/bin/ucode /usr/lib/anyflowqos/lane-controller.uc
+	procd_set_param env "GENERATION=$generation" "DEV=$DEV" "IFB=$IFB" "SHAPE_UP=$up" "SHAPE_DOWN=$down" \
+		"ENABLE_GAME=$game" "ENABLE_VOICE=$voice" "PADDING=$padding" "HOLD=$hold" \
+		"GAME_UP=$GAME_UP" "GAME_DOWN=$GAME_DOWN" "VOICE_UP=$VOICE_UP" "VOICE_DOWN=$VOICE_DOWN" \
+		"MAX_GAME_UP=$gu" "MAX_GAME_DOWN=$gd" "MAX_VOICE_UP=$vu" "MAX_VOICE_DOWN=$vd"
+	procd_set_param respawn 3600 1 0
+	procd_set_param stderr 1
+	procd_close_instance
+}
+
+start_service() {
+	local lane_started=0
+	rm -f /tmp/anyflowqos-group-lanes.json /tmp/anyflowqos-group-lanes.pending
+	rm -f /tmp/anyflowqos-applied-rev
+	if ! apply || ! start_lane_controller; then
+		rm -f /tmp/anyflowqos-lane-generation
+		return 1
+	fi
+	[ "$lane_started" = 1 ] || rm -f /tmp/anyflowqos-lane-generation
+	local revision
+	config_get revision global apply_revision
+	printf '%s\n' "$revision" > /tmp/anyflowqos-applied-rev
+	# The running watcher picks the new settings up from this (uptime, flow-marking generation) within one cycle,
+	# without a restart, so FlowSense state, live tags and the page's history survive a save.
+	echo "$(cut -d' ' -f1 /proc/uptime) $(cat /tmp/anyflowqos-flows-gen 2>/dev/null || echo 0)" > /tmp/anyflowqos-apply-seq
+	# The router watcher: auto-prioritize, "Only while needed", the read-only views and, with global.recognize = 1,
+	# following saved flows to new servers (recognize.uc reads that option itself). procd restarts it if it dies.
+	# Monitor only keeps the watcher for the read-only views; Off stops it too.
+	if [ "$MODE" = monitor ] || [ "$MODE" = active ]; then
+		procd_open_instance recognize
+		procd_set_param command /usr/bin/ucode /usr/lib/anyflowqos/recognize.uc
+		procd_set_param file /usr/share/ucode/anyflowqos/cake.uc
+		procd_set_param respawn 3600 5 0
+		procd_set_param stderr 1
+		procd_close_instance
+		# Optional Everyday Eye. This one-shot helper checks the saved opt-in.
+		# It waits for a fresh Watcher asynchronously without delaying QoS.
+		if [ -f /usr/lib/anyflowqos/dpi/resume.uc ] && [ -s /etc/anyflowqos/dpi.json ]; then
+			procd_open_instance dpi_resume
+			procd_set_param command /usr/bin/ucode /usr/lib/anyflowqos/dpi/resume.uc
+			procd_set_param stderr 1
+			procd_close_instance
+		fi
+	else
+		[ ! -f /var/run/anyflow-dpi/running/owner ] || touch /var/run/anyflow-dpi/stop
+	fi
+	# Each observer owns one LAN interface and its bounded RAM snapshot.
+	local hostname_recognition dev
+	config_get_bool hostname_recognition global hostname_recognition 0
+	if [ "$hostname_recognition" = 1 ] && { [ "$MODE" = monitor ] || [ "$MODE" = active ]; }; then
+		for dev in $(echo "${AFQ_LANS:-br-lan}" | tr ',' ' '); do
+			procd_open_instance "hostnames_$dev"
+			procd_set_param command /bin/sh /usr/lib/anyflowqos/hostnames.sh "$dev" "/tmp/anyflowqos-hostnames-$dev.json"
+			procd_set_param respawn 3600 5 5
+			procd_set_param stderr 1
+			procd_close_instance
+		done
+	else
+		rm -f /tmp/anyflowqos-hostnames-*.json
+		clear_hostname_history
+	fi
+	# First-packet inspection (optional, global.firstpkt = 1): copies of the first 8 packets each way of new UDP
+	# connections go to a dummy interface; the reader keeps them in RAM (/tmp/anyflowqos-firstpkt.json).
+	local firstpkt lanip d a
+	config_get_bool firstpkt global firstpkt 0
+	if [ "$firstpkt" = 1 ] && { [ "$MODE" = monitor ] || [ "$MODE" = active ]; } && sh /usr/lib/anyflowqos/firstpkt.sh up "${AFQ_LANS:-br-lan}" "${AFQ_WAN:-eth0}"; then
+		# Keep the declared prefix length on each LAN.
+		lanip=
+		for d in $(echo "${AFQ_LANS:-br-lan}" | tr ',' ' '); do
+			for a in $(ip -4 -o addr show dev "$d" 2>/dev/null | awk '{print $4}'); do
+				lanip="${lanip:+$lanip,}$a"
+			done
+		done
+		procd_open_instance firstpkt
+		procd_set_param command /usr/bin/ucode /usr/lib/anyflowqos/firstpkt.uc afqfp0 "$lanip"
+		procd_set_param respawn 3600 5 5
+		procd_set_param stderr 1
+		procd_close_instance
+	else
+		sh /usr/lib/anyflowqos/firstpkt.sh down >/dev/null 2>&1
+	fi
+}
+# Reload = start again: re-applies shaping in place and lets procd add or remove the recognizer instance (a running
+# one keeps going and reloads its settings itself).
+reload_service() { start; }
+clear_hostname_history() {
+	[ -d /tmp/anyflowqos-hostname-history ] || return 0
+	ucode -e 'import { clear } from "anyflowqos.hostname_history"; clear();'
+}
+stop_service() {
+	# Keep the opt-in for the next service start. The DPI page's Stop clears it.
+	[ ! -f /var/run/anyflow-dpi/running/owner ] || touch /var/run/anyflow-dpi/stop
+	rm -f /tmp/anyflowqos-hostnames-*.json
+	clear_hostname_history
+	rm -f /tmp/anyflowqos-group-lanes.json /tmp/anyflowqos-group-lanes.pending
+	rm -f /tmp/anyflowqos-lane-generation
+	config_load anyflowqos
+	config_get DEV global wan_if eth0
+	DEV=$(jsonfilter -i /tmp/anyflowqos-ifaces.json -e '@.wan' 2>/dev/null || echo "$DEV")
+	config_get IFB global ifb ifb-afq
+	export DEV IFB
+	sh /usr/lib/anyflowqos/autorate.sh stop >/dev/null 2>&1
+	sh /usr/lib/anyflowqos/firstpkt.sh down >/dev/null 2>&1
+	sh $SHAPE stop >/dev/null 2>&1
+	rm -f /tmp/anyflowqos-flowsense-on /tmp/anyflowqos-apply-seq
+	logger -t anyflowqos "stopped"
+}
+
+service_triggers() {
+	procd_add_reload_trigger anyflowqos
+	procd_add_interface_trigger "interface.*.up" wan /etc/init.d/anyflowqos reload
+}

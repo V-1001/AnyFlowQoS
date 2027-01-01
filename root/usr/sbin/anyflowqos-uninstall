@@ -1,0 +1,38 @@
+#!/bin/sh
+# Removes AnyFlowQoS: stops shaping (restores mq + fq_codel), removes every installed file listed in the manifest.
+# --purge also removes the settings (/etc/config/anyflowqos and /etc/anyflowqos).
+MANIFEST=/usr/share/anyflowqos/manifest
+case "$#:${1-}" in 0:|1:--purge) ;; *) echo "Usage: anyflowqos-uninstall [--purge]" >&2; exit 2 ;; esac
+[ -f "$MANIFEST" ] || { echo "no manifest, nothing to remove"; exit 1; }
+mkdir -p /var/run/afq-ndpi
+exec 8>/var/run/afq-ndpi/lock
+flock -n 8 || { echo "Wait for nDPI installation to finish."; exit 1; }
+[ -x /etc/init.d/anyflowqos-steering ] && { /etc/init.d/anyflowqos-steering stop; /etc/init.d/anyflowqos-steering disable; }
+[ -x /etc/init.d/anyflowqos ] && { /etc/init.d/anyflowqos stop; /etc/init.d/anyflowqos disable; }
+# Give active readers time to close their capture handles before removing scripts.
+for dir in /var/run/anyflow-dpi /var/run/anyflow-dpi/discovery; do
+    if [ -d "$dir/running" ]; then
+        touch "$dir/stop"
+        n=0
+        while [ -d "$dir/running" ] && [ "$n" -lt 12 ]; do sleep 1; n=$((n+1)); done
+        [ ! -d "$dir/running" ] || { echo "Recognition still busy. Retry when idle." >&2; exit 1; }
+    fi
+done
+while IFS= read -r f; do
+	# Old manifests include the default config on a fresh install.
+	case "$f" in "$MANIFEST"|/etc/config/anyflowqos|/etc/anyflowqos/*) continue ;; esac
+	rm -f "$f"
+done < "$MANIFEST"
+lib=/usr/lib/anyflowqos/dpi/v6/libndpi.so.6
+if [ -f "$lib.sha256" ]; then
+    rm -f "$lib" "$lib.sha256"
+fi
+rm -f $MANIFEST
+rmdir /usr/share/anyflowqos /usr/lib/anyflowqos /usr/share/ucode/anyflowqos /www/luci-static/resources/view/anyflowqos 2>/dev/null
+rm -f /tmp/anyflowqos-state.json
+if [ "${1:-}" = --purge ]; then
+    rm -rf /etc/config/anyflowqos /etc/anyflowqos
+fi
+/etc/init.d/rpcd restart
+rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache 2>/dev/null
+echo "AnyFlowQoS removed$( [ "$1" = "--purge" ] && echo " (settings purged)" || echo "; settings kept in /etc/config/anyflowqos")."
