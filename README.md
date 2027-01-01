@@ -61,7 +61,7 @@ Already inside **AnyFlowQoS**? [Skip to first use](#first-use).
     work=$(mktemp -d /tmp/anyflowqos.XXXXXX)
     trap 'rm -rf "$work"' EXIT
     cd "$work"
-    wget -O installer.tar 'https://github.com/V-1001/AnyFlowQoS/releases/download/v0.9.65-rc4/anyflowqos-0.9.65-rc4-x86_64.tar'
+    wget --header='Accept: application/octet-stream' -O installer.tar 'https://api.github.com/repos/V-1001/AnyFlowQoS/releases/assets/982959376'
     echo '1c4f7638665216554b48806034234773f514c5713d4323f5482d5f899aeed7ca  installer.tar' | sha256sum -c -
     tar -xf installer.tar
     cd anyflowqos
