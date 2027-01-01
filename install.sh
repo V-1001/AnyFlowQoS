@@ -11,7 +11,7 @@ case "$DISTRIB_RELEASE/$DISTRIB_ARCH" in 25.12.*/x86_64) ;; *) fail "This build 
 sha256sum -c SHA256SUMS >/dev/null || fail "Package verification failed."
 manifest=/usr/share/anyflowqos/manifest
 # Each target release explicitly lists tested predecessors and allowed file changes.
-update_from='0.9.65-rc4'
+update_from='0.9.65-rc4 0.9.65-rc5'
 update_core() {
     [ -f "$manifest" ] && [ ! -L "$manifest" ] || fail "Install the core first."
     target=$(cat root/usr/share/anyflowqos/version)

@@ -1621,3 +1621,24 @@ body:has(> #maincontent .afq-app.afq-console) > header:has(> #indicators) {
 .afq-app:not(.afq-own) #afqCoreUpdate{background:var(--afq-bg,#fff)}
 
 .afq-app #afqCheckCore.afq-update-ready{background:#76e2b2!important;color:#103023!important;border-color:#459575!important;font-weight:600}
+
+/* Floating surfaces need an opaque base. LuCI's inline panel tint alone
+   lets live rows show through. Preserve the native AnyFlow theme colors. */
+.afq-app:not(.afq-own) {
+  --afq-overlay: linear-gradient(var(--panel), var(--panel)) var(--afq-solid, Canvas);
+}
+.afq-app:not(.afq-own) :is(
+  #valuePicker, #devicePanel, #policies .afq-match-panel.afq-choice, [popover], .afq-pop, .afq-choice, .afq-savebar,
+  .save-indicator, .dialog-nav, #policyFeedback:not([hidden]),
+  #wanEditor .wan-actions, #dpReview .dp-results th,
+  .info-tip [role=tooltip], .float-tooltip
+),
+.afq-app.afq-console:not(.afq-own) #libraryRows .afq-bexport[open],
+.afq-app:not(.afq-own) .tip::after {
+  background: var(--afq-overlay);
+}
+.afq-app:not(.afq-own) #afqCoreUpdate,
+.afq-app:not(.afq-own) dialog {
+  background-color: var(--afq-solid, Canvas);
+}
+.afq-app.afq-own select optgroup { background-color: #101619; }
